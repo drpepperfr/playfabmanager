@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PlayFab Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231565C0'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#eceee9;--panel:#fbfbf8;--ink:#1c2420;--mute:#66706a;--line:#d3d8d1;--accent:#27594b;--accent-ink:#fff;--danger:#a83a2b;--ok:#2d7a4f;--warn:#a2700f}
 @media (prefers-color-scheme:dark){:root{--bg:#141917;--panel:#1c2220;--ink:#e6ebe7;--mute:#97a29b;--line:#2f3835;--accent:#6fb59f;--accent-ink:#0f1512;--danger:#e0786a;--ok:#6fc496;--warn:#d9a441}}
@@ -101,6 +102,20 @@ th{font-weight:600;color:var(--mute);font-size:13px}
     <p id="vc" class="note" style="margin:0 0 8px"></p>
     <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
     <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
+
+    <div style="margin-top:24px;border:1px solid var(--danger);border-radius:6px;padding:12px">
+      <h2 style="color:var(--danger);margin-bottom:6px">Danger zone: wipe player data</h2>
+      <p class="note" style="margin-top:0">Permanent, no undo. Pick what to wipe, type the player's PlayFab ID below to confirm, then wipe. This affects only this one player, not your whole title.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin:10px 0">
+        <label style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="wipe-inv" checked style="width:auto">Inventory items</label>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="wipe-cur" checked style="width:auto">Virtual currency (set to 0)</label>
+        <label style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="wipe-data" checked style="width:auto">Custom player data</label>
+      </div>
+      <div class="row">
+        <div><label for="wipe-confirm">Type the PlayFab ID exactly to confirm</label><input id="wipe-confirm" class="mono" placeholder="Paste the ID shown above"></div>
+        <div class="actions" style="margin:0"><button id="wipe" class="danger">Wipe selected data</button></div>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="l-h"><h2 id="l-h">Activity</h2><ul id="log"><li class="note">Nothing yet.</li></ul></section>
@@ -295,6 +310,48 @@ $("grant").onclick = () => run("Grant", async () => {
 });
 
 $("refresh").onclick = () => run("Refresh", async () => { await loadBans(); await loadInv(); log("Refreshed " + S.pid); });
+
+$("wipe").onclick = () => run("Wipe", async () => {
+  const typed = $("wipe-confirm").value.trim();
+  if (typed !== S.pid) throw new Error("That doesn't match the player's PlayFab ID. Copy it exactly from above to confirm.");
+  const wantInv = $("wipe-inv").checked, wantCur = $("wipe-cur").checked, wantData = $("wipe-data").checked;
+  if (!wantInv && !wantCur && !wantData) throw new Error("Pick at least one thing to wipe.");
+  const parts = [wantInv && "inventory items", wantCur && "virtual currency", wantData && "custom player data"].filter(Boolean).join(", ");
+  if (!confirm(`This permanently wipes ${parts} for ${S.pid}. This cannot be undone. Continue?`)) return;
+
+  const done = [];
+  if (wantInv) {
+    const d = await api("/Server/GetUserInventory", { PlayFabId: S.pid });
+    const items = d.Inventory || [];
+    if (items.length) await api("/Admin/RevokeInventoryItems", { Items: items.map(i => ({ PlayFabId: S.pid, ItemInstanceId: i.ItemInstanceId })) });
+    done.push(items.length + " item(s) revoked");
+  }
+  if (wantCur) {
+    const d = await api("/Server/GetUserInventory", { PlayFabId: S.pid });
+    const vc = d.VirtualCurrency || {};
+    let n = 0;
+    for (const [code, amt] of Object.entries(vc)) {
+      if (amt > 0) { await api("/Server/SubtractUserVirtualCurrency", { PlayFabId: S.pid, VirtualCurrency: code, Amount: amt }); n++; }
+    }
+    done.push(n + " currency type(s) zeroed");
+  }
+  if (wantData) {
+    const [ud, ro] = await Promise.all([
+      api("/Server/GetUserData", { PlayFabId: S.pid }),
+      api("/Server/GetUserReadOnlyData", { PlayFabId: S.pid })
+    ]);
+    const udKeys = Object.keys(ud.Data || {});
+    const roKeys = Object.keys(ro.Data || {});
+    if (udKeys.length) await api("/Server/UpdateUserData", { PlayFabId: S.pid, KeysToRemove: udKeys });
+    if (roKeys.length) await api("/Admin/UpdateUserReadOnlyData", { PlayFabId: S.pid, KeysToRemove: roKeys });
+    done.push((udKeys.length + roKeys.length) + " data key(s) cleared");
+  }
+
+  $("wipe-confirm").value = "";
+  log("Wiped for " + S.pid + ": " + done.join(", "), "warn");
+  alert("Wipe complete:\n" + done.join("\n"));
+  await loadInv();
+});
 
 function save(name, text, type) {
   const a = document.createElement("a");
