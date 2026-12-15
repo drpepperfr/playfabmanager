@@ -232,13 +232,22 @@ async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   $("who").innerHTML = [
-    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span>`],
+    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy</button>`],
     ["Display name", esc(t.DisplayName || "none")],
     ["Username", esc(u.Username || "none")],
     ["Created", fmt(u.Created)],
     ["Last login", fmt(t.LastLogin)]
   ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("");
   $("player").classList.remove("hidden");
+  const copyBtn = $("copy-pid");
+  if (copyBtn) copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(S.pid);
+      const wc = $("wipe-confirm"); if (wc) wc.value = S.pid;
+      copyBtn.textContent = "Copied";
+      setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+    } catch { alert("Couldn't copy automatically — select and copy the ID by hand: " + S.pid); }
+  };
   await Promise.all([loadBans(), loadInv()]);
 }
 
@@ -313,7 +322,7 @@ $("refresh").onclick = () => run("Refresh", async () => { await loadBans(); awai
 
 $("wipe").onclick = () => run("Wipe", async () => {
   const typed = $("wipe-confirm").value.trim();
-  if (typed !== S.pid) throw new Error("That doesn't match the player's PlayFab ID. Copy it exactly from above to confirm.");
+  if (typed.toUpperCase() !== S.pid.trim().toUpperCase()) throw new Error("That doesn't match the player's PlayFab ID. Use the Copy button next to the ID above, then paste it here.");
   const wantInv = $("wipe-inv").checked, wantCur = $("wipe-cur").checked, wantData = $("wipe-data").checked;
   if (!wantInv && !wantCur && !wantData) throw new Error("Pick at least one thing to wipe.");
   const parts = [wantInv && "inventory items", wantCur && "virtual currency", wantData && "custom player data"].filter(Boolean).join(", ");
@@ -368,3 +377,4 @@ $("dl-csv").onclick = () => {
 </script>
 </body>
 </html>
+
