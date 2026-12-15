@@ -104,17 +104,13 @@ th{font-weight:600;color:var(--mute);font-size:13px}
     <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
 
     <div style="margin-top:24px;border:1px solid var(--danger);border-radius:6px;padding:12px">
-      <h2 style="color:var(--danger);margin-bottom:6px">Danger zone: wipe player data</h2>
-      <p class="note" style="margin-top:0">Permanent, no undo. Pick what to wipe, type the player's PlayFab ID below to confirm, then wipe. This affects only this one player, not your whole title.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:16px;margin:10px 0">
-        <label style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="wipe-inv" checked style="width:auto">Inventory items</label>
-        <label style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="wipe-cur" checked style="width:auto">Virtual currency (set to 0)</label>
-        <label style="display:flex;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="wipe-data" checked style="width:auto">Custom player data</label>
-      </div>
+      <h2 style="color:var(--danger);margin-bottom:6px">Danger zone: wipe player</h2>
+      <p class="note" style="margin-top:0">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
       <div class="row">
         <div><label for="wipe-confirm">Type the PlayFab ID exactly to confirm</label><input id="wipe-confirm" class="mono" placeholder="Paste the ID shown above"></div>
-        <div class="actions" style="margin:0"><button id="wipe" class="danger">Wipe selected data</button></div>
+        <div class="actions" style="margin:0"><button id="wipe" class="danger">Wipe player</button><button id="abort-delete" class="ghost">Cancel pending wipe</button></div>
       </div>
+      <p class="note" id="del-status"></p>
     </div>
   </section>
 
@@ -320,46 +316,22 @@ $("grant").onclick = () => run("Grant", async () => {
 
 $("refresh").onclick = () => run("Refresh", async () => { await loadBans(); await loadInv(); log("Refreshed " + S.pid); });
 
-$("wipe").onclick = () => run("Wipe", async () => {
+$("wipe").onclick = () => run("Wipe player", async () => {
   const typed = $("wipe-confirm").value.trim();
-  if (typed.toUpperCase() !== S.pid.trim().toUpperCase()) throw new Error("That doesn't match the player's PlayFab ID. Use the Copy button next to the ID above, then paste it here.");
-  const wantInv = $("wipe-inv").checked, wantCur = $("wipe-cur").checked, wantData = $("wipe-data").checked;
-  if (!wantInv && !wantCur && !wantData) throw new Error("Pick at least one thing to wipe.");
-  const parts = [wantInv && "inventory items", wantCur && "virtual currency", wantData && "custom player data"].filter(Boolean).join(", ");
-  if (!confirm(`This permanently wipes ${parts} for ${S.pid}. This cannot be undone. Continue?`)) return;
-
-  const done = [];
-  if (wantInv) {
-    const d = await api("/Server/GetUserInventory", { PlayFabId: S.pid });
-    const items = d.Inventory || [];
-    if (items.length) await api("/Admin/RevokeInventoryItems", { Items: items.map(i => ({ PlayFabId: S.pid, ItemInstanceId: i.ItemInstanceId })) });
-    done.push(items.length + " item(s) revoked");
-  }
-  if (wantCur) {
-    const d = await api("/Server/GetUserInventory", { PlayFabId: S.pid });
-    const vc = d.VirtualCurrency || {};
-    let n = 0;
-    for (const [code, amt] of Object.entries(vc)) {
-      if (amt > 0) { await api("/Server/SubtractUserVirtualCurrency", { PlayFabId: S.pid, VirtualCurrency: code, Amount: amt }); n++; }
-    }
-    done.push(n + " currency type(s) zeroed");
-  }
-  if (wantData) {
-    const [ud, ro] = await Promise.all([
-      api("/Server/GetUserData", { PlayFabId: S.pid }),
-      api("/Server/GetUserReadOnlyData", { PlayFabId: S.pid })
-    ]);
-    const udKeys = Object.keys(ud.Data || {});
-    const roKeys = Object.keys(ro.Data || {});
-    if (udKeys.length) await api("/Server/UpdateUserData", { PlayFabId: S.pid, KeysToRemove: udKeys });
-    if (roKeys.length) await api("/Admin/UpdateUserReadOnlyData", { PlayFabId: S.pid, KeysToRemove: roKeys });
-    done.push((udKeys.length + roKeys.length) + " data key(s) cleared");
-  }
-
+  if (typed.toUpperCase() !== S.pid.trim().toUpperCase()) throw new Error("That doesn't match the player's PlayFab ID. Use the Copy button above, then paste it here.");
+  if (!confirm(`This queues full deletion of the master account for ${S.pid} across every title in your studio — items, currency, data, and the account itself. This generally cannot be undone once PlayFab finishes processing it. Continue?`)) return;
+  const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: S.pid });
+  const titles = (d.TitleIds || []).join(", ") || "this title";
+  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Use "Cancel pending wipe" now if this was a mistake.`;
+  log("Queued wipe (master account deletion) for " + S.pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
   $("wipe-confirm").value = "";
-  log("Wiped for " + S.pid + ": " + done.join(", "), "warn");
-  alert("Wipe complete:\n" + done.join("\n"));
-  await loadInv();
+});
+
+$("abort-delete").onclick = () => run("Cancel wipe", async () => {
+  if (!confirm(`Try to cancel the pending wipe for ${S.pid}? This only works if PlayFab hasn't finished processing it yet.`)) return;
+  await api("/Admin/AbortPlayerDeletion", { PlayFabId: S.pid });
+  $("del-status").textContent = "Cancellation requested. If the wipe hadn't finished processing yet, the account should be restored.";
+  log("Requested cancellation of pending wipe for " + S.pid, "ok");
 });
 
 function save(name, text, type) {
@@ -377,4 +349,3 @@ $("dl-csv").onclick = () => {
 </script>
 </body>
 </html>
-
