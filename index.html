@@ -224,15 +224,42 @@ $("search").onclick = () => run("Lookup", async () => {
 });
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") $("search").click(); });
 
+const LINKS = [
+  ["SteamInfo", "Steam", i => i.SteamName || i.SteamId],
+  ["FacebookInfo", "Facebook", i => i.FacebookId],
+  ["FacebookInstantGamesIdInfo", "FB Instant Games", i => i.FacebookInstantGamesId],
+  ["GoogleInfo", "Google", i => i.GoogleName || i.GoogleId],
+  ["GoogleServicesInfo", "Google Play Games", i => i.GoogleId],
+  ["AppleAccountInfo", "Apple", i => i.AppleSubjectId],
+  ["XboxLiveInfo", "Xbox", i => i.XboxUserSandbox ? i.XboxUserId + " (" + i.XboxUserSandbox + ")" : i.XboxUserId],
+  ["PlayStationNetworkInfo", "PlayStation", i => i.PsnOnlineId || i.PsnAccountId],
+  ["NintendoSwitchAccountInfo", "Nintendo", i => i.NintendoSwitchAccountSubjectId],
+  ["NintendoSwitchDeviceIdInfo", "Nintendo Switch device", i => i.NintendoSwitchDeviceId],
+  ["KongregateInfo", "Kongregate", i => i.KongregateName || i.KongregateId],
+  ["TwitchInfo", "Twitch", i => i.TwitchId],
+  ["GameCenterInfo", "Game Center", i => i.GameCenterId],
+  ["CustomIdInfo", "Custom ID", i => i.CustomId]
+];
+
 async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
-  $("who").innerHTML = [
+  const email = (u.PrivateInfo || {}).Email;
+  const avatar = t.AvatarUrl;
+  const linked = LINKS.map(([key, label, get]) => u[key] ? `${label}: ${esc(get(u[key]) || "linked")}` : null).filter(Boolean);
+
+  $("p-h").textContent = t.DisplayName ? t.DisplayName : "Player (no display name set)";
+  $("p-h").style.fontSize = "19px";
+
+  $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
     ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy</button>`],
-    ["Display name", esc(t.DisplayName || "none")],
-    ["Username", esc(u.Username || "none")],
+    ["Display name", esc(t.DisplayName || "none set")],
+    ["Username", esc(u.Username || "none (not a username/password account)")],
+    ["Email", esc(email || "none on file")],
+    ["Signed up via", esc(t.Origination || "unknown")],
     ["Created", fmt(u.Created)],
-    ["Last login", fmt(t.LastLogin)]
+    ["Last login", fmt(t.LastLogin)],
+    ["Linked accounts", linked.length ? esc(linked.join(" · ")) : "none"]
   ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("");
   $("player").classList.remove("hidden");
   const copyBtn = $("copy-pid");
