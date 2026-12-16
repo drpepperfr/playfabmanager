@@ -476,17 +476,27 @@ async function bumpTotal() {
     $("stat-total").textContent = Number(j.value).toLocaleString();
   } catch { $("stat-total").textContent = "—"; }
 }
+let lastActive = 0;
 async function refreshActive() {
   try {
     const r = await fetch(`${CB}/get/${CK}-active`);
     const j = await r.json();
-    $("stat-active").textContent = Math.max(0, Number(j.value) || 0).toLocaleString();
+    lastActive = Math.max(0, Number(j.value) || 0);
+    $("stat-active").textContent = lastActive.toLocaleString();
   } catch { $("stat-active").textContent = "—"; }
 }
-function leaveActive() { try { fetch(`${CB}/down/${CK}-active`, { keepalive: true }); } catch {} }
+function leaveActive() {
+  // Fire-and-forget using the last value we already know, rather than reading then writing —
+  // a single request is far more likely to actually complete during page unload.
+  const next = Math.max(0, lastActive - 1);
+  try { fetch(`${CB}/set/${CK}-active?value=${next}`, { keepalive: true }); } catch {}
+}
 
 bumpTotal();
-fetch(`${CB}/up/${CK}-active`).then(refreshActive).catch(() => {});
+fetch(`${CB}/hit/${CK}-active`).then(r => r.json()).then(j => {
+  lastActive = Math.max(0, Number(j.value) || 0);
+  $("stat-active").textContent = lastActive.toLocaleString();
+}).catch(() => {});
 window.addEventListener("pagehide", leaveActive);
 window.addEventListener("beforeunload", leaveActive);
 setInterval(refreshActive, 20000);
