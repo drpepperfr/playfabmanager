@@ -123,6 +123,15 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 
   <section aria-labelledby="l-h"><h2 id="l-h">Activity</h2><ul id="log"><li class="note">Nothing yet.</li></ul></section>
 
+  <section aria-labelledby="stats-h">
+    <h2 id="stats-h">Site stats</h2>
+    <div style="display:flex;gap:32px;flex-wrap:wrap">
+      <div><span style="display:block;font-size:12px;color:var(--mute)">Active now (approx.)</span><strong id="stat-active" style="font-size:22px">—</strong></div>
+      <div><span style="display:block;font-size:12px;color:var(--mute)">All-time visits</span><strong id="stat-total" style="font-size:22px">—</strong></div>
+    </div>
+    <p class="note">Rough counts from a small free counting service, not precise analytics — "active" is an estimate based on open tabs and can drift if a tab closes abnormally.</p>
+  </section>
+
   <p class="note">Security: a secret key grants full control of your title. Use this page only on a device you trust, never commit the key to your repo, and reset it in Game Manager if it is ever exposed.</p>
 </div>
 
@@ -380,6 +389,32 @@ $("dl-csv").onclick = () => {
   const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   save("playfab-" + S.pid + "-items.csv", [cols.join(",")].concat(S.inv.map(i => cols.map(c => cell(i[c])).join(","))).join("\n"), "text/csv");
 };
+
+// --- Site stats: total visits + a rough "active now" estimate, via a free public counting service ---
+const CB = "https://countapi.mileshilliard.com/api/v1";
+const CK = "pfm-dbc34487"; // unique key prefix for this deployment so it doesn't collide with anyone else's counters
+
+async function bumpTotal() {
+  try {
+    const r = await fetch(`${CB}/hit/${CK}-total`);
+    const j = await r.json();
+    $("stat-total").textContent = Number(j.value).toLocaleString();
+  } catch { $("stat-total").textContent = "—"; }
+}
+async function refreshActive() {
+  try {
+    const r = await fetch(`${CB}/get/${CK}-active`);
+    const j = await r.json();
+    $("stat-active").textContent = Math.max(0, Number(j.value) || 0).toLocaleString();
+  } catch { $("stat-active").textContent = "—"; }
+}
+function leaveActive() { try { fetch(`${CB}/down/${CK}-active`, { keepalive: true }); } catch {} }
+
+bumpTotal();
+fetch(`${CB}/up/${CK}-active`).then(refreshActive).catch(() => {});
+window.addEventListener("pagehide", leaveActive);
+window.addEventListener("beforeunload", leaveActive);
+setInterval(refreshActive, 20000);
 </script>
 </body>
 </html>
