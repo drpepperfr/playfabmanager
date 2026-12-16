@@ -202,6 +202,7 @@ tbody tr:hover{background:var(--panel-2)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M11 20V6M17 20v-5"/><path d="M3 20h18"/></svg><h2 id="stats-h">Site stats</h2></div>
     <div style="display:flex;gap:32px;flex-wrap:wrap">
       <div><span style="display:block;font-size:12px;color:var(--mute)">Active now (approx.)</span><strong id="stat-active" style="font-size:22px;font-family:var(--font-display)">—</strong></div>
+      <div><span style="display:block;font-size:12px;color:var(--mute)">All-time peak active</span><strong id="stat-peak" style="font-size:22px;font-family:var(--font-display)">—</strong></div>
       <div><span style="display:block;font-size:12px;color:var(--mute)">All-time visits</span><strong id="stat-total" style="font-size:22px;font-family:var(--font-display)">—</strong></div>
     </div>
     <p class="note">Rough counts from a small free counting service, not precise analytics — "active" is an estimate based on open tabs and can drift if a tab closes abnormally.</p>
@@ -476,13 +477,32 @@ async function bumpTotal() {
     $("stat-total").textContent = Number(j.value).toLocaleString();
   } catch { $("stat-total").textContent = "—"; }
 }
-let lastActive = 0;
+let lastActive = 0, lastPeak = 0;
+
+async function refreshPeak() {
+  try {
+    const r = await fetch(`${CB}/get/${CK}-peak`);
+    const j = await r.json();
+    lastPeak = Math.max(0, Number(j.value) || 0); // key may not exist yet — that just reads as 0
+    $("stat-peak").textContent = lastPeak.toLocaleString();
+  } catch { $("stat-peak").textContent = "—"; }
+}
+async function maybeBumpPeak(current) {
+  if (current <= lastPeak) return;
+  try {
+    await fetch(`${CB}/set/${CK}-peak?value=${current}`);
+    lastPeak = current;
+    $("stat-peak").textContent = lastPeak.toLocaleString();
+  } catch {}
+}
+
 async function refreshActive() {
   try {
     const r = await fetch(`${CB}/get/${CK}-active`);
     const j = await r.json();
     lastActive = Math.max(0, Number(j.value) || 0);
     $("stat-active").textContent = lastActive.toLocaleString();
+    maybeBumpPeak(lastActive);
   } catch { $("stat-active").textContent = "—"; }
 }
 function leaveActive() {
@@ -493,9 +513,11 @@ function leaveActive() {
 }
 
 bumpTotal();
+refreshPeak();
 fetch(`${CB}/hit/${CK}-active`).then(r => r.json()).then(j => {
   lastActive = Math.max(0, Number(j.value) || 0);
   $("stat-active").textContent = lastActive.toLocaleString();
+  maybeBumpPeak(lastActive);
 }).catch(() => {});
 window.addEventListener("pagehide", leaveActive);
 window.addEventListener("beforeunload", leaveActive);
