@@ -347,6 +347,62 @@ $("profiles").addEventListener("click", e => {
 });
 renderProfiles();
 
+// --- Watches a queued master-account deletion until PlayFab confirms it's actually finished.
+// PlayFab gives no "check status" endpoint for this — it only emails your title's notification
+// address when done. So instead, this re-checks whether the account can still be looked up at all,
+// which stops working once the deletion has actually completed. Persisted so it survives a reload,
+// but only ever runs while this title is connected and this tab is open.
+const PW_KEY = "pfm_pending_wipes_v1";
+const getPendingWipes = () => { try { return JSON.parse(localStorage.getItem(PW_KEY) || "{}"); } catch { return {}; } };
+const setPendingWipes = obj => localStorage.setItem(PW_KEY, JSON.stringify(obj));
+const wipeTimers = {};
+
+function addPendingWipe(title, pid, jobReceiptId) {
+  const all = getPendingWipes();
+  all[title] = all[title] || [];
+  if (!all[title].some(w => w.pid === pid)) all[title].push({ pid, jobReceiptId: jobReceiptId || null, queuedAt: Date.now() });
+  setPendingWipes(all);
+}
+function removePendingWipe(title, pid) {
+  const all = getPendingWipes();
+  if (all[title]) { all[title] = all[title].filter(w => w.pid !== pid); if (!all[title].length) delete all[title]; setPendingWipes(all); }
+}
+async function checkWipeDone(pid) {
+  try { await api("/Admin/GetUserAccountInfo", { PlayFabId: pid }); return false; } // still looks up fine — not done yet
+  catch (e) {
+    const msg = (e.message || "").toLowerCase();
+    // Only treat a clear "account's gone" error as confirmation — anything else (rate limit, network blip) just retries next tick
+    return msg.includes("not found") || msg.includes("accountnotfound") || msg.includes("accountdeleted");
+  }
+}
+function watchWipe(pid, jobReceiptId) {
+  const key = S.title + "|" + pid;
+  if (wipeTimers[key]) return;
+  addPendingWipe(S.title, pid, jobReceiptId);
+  let attempts = 0;
+  const MAX_ATTEMPTS = 600; // ~5 hours at 30s apart, generous since PlayFab warns this "may take some time"
+  const tick = async () => {
+    attempts++;
+    const done = await checkWipeDone(pid);
+    if (done) {
+      clearInterval(wipeTimers[key]); delete wipeTimers[key];
+      removePendingWipe(S.title, pid);
+      log("Confirmed: master account deletion finished for " + pid, "ok");
+      if (S.pid === pid) $("del-status").innerHTML = `✅ Deletion confirmed complete as of ${new Date().toLocaleString()}. PlayFab also emails your title's notification address when this finishes.`;
+    } else if (attempts >= MAX_ATTEMPTS) {
+      clearInterval(wipeTimers[key]); delete wipeTimers[key];
+      log("Stopped auto-checking deletion for " + pid + " after a long wait — still pending. Check your title's notification email for confirmation.", "warn");
+    } else if (S.pid === pid) {
+      $("del-status").innerHTML = `Still processing… last checked ${new Date().toLocaleTimeString()}. This rechecks automatically while this tab stays open, or reopen later to pick it back up.`;
+    }
+  };
+  wipeTimers[key] = setInterval(tick, 30000);
+  tick();
+}
+function resumePendingWipesForCurrentTitle() {
+  (getPendingWipes()[S.title] || []).forEach(w => watchWipe(w.pid, w.jobReceiptId));
+}
+
 $("connect").onclick = () => run("Connect", async () => {
   S.title = $("title").value.trim();
   S.key = $("key").value.trim();
@@ -364,6 +420,7 @@ $("connect").onclick = () => run("Connect", async () => {
   $("conn-state").textContent = "Connected to title " + S.title + ". The key is held in memory and is gone when you close or reload this tab" + ($("remember").checked ? " (a copy stays saved on this device until you forget it)." : ".");
   $("find").classList.remove("hidden");
   log("Connected to " + S.title, "ok");
+  resumePendingWipesForCurrentTitle();
 });
 
 $("disconnect").onclick = () => {
@@ -541,14 +598,18 @@ $("wipe").onclick = () => run("Wipe player", async () => {
   if (!confirm(`This queues full deletion of the master account for ${S.pid} across every title in your studio — items, currency, data, and the account itself. This generally cannot be undone once PlayFab finishes processing it. Continue?`)) return;
   const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: S.pid });
   const titles = (d.TitleIds || []).join(", ") || "this title";
-  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Use "Cancel pending wipe" now if this was a mistake.`;
+  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Watching for completion automatically — use "Cancel pending wipe" now if this was a mistake.`;
   log("Queued wipe (master account deletion) for " + S.pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
   $("wipe-confirm").value = "";
+  watchWipe(S.pid, d.JobReceiptId);
 });
 
 $("abort-delete").onclick = () => run("Cancel wipe", async () => {
   if (!confirm(`Try to cancel the pending wipe for ${S.pid}? This only works if PlayFab hasn't finished processing it yet.`)) return;
   await api("/Admin/AbortPlayerDeletion", { PlayFabId: S.pid });
+  const key = S.title + "|" + S.pid;
+  if (wipeTimers[key]) { clearInterval(wipeTimers[key]); delete wipeTimers[key]; }
+  removePendingWipe(S.title, S.pid);
   $("del-status").textContent = "Cancellation requested. If the wipe hadn't finished processing yet, the account should be restored.";
   log("Requested cancellation of pending wipe for " + S.pid, "ok");
 });
