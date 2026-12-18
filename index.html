@@ -152,17 +152,37 @@ tbody tr:hover{background:var(--panel-2)}
       <div style="grid-column:span 2"><label for="q">PlayFab ID, username, email, or display name</label><input id="q" placeholder="e.g. 8A3F21C9D0B4E7A1" autocomplete="off"></div>
       <div class="actions" style="margin:0"><button id="search">Look up</button></div>
     </div>
+    <div id="recent-wrap" class="hidden" style="margin-top:12px">
+      <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Recent lookups</span>
+      <div id="recent-lookups" class="actions" style="margin-top:0"></div>
+    </div>
   </section>
 
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="who" id="who"></div>
 
+    <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
+      <div class="sec-head" style="margin-bottom:8px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5Z"/><path d="M16 4v4h4"/></svg><h2 style="margin-bottom:0">Private mod notes</h2></div>
+      <textarea id="mod-notes" rows="3" style="resize:vertical" placeholder="Only visible to you, on this browser — known alts, past warnings, context for next time you look this player up..."></textarea>
+      <div class="actions"><button id="save-note" class="ghost">Save note</button><span class="note" id="note-saved" style="margin:0"></span></div>
+    </div>
+
     <div class="split">
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
-        <label for="reason">Reason</label><input id="reason" placeholder="Cheating, chargeback, etc.">
+        <label for="reason-preset">Reason</label>
+        <select id="reason-preset" style="margin-bottom:8px">
+          <option value="">— pick a preset, or type your own below —</option>
+          <option value="Cheating / hacking">Cheating / hacking</option>
+          <option value="Exploiting a bug">Exploiting a bug</option>
+          <option value="Chargeback / payment fraud">Chargeback / payment fraud</option>
+          <option value="Harassment / toxic behavior">Harassment / toxic behavior</option>
+          <option value="Multi-accounting / alt abuse">Multi-accounting / alt abuse</option>
+          <option value="Inappropriate name or content">Inappropriate name or content</option>
+        </select>
+        <input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
         <div class="actions"><button id="ban" class="danger">Ban player</button><button id="unban" class="danger ghost">Unban player</button></div>
       </div>
@@ -421,6 +441,12 @@ $("connect").onclick = () => run("Connect", async () => {
   $("find").classList.remove("hidden");
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
+  renderRecent();
+  if (pendingSharedPid) {
+    const toLookup = pendingSharedPid;
+    pendingSharedPid = null;
+    await run("Lookup", () => performLookup(toLookup));
+  }
 });
 
 $("disconnect").onclick = () => {
@@ -442,14 +468,66 @@ async function lookup(q) {
   throw last || new Error("Player not found.");
 }
 
-$("search").onclick = () => run("Lookup", async () => {
-  const q = $("q").value.trim();
+// --- Recent lookups, kept per title so switching titles doesn't mix player lists ---
+const RECENT_KEY = "pfm_recent_v1";
+const getRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "{}"); } catch { return {}; } };
+const setRecent = obj => localStorage.setItem(RECENT_KEY, JSON.stringify(obj));
+function renderRecent() {
+  const list = getRecent()[S.title] || [];
+  $("recent-wrap").classList.toggle("hidden", !list.length);
+  $("recent-lookups").innerHTML = list.map(r => `<button type="button" class="ghost" data-pid="${esc(r.pid)}">${esc(r.name)}</button>`).join("");
+}
+function recordRecentLookup(u) {
+  const name = (u.TitleInfo && u.TitleInfo.DisplayName) || u.Username || u.PlayFabId;
+  const all = getRecent();
+  const list = (all[S.title] || []).filter(r => r.pid !== u.PlayFabId);
+  list.unshift({ pid: u.PlayFabId, name });
+  all[S.title] = list.slice(0, 8);
+  setRecent(all);
+  renderRecent();
+}
+$("recent-lookups").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pid]"); if (!b) return;
+  $("q").value = b.dataset.pid;
+  $("search").click();
+});
+
+// --- Private mod notes, per title + player, kept only in this browser ---
+const NOTES_KEY = "pfm_notes_v1";
+const getNotes = () => { try { return JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); } catch { return {}; } };
+const setNotes = obj => localStorage.setItem(NOTES_KEY, JSON.stringify(obj));
+function loadNoteForCurrentPlayer() {
+  const all = getNotes();
+  $("mod-notes").value = (all[S.title] && all[S.title][S.pid]) || "";
+  $("note-saved").textContent = "";
+}
+$("save-note").onclick = () => {
+  const all = getNotes();
+  all[S.title] = all[S.title] || {};
+  all[S.title][S.pid] = $("mod-notes").value;
+  setNotes(all);
+  $("note-saved").textContent = "Saved " + new Date().toLocaleTimeString();
+};
+
+// --- Preset ban reasons just prefill the editable reason box ---
+$("reason-preset").addEventListener("change", () => {
+  if ($("reason-preset").value) $("reason").value = $("reason-preset").value;
+});
+
+// --- Shareable player links: ?pid=XXXX in the URL auto-looks-up that player once connected ---
+let pendingSharedPid = new URLSearchParams(location.search).get("pid");
+if (pendingSharedPid) $("q").value = pendingSharedPid;
+
+async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
-});
+  recordRecentLookup(u);
+}
+
+$("search").onclick = () => run("Lookup", () => performLookup($("q").value.trim()));
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") $("search").click(); });
 
 const LINKS = [
@@ -480,7 +558,7 @@ async function renderPlayer() {
   $("p-h").style.fontSize = "19px";
 
   $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
-    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy</button>`],
+    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:1px 8px;font-size:12px">Copy link</button>`],
     ["Display name", esc(t.DisplayName || "none set")],
     ["Username", esc(u.Username || "none (not a username/password account)")],
     ["Email", esc(email || "none on file")],
@@ -496,9 +574,19 @@ async function renderPlayer() {
       await navigator.clipboard.writeText(S.pid);
       const wc = $("wipe-confirm"); if (wc) wc.value = S.pid;
       copyBtn.textContent = "Copied";
-      setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+      setTimeout(() => { copyBtn.textContent = "Copy ID"; }, 1200);
     } catch { alert("Couldn't copy automatically — select and copy the ID by hand: " + S.pid); }
   };
+  const linkBtn = $("copy-plink");
+  if (linkBtn) linkBtn.onclick = async () => {
+    const link = location.origin + location.pathname + "?pid=" + encodeURIComponent(S.pid);
+    try {
+      await navigator.clipboard.writeText(link);
+      linkBtn.textContent = "Copied";
+      setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1200);
+    } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
+  };
+  loadNoteForCurrentPlayer();
   await Promise.all([loadBans(), loadInv(), loadPurchases()]);
 }
 
