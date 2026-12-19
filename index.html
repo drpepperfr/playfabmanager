@@ -198,7 +198,7 @@ tbody tr:hover{background:var(--panel-2)}
           <div><label for="qty">Copies of each</label><input id="qty" type="number" min="1" max="50" value="1"></div>
           <div><label for="cat">Catalog version (optional)</label><input id="cat" placeholder="Main"></div>
         </div>
-        <div class="actions"><button id="grant">Grant items</button></div>
+        <div class="actions"><button id="grant">Grant items</button><button type="button" id="undo-grant" class="ghost hidden">Undo last grant</button></div>
       </div>
     </div>
 
@@ -249,7 +249,7 @@ tbody tr:hover{background:var(--panel-2)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], catalog: [], entityToken: null, entityTokenExpiry: 0 };
+const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], catalog: [], lastGrant: null, entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -455,13 +455,29 @@ $("connect").onclick = () => run("Connect", async () => {
   }
 });
 
-$("disconnect").onclick = () => {
-  S.title = ""; S.key = ""; S.pid = null;
+function disconnectAll(message) {
+  S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
   $("find").classList.add("hidden"); $("player").classList.add("hidden");
-  $("conn-state").textContent = "Cleared. Not connected.";
+  $("conn-state").textContent = message;
+}
+$("disconnect").onclick = () => {
+  disconnectAll("Cleared. Not connected.");
   log("Form cleared (saved titles on this device are untouched)");
 };
+
+// --- Auto-lock: clears the connection from memory after 10 minutes with no activity on the page ---
+const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
+let lastActivity = Date.now();
+["mousemove", "keydown", "mousedown", "touchstart", "scroll", "click"].forEach(evt =>
+  window.addEventListener(evt, () => { lastActivity = Date.now(); }, { passive: true })
+);
+setInterval(() => {
+  if (S.key && Date.now() - lastActivity > INACTIVITY_LIMIT_MS) {
+    disconnectAll("Auto-locked after 10 minutes of inactivity. Reconnect to continue.");
+    log("Auto-locked after 10 minutes of inactivity", "warn");
+  }
+}, 15000);
 
 async function lookup(q) {
   const tries = /^[0-9A-Fa-f]{14,16}$/.test(q) ? [{ PlayFabId: q.toUpperCase() }]
@@ -621,6 +637,7 @@ async function renderPlayer() {
     } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
   };
   loadNoteForCurrentPlayer();
+  updateUndoVisibility();
   await Promise.all([loadBans(), loadInv(), loadPurchases()]);
 }
 
@@ -700,15 +717,32 @@ $("unban").onclick = () => {
   });
 };
 
+function updateUndoVisibility() {
+  $("undo-grant").classList.toggle("hidden", !(S.lastGrant && S.lastGrant.pid === S.pid));
+}
+
 $("grant").onclick = () => run("Grant", async () => {
   const ids = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
   const qty = Math.min(50, Math.max(1, parseInt($("qty").value, 10) || 1));
   if (!ids.length) throw new Error("Enter at least one item ID.");
   const body = { PlayFabId: S.pid, ItemIds: ids.flatMap(id => Array(qty).fill(id)), Annotation: "Granted via PlayFab Manager" };
   if ($("cat").value.trim()) body.CatalogVersion = $("cat").value.trim();
-  await api("/Server/GrantItemsToUser", body);
+  const result = await api("/Server/GrantItemsToUser", body);
+  const granted = (result.ItemGrantResults || []).filter(r => r.Result !== false && r.ItemInstanceId);
+  S.lastGrant = { pid: S.pid, instanceIds: granted.map(g => g.ItemInstanceId), summary: ids.join(", ") + " x" + qty };
+  updateUndoVisibility();
   log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok");
   $("items").value = "";
+  await loadInv();
+});
+
+$("undo-grant").onclick = () => run("Undo grant", async () => {
+  if (!S.lastGrant || S.lastGrant.pid !== S.pid || !S.lastGrant.instanceIds.length) return;
+  const { instanceIds, summary } = S.lastGrant;
+  await api("/Admin/RevokeInventoryItems", { Items: instanceIds.map(id => ({ PlayFabId: S.pid, ItemInstanceId: id })) });
+  log("Undid last grant (" + summary + ") for " + S.pid, "warn");
+  S.lastGrant = null;
+  updateUndoVisibility();
   await loadInv();
 });
 
