@@ -159,6 +159,10 @@ tbody tr:hover{background:var(--panel-2)}
       <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Recent lookups</span>
       <div id="recent-lookups" class="actions" style="margin-top:0"></div>
     </div>
+    <div id="watchlist-wrap" class="hidden" style="margin-top:12px">
+      <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Watchlist</span>
+      <div id="watchlist-chips" class="actions" style="margin-top:0"></div>
+    </div>
   </section>
 
   <section id="bulk" class="hidden" aria-labelledby="bulk-h">
@@ -200,6 +204,7 @@ tbody tr:hover{background:var(--panel-2)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
+    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button></div>
     <div class="who" id="who"></div>
 
     <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
@@ -495,6 +500,7 @@ $("connect").onclick = () => run("Connect", async () => {
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
+  renderWatchlist();
   loadCatalog();
   if (pendingSharedPid) {
     const toLookup = pendingSharedPid;
@@ -648,6 +654,47 @@ const LINKS = [
   ["CustomIdInfo", "Custom ID", i => i.CustomId]
 ];
 
+// --- Personal watchlist: tag specific players locally, per title, separate from the notes box ---
+const WATCH_KEY = "pfm_watchlist_v1";
+const getWatchlist = () => { try { return JSON.parse(localStorage.getItem(WATCH_KEY) || "{}"); } catch { return {}; } };
+const setWatchlist = obj => localStorage.setItem(WATCH_KEY, JSON.stringify(obj));
+const isWatched = pid => (getWatchlist()[S.title] || []).some(w => w.pid === pid);
+
+function renderWatchlist() {
+  const list = getWatchlist()[S.title] || [];
+  $("watchlist-wrap").classList.toggle("hidden", !list.length);
+  $("watchlist-chips").innerHTML = list.map(w => `<button type="button" class="ghost" data-pid="${esc(w.pid)}">★ ${esc(w.name)}</button>`).join("");
+}
+$("watchlist-chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pid]"); if (!b) return;
+  $("q").value = b.dataset.pid;
+  $("search").click();
+});
+function updateWatchButton() {
+  const btn = $("toggle-watch");
+  const watched = isWatched(S.pid);
+  btn.textContent = watched ? "★ Remove from watchlist" : "☆ Add to watchlist";
+  btn.classList.toggle("danger", watched);
+}
+$("toggle-watch").onclick = () => {
+  const all = getWatchlist();
+  const list = all[S.title] || [];
+  const idx = list.findIndex(w => w.pid === S.pid);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    log("Removed " + S.pid + " from watchlist");
+  } else {
+    const name = (S.info && S.info.TitleInfo && S.info.TitleInfo.DisplayName) || S.pid;
+    list.push({ pid: S.pid, name, addedAt: Date.now() });
+    log("Added " + S.pid + " to watchlist", "warn");
+  }
+  all[S.title] = list;
+  setWatchlist(all);
+  updateWatchButton();
+  renderRiskFlags();
+  renderWatchlist();
+};
+
 // Purely computed from data this tool already fetches — no extra API calls, nothing speculative
 // beyond pattern-matching account age, ban history, and linked accounts. Signals, not verdicts.
 function renderRiskFlags() {
@@ -661,6 +708,9 @@ function renderRiskFlags() {
   const hasEmail = !!(u.PrivateInfo && u.PrivateInfo.Email);
   const flags = [];
 
+  if (isWatched(S.pid)) {
+    flags.push({ level: "bad", text: "★ On your watchlist" });
+  }
   if (ageDays !== null && ageDays < 7) {
     flags.push({ level: "warn", text: ageDays < 1 ? "New account (created today)" : `New account (${Math.floor(ageDays)}d old)` });
   }
@@ -686,6 +736,7 @@ async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
   S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
   renderRiskFlags();
+  updateWatchButton();
   $("viewing-badge").innerHTML = "";
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   const email = (u.PrivateInfo || {}).Email;
