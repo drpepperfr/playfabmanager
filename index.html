@@ -176,7 +176,9 @@ tbody tr:hover{background:var(--panel-2)}
       <div><label for="bulk-action">Action</label>
         <select id="bulk-action">
           <option value="ban">Ban</option>
+          <option value="unban">Unban</option>
           <option value="grant">Grant items</option>
+          <option value="revoke">Revoke items</option>
           <option value="currency">Add virtual currency</option>
         </select>
       </div>
@@ -190,6 +192,11 @@ tbody tr:hover{background:var(--panel-2)}
       <div><label for="bulk-qty">Copies of each</label><input id="bulk-qty" type="number" min="1" max="50" value="1"></div>
       <div><label for="bulk-cat">Catalog version (optional)</label><input id="bulk-cat" placeholder="Main"></div>
     </div>
+    <div id="bulk-revoke-fields" class="row hidden" style="margin-top:8px">
+      <div><label for="bulk-revoke-ids">Item IDs, comma separated (optional)</label><input id="bulk-revoke-ids" class="mono" placeholder="cosmetic_hat_01, cosmetic_cape_02"></div>
+      <div><label for="bulk-revoke-class">Or item class (optional)</label><input id="bulk-revoke-class" placeholder="cosmetic"></div>
+    </div>
+    <p class="note hidden" id="bulk-revoke-note" style="margin-top:4px">If item IDs are filled in, those exact items are matched. Otherwise every item of the given class (as set in your catalog) is revoked. A player who doesn't own any matching item is skipped, not counted as a failure.</p>
     <div id="bulk-currency-fields" class="row hidden" style="margin-top:8px">
       <div><label for="bulk-cur-code">Currency code</label><input id="bulk-cur-code" class="mono" placeholder="GM"></div>
       <div><label for="bulk-cur-amount">Amount to add</label><input id="bulk-cur-amount" type="number" min="1" placeholder="100"></div>
@@ -747,7 +754,7 @@ async function renderPlayer() {
   $("p-h").style.fontSize = "19px";
 
   $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
-    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:1px 8px;font-size:12px">Copy link</button> <button type="button" id="open-game-manager" class="ghost" style="padding:1px 8px;font-size:12px;width:auto;white-space:nowrap;display:inline-block">Game Manager ↗</button>`],
+    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:1px 8px;font-size:12px">Copy link</button>`],
     ["Display name", esc(t.DisplayName || "none set")],
     ["Username", esc(u.Username || "none (not a username/password account)")],
     ["Email", esc(email || "none on file")],
@@ -774,13 +781,6 @@ async function renderPlayer() {
       linkBtn.textContent = "Copied";
       setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1200);
     } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
-  };
-  const gameManagerBtn = $("open-game-manager");
-  if (gameManagerBtn) gameManagerBtn.onclick = () => {
-    if (!S.title || !S.pid) return alert("Connect to a title and look up a player first.");
-    const url = "https://developer.playfab.com/en-us/r/t/" + encodeURIComponent(S.title)
-      + "/players/" + encodeURIComponent(S.pid) + "/overview";
-    window.open(url, "_blank", "noopener,noreferrer");
   };
   loadNoteForCurrentPlayer();
   updateUndoVisibility();
@@ -930,6 +930,8 @@ $("bulk-action").addEventListener("change", () => {
   const v = $("bulk-action").value;
   $("bulk-ban-fields").classList.toggle("hidden", v !== "ban");
   $("bulk-grant-fields").classList.toggle("hidden", v !== "grant");
+  $("bulk-revoke-fields").classList.toggle("hidden", v !== "revoke");
+  $("bulk-revoke-note").classList.toggle("hidden", v !== "revoke");
   $("bulk-currency-fields").classList.toggle("hidden", v !== "currency");
 });
 $("bulk-file").addEventListener("change", async () => {
@@ -953,15 +955,23 @@ function parseBulkIds() {
 let bulkStop = false;
 $("bulk-stop").onclick = () => { bulkStop = true; };
 
+const BULK_LABELS = { ban: "Ban", unban: "Unban", grant: "Grant items", revoke: "Revoke items", currency: "Add currency" };
+
 $("bulk-run").onclick = () => run("Bulk action", async () => {
   const { valid, invalid } = parseBulkIds();
   if (!valid.length) throw new Error("No valid PlayFab IDs found — each should be a 10–20 character hex ID, one per line.");
   const action = $("bulk-action").value;
-  const label = action === "ban" ? "Ban" : action === "grant" ? "Grant items" : "Add currency";
+  const label = BULK_LABELS[action];
 
   let detail = "";
   if (action === "ban") detail = `reason "${$("bulk-reason").value.trim() || "Banned by admin"}", ${$("bulk-hours").value ? $("bulk-hours").value + "h" : "permanent"}`;
+  else if (action === "unban") detail = "removes all bans on record";
   else if (action === "grant") detail = `${$("bulk-items").value.trim()} x${$("bulk-qty").value || 1}`;
+  else if (action === "revoke") {
+    const ids = $("bulk-revoke-ids").value.trim(), cls = $("bulk-revoke-class").value.trim();
+    if (!ids && !cls) throw new Error("Enter item IDs or an item class to match for revoking.");
+    detail = ids ? `items: ${ids}` : `class: ${cls}`;
+  }
   else detail = `+${$("bulk-cur-amount").value} ${$("bulk-cur-code").value.trim()}`;
 
   const preview = valid.slice(0, 5).join(", ") + (valid.length > 5 ? `, +${valid.length - 5} more` : "");
@@ -972,7 +982,7 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
   $("bulk-results").innerHTML = "";
   $("bulk-dl-wrap").classList.add("hidden");
   const results = [];
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, skip = 0;
 
   for (let i = 0; i < valid.length; i++) {
     if (bulkStop) { $("bulk-summary").textContent = `Stopped after ${i} of ${valid.length}.`; break; }
@@ -984,6 +994,8 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
         const hrs = parseInt($("bulk-hours").value, 10);
         if (hrs > 0) ban.DurationInHours = hrs;
         await api("/Admin/BanUsers", { Bans: [ban] });
+      } else if (action === "unban") {
+        await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
       } else if (action === "grant") {
         const ids = $("bulk-items").value.split(",").map(s => s.trim()).filter(Boolean);
         if (!ids.length) throw new Error("No item IDs entered.");
@@ -991,6 +1003,26 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
         const body = { PlayFabId: pid, ItemIds: ids.flatMap(id => Array(qty).fill(id)), Annotation: "Granted via PlayFab Manager bulk action" };
         if ($("bulk-cat").value.trim()) body.CatalogVersion = $("bulk-cat").value.trim();
         await api("/Server/GrantItemsToUser", body);
+      } else if (action === "revoke") {
+        const idsFilter = $("bulk-revoke-ids").value.split(",").map(s => s.trim()).filter(Boolean);
+        const classFilter = $("bulk-revoke-class").value.trim().toLowerCase();
+        const inv = await api("/Server/GetUserInventory", { PlayFabId: pid });
+        const matches = (inv.Inventory || []).filter(it =>
+          idsFilter.length ? idsFilter.includes(it.ItemId) : (it.ItemClass || "").toLowerCase() === classFilter
+        );
+        if (!matches.length) {
+          skip++;
+          results.push({ pid, status: "Skipped", detail: "No matching items owned" });
+          $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="warn">Skipped</td><td>No matching items owned</td></tr>`);
+          await new Promise(r => setTimeout(r, 300));
+          continue;
+        }
+        await api("/Admin/RevokeInventoryItems", { Items: matches.map(it => ({ PlayFabId: pid, ItemInstanceId: it.ItemInstanceId })) });
+        ok++;
+        results.push({ pid, status: "Success", detail: matches.length + " item(s) revoked" });
+        $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td>${matches.length} item(s) revoked</td></tr>`);
+        await new Promise(r => setTimeout(r, 300));
+        continue;
       } else {
         const code = $("bulk-cur-code").value.trim();
         const amt = parseInt($("bulk-cur-amount").value, 10);
@@ -1009,10 +1041,10 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
   }
 
   $("bulk-stop").classList.add("hidden");
-  $("bulk-summary").textContent = `Done: ${ok} succeeded, ${fail} failed, out of ${valid.length}.`;
+  $("bulk-summary").textContent = `Done: ${ok} succeeded, ${fail} failed, ${skip} skipped, out of ${valid.length}.`;
   S.bulkResults = results;
   if (results.length) $("bulk-dl-wrap").classList.remove("hidden");
-  log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : ""), fail ? "warn" : "ok");
+  log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : "") + (skip ? `, ${skip} skipped` : ""), fail ? "warn" : "ok");
 });
 $("bulk-dl-csv").onclick = () => {
   const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -1113,4 +1145,3 @@ setInterval(refreshActive, 20000);
 </script>
 </body>
 </html>
-
