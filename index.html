@@ -1008,7 +1008,7 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
         const classFilter = $("bulk-revoke-class").value.trim().toLowerCase();
         const inv = await api("/Server/GetUserInventory", { PlayFabId: pid });
         const matches = (inv.Inventory || []).filter(it =>
-          idsFilter.length ? idsFilter.includes(it.ItemId) : (it.ItemClass || "").toLowerCase() === classFilter
+          it.ItemInstanceId && (idsFilter.length ? idsFilter.includes(it.ItemId) : (it.ItemClass || "").toLowerCase() === classFilter)
         );
         if (!matches.length) {
           skip++;
@@ -1017,7 +1017,12 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
           await new Promise(r => setTimeout(r, 300));
           continue;
         }
-        await api("/Admin/RevokeInventoryItems", { Items: matches.map(it => ({ PlayFabId: pid, ItemInstanceId: it.ItemInstanceId })) });
+        // PlayFab's RevokeInventoryItems only accepts 1–25 items per call, so a player with more
+        // matching items than that needs several calls, not one oversized one.
+        for (let b = 0; b < matches.length; b += 25) {
+          const chunk = matches.slice(b, b + 25);
+          await api("/Admin/RevokeInventoryItems", { Items: chunk.map(it => ({ PlayFabId: pid, ItemInstanceId: it.ItemInstanceId })) });
+        }
         ok++;
         results.push({ pid, status: "Success", detail: matches.length + " item(s) revoked" });
         $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td>${matches.length} item(s) revoked</td></tr>`);
