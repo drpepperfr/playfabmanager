@@ -188,6 +188,11 @@ tbody tr:hover{background:var(--panel-2)}
       </div>
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><h2>Grant items</h2></div>
+        <label for="item-picker">Browse catalog (optional — adds to the list below)</label>
+        <div class="row" style="margin-bottom:8px;grid-template-columns:1fr auto">
+          <select id="item-picker"><option value="">Connect to load your catalog…</option></select>
+          <div class="actions" style="margin:0"><button type="button" id="reload-catalog" class="ghost">Reload</button></div>
+        </div>
         <label for="items">Item IDs, comma separated</label><input id="items" class="mono" placeholder="sword_01, potion_small">
         <div class="row" style="margin-top:8px">
           <div><label for="qty">Copies of each</label><input id="qty" type="number" min="1" max="50" value="1"></div>
@@ -244,7 +249,7 @@ tbody tr:hover{background:var(--panel-2)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], entityToken: null, entityTokenExpiry: 0 };
+const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], catalog: [], entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -442,6 +447,7 @@ $("connect").onclick = () => run("Connect", async () => {
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
+  loadCatalog();
   if (pendingSharedPid) {
     const toLookup = pendingSharedPid;
     pendingSharedPid = null;
@@ -508,6 +514,34 @@ $("save-note").onclick = () => {
   setNotes(all);
   $("note-saved").textContent = "Saved " + new Date().toLocaleTimeString();
 };
+
+// --- Catalog browser: purely a convenience that adds to the existing free-text item box,
+// which stays fully usable on its own for items not in the loaded catalog version ---
+function renderCatalogPicker() {
+  const placeholder = S.catalog.length ? "— pick an item to add it below —" : "No catalog items found for this version";
+  $("item-picker").innerHTML = `<option value="">${placeholder}</option>` +
+    S.catalog.map(c => `<option value="${esc(c.ItemId)}">${esc(c.DisplayName || c.ItemId)} (${esc(c.ItemId)})</option>`).join("");
+}
+async function loadCatalog() {
+  const cv = $("cat").value.trim();
+  try {
+    const d = await api("/Admin/GetCatalogItems", cv ? { CatalogVersion: cv } : {});
+    S.catalog = d.Catalog || [];
+    renderCatalogPicker();
+  } catch (e) {
+    S.catalog = [];
+    $("item-picker").innerHTML = `<option value="">Couldn't load catalog: ${esc(e.message)}</option>`;
+  }
+}
+$("item-picker").addEventListener("change", () => {
+  const id = $("item-picker").value;
+  if (!id) return;
+  const parts = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
+  if (!parts.includes(id)) parts.push(id);
+  $("items").value = parts.join(", ");
+  $("item-picker").value = "";
+});
+$("reload-catalog").onclick = () => run("Load catalog", loadCatalog);
 
 // --- Preset ban reasons just prefill the editable reason box ---
 $("reason-preset").addEventListener("change", () => {
