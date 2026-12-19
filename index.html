@@ -1133,12 +1133,17 @@ function leaveViewing() {
 }
 
 bumpTotal();
-refreshPeak();
-fetch(`${CB}/hit/${CK}-active`).then(r => r.json()).then(j => {
-  lastActive = Math.max(0, Number(j.value) || 0);
-  $("stat-active").textContent = lastActive.toLocaleString();
-  maybeBumpPeak(lastActive);
-}).catch(() => {});
+(async () => {
+  await refreshPeak(); // must finish first — otherwise the active-count join below could compare
+                        // against the default lastPeak=0 and overwrite the real historical peak
+  try {
+    const r = await fetch(`${CB}/hit/${CK}-active`);
+    const j = await r.json();
+    lastActive = Math.max(0, Number(j.value) || 0);
+    $("stat-active").textContent = lastActive.toLocaleString();
+    maybeBumpPeak(lastActive);
+  } catch { $("stat-active").textContent = "—"; }
+})();
 window.addEventListener("pagehide", () => { leaveActive(); leaveViewing(); });
 window.addEventListener("beforeunload", () => { leaveActive(); leaveViewing(); });
 setInterval(refreshActive, 20000);
