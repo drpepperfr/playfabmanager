@@ -160,6 +160,7 @@ tbody tr:hover{background:var(--panel-2)}
 
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
+    <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div class="who" id="who"></div>
 
     <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
@@ -249,7 +250,7 @@ tbody tr:hover{background:var(--panel-2)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null, purchases: [], catalog: [], lastGrant: null, entityToken: null, entityTokenExpiry: 0 };
+const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], purchases: [], catalog: [], lastGrant: null, entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -597,8 +598,44 @@ const LINKS = [
   ["CustomIdInfo", "Custom ID", i => i.CustomId]
 ];
 
+// Purely computed from data this tool already fetches — no extra API calls, nothing speculative
+// beyond pattern-matching account age, ban history, and linked accounts. Signals, not verdicts.
+function renderRiskFlags() {
+  const u = S.info;
+  if (!u) { $("risk-flags").innerHTML = ""; return; }
+  const now = Date.now();
+  const ageDays = u.Created ? (now - new Date(u.Created).getTime()) / 86400000 : null;
+  const bans = S.bans || [];
+  const activeBan = bans.some(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
+  const linkedCount = LINKS.filter(([key]) => u[key]).length;
+  const hasEmail = !!(u.PrivateInfo && u.PrivateInfo.Email);
+  const flags = [];
+
+  if (ageDays !== null && ageDays < 7) {
+    flags.push({ level: "warn", text: ageDays < 1 ? "New account (created today)" : `New account (${Math.floor(ageDays)}d old)` });
+  }
+  if (activeBan) {
+    flags.push({ level: "bad", text: "Currently banned" });
+  } else if (bans.length) {
+    flags.push({ level: "warn", text: bans.length + " prior ban" + (bans.length > 1 ? "s" : "") + " on record" });
+  }
+  if (ageDays !== null && ageDays < 7 && bans.length) {
+    flags.push({ level: "bad", text: "New account with ban history — possible ban evasion" });
+  }
+  if (linkedCount === 0 && !hasEmail) {
+    flags.push({ level: "warn", text: "No linked account or email on file" });
+  }
+  if (!flags.length && ageDays !== null && ageDays > 90) {
+    flags.push({ level: "ok", text: "Established account, no ban history" });
+  }
+
+  $("risk-flags").innerHTML = flags.map(f => `<span class="status ${f.level}">${esc(f.text)}</span>`).join("");
+}
+
 async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
+  S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
+  renderRiskFlags();
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   const email = (u.PrivateInfo || {}).Email;
   const avatar = t.AvatarUrl;
@@ -643,11 +680,13 @@ async function renderPlayer() {
 
 async function loadBans() {
   const d = await api("/Admin/GetUserBans", { PlayFabId: S.pid });
+  S.bans = d.BanData || [];
   const now = Date.now();
-  const active = (d.BanData || []).filter(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
+  const active = S.bans.filter(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
   $("banstate").innerHTML = active.length
     ? `<span class="status bad">Banned</span> ` + active.map(b => esc(b.Reason || "no reason") + " (" + (b.Expires ? "until " + new Date(b.Expires).toLocaleString() : "permanent") + ")").join("; ")
     : `<span class="status ok">Not banned</span>`;
+  renderRiskFlags();
 }
 
 async function loadInv() {
