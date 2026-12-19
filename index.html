@@ -161,6 +161,41 @@ tbody tr:hover{background:var(--panel-2)}
     </div>
   </section>
 
+  <section id="bulk" class="hidden" aria-labelledby="bulk-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M2 14l10 5 10-5"/></svg><h2 id="bulk-h">Bulk actions</h2></div>
+    <p class="note" style="margin-top:0">Apply one action to many players at once. Paste PlayFab IDs below, one per line, or upload a text/CSV file (first column is used). Runs one player at a time with a short pause between each, so a few hundred IDs will take a few minutes.</p>
+    <div class="row">
+      <div style="grid-column:span 2"><label for="bulk-ids">PlayFab IDs (one per line)</label><textarea id="bulk-ids" rows="5" class="mono" style="resize:vertical" placeholder="8A3F21C9D0B4E7A1&#10;11223344AABBCCDD"></textarea></div>
+      <div><label for="bulk-file">Or upload a file</label><input id="bulk-file" type="file" accept=".csv,.txt"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><label for="bulk-action">Action</label>
+        <select id="bulk-action">
+          <option value="ban">Ban</option>
+          <option value="grant">Grant items</option>
+          <option value="currency">Add virtual currency</option>
+        </select>
+      </div>
+    </div>
+    <div id="bulk-ban-fields" class="row" style="margin-top:8px">
+      <div><label for="bulk-reason">Reason</label><input id="bulk-reason" placeholder="Cheating, chargeback, etc."></div>
+      <div><label for="bulk-hours">Duration in hours (blank = permanent)</label><input id="bulk-hours" type="number" min="1" placeholder="Permanent"></div>
+    </div>
+    <div id="bulk-grant-fields" class="row hidden" style="margin-top:8px">
+      <div><label for="bulk-items">Item IDs, comma separated</label><input id="bulk-items" class="mono" placeholder="sword_01, potion_small"></div>
+      <div><label for="bulk-qty">Copies of each</label><input id="bulk-qty" type="number" min="1" max="50" value="1"></div>
+      <div><label for="bulk-cat">Catalog version (optional)</label><input id="bulk-cat" placeholder="Main"></div>
+    </div>
+    <div id="bulk-currency-fields" class="row hidden" style="margin-top:8px">
+      <div><label for="bulk-cur-code">Currency code</label><input id="bulk-cur-code" class="mono" placeholder="GM"></div>
+      <div><label for="bulk-cur-amount">Amount to add</label><input id="bulk-cur-amount" type="number" min="1" placeholder="100"></div>
+    </div>
+    <div class="actions"><button id="bulk-run">Run bulk action</button><button type="button" id="bulk-stop" class="ghost hidden">Stop</button></div>
+    <p class="note" id="bulk-summary"></p>
+    <div class="scroll"><table><thead><tr><th>PlayFab ID</th><th>Status</th><th>Detail</th></tr></thead><tbody id="bulk-results"></tbody></table></div>
+    <div class="actions hidden" id="bulk-dl-wrap"><button id="bulk-dl-csv" class="ghost">Download results CSV</button></div>
+  </section>
+
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
@@ -254,7 +289,7 @@ tbody tr:hover{background:var(--panel-2)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], purchases: [], catalog: [], lastGrant: null, entityToken: null, entityTokenExpiry: 0 };
+const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], purchases: [], catalog: [], lastGrant: null, bulkResults: [], entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -456,6 +491,7 @@ $("connect").onclick = () => run("Connect", async () => {
   $("key").value = "";
   $("conn-state").textContent = "Connected to title " + S.title + ". The key is held in memory and is gone when you close or reload this tab" + ($("remember").checked ? " (a copy stays saved on this device until you forget it)." : ".");
   $("find").classList.remove("hidden");
+  $("bulk").classList.remove("hidden");
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
@@ -471,7 +507,7 @@ function disconnectAll(message) {
   leaveViewing();
   S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("find").classList.add("hidden"); $("player").classList.add("hidden");
+  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden");
   $("conn-state").textContent = message;
 }
 $("disconnect").onclick = () => {
@@ -830,6 +866,102 @@ function save(name, text, type) {
   a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+// --- Bulk actions: one action, applied to many players, reusing the exact same single-player
+// endpoints already in use elsewhere in this tool (looped with a small pause, not a guessed batch API) ---
+$("bulk-action").addEventListener("change", () => {
+  const v = $("bulk-action").value;
+  $("bulk-ban-fields").classList.toggle("hidden", v !== "ban");
+  $("bulk-grant-fields").classList.toggle("hidden", v !== "grant");
+  $("bulk-currency-fields").classList.toggle("hidden", v !== "currency");
+});
+$("bulk-file").addEventListener("change", async () => {
+  const f = $("bulk-file").files[0];
+  if (!f) return;
+  $("bulk-ids").value = await f.text();
+});
+
+function parseBulkIds() {
+  const raw = $("bulk-ids").value.split(/[\r\n,]+/).map(s => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+  const valid = [], invalid = [], seen = new Set();
+  for (const id of raw) {
+    if (/^[0-9A-Fa-f]{10,20}$/.test(id)) {
+      const up = id.toUpperCase();
+      if (!seen.has(up)) { seen.add(up); valid.push(up); }
+    } else invalid.push(id);
+  }
+  return { valid, invalid };
+}
+
+let bulkStop = false;
+$("bulk-stop").onclick = () => { bulkStop = true; };
+
+$("bulk-run").onclick = () => run("Bulk action", async () => {
+  const { valid, invalid } = parseBulkIds();
+  if (!valid.length) throw new Error("No valid PlayFab IDs found — each should be a 10–20 character hex ID, one per line.");
+  const action = $("bulk-action").value;
+  const label = action === "ban" ? "Ban" : action === "grant" ? "Grant items" : "Add currency";
+
+  let detail = "";
+  if (action === "ban") detail = `reason "${$("bulk-reason").value.trim() || "Banned by admin"}", ${$("bulk-hours").value ? $("bulk-hours").value + "h" : "permanent"}`;
+  else if (action === "grant") detail = `${$("bulk-items").value.trim()} x${$("bulk-qty").value || 1}`;
+  else detail = `+${$("bulk-cur-amount").value} ${$("bulk-cur-code").value.trim()}`;
+
+  const preview = valid.slice(0, 5).join(", ") + (valid.length > 5 ? `, +${valid.length - 5} more` : "");
+  if (!confirm(`${label} (${detail}) for ${valid.length} player(s)?\n\n${preview}` + (invalid.length ? `\n\n${invalid.length} line(s) skipped as not valid IDs.` : ""))) return;
+
+  bulkStop = false;
+  $("bulk-stop").classList.remove("hidden");
+  $("bulk-results").innerHTML = "";
+  $("bulk-dl-wrap").classList.add("hidden");
+  const results = [];
+  let ok = 0, fail = 0;
+
+  for (let i = 0; i < valid.length; i++) {
+    if (bulkStop) { $("bulk-summary").textContent = `Stopped after ${i} of ${valid.length}.`; break; }
+    const pid = valid[i];
+    $("bulk-summary").textContent = `Working… ${i + 1} of ${valid.length}`;
+    try {
+      if (action === "ban") {
+        const ban = { PlayFabId: pid, Reason: $("bulk-reason").value.trim() || "Banned by admin" };
+        const hrs = parseInt($("bulk-hours").value, 10);
+        if (hrs > 0) ban.DurationInHours = hrs;
+        await api("/Admin/BanUsers", { Bans: [ban] });
+      } else if (action === "grant") {
+        const ids = $("bulk-items").value.split(",").map(s => s.trim()).filter(Boolean);
+        if (!ids.length) throw new Error("No item IDs entered.");
+        const qty = Math.min(50, Math.max(1, parseInt($("bulk-qty").value, 10) || 1));
+        const body = { PlayFabId: pid, ItemIds: ids.flatMap(id => Array(qty).fill(id)), Annotation: "Granted via PlayFab Manager bulk action" };
+        if ($("bulk-cat").value.trim()) body.CatalogVersion = $("bulk-cat").value.trim();
+        await api("/Server/GrantItemsToUser", body);
+      } else {
+        const code = $("bulk-cur-code").value.trim();
+        const amt = parseInt($("bulk-cur-amount").value, 10);
+        if (!code || !amt) throw new Error("Enter a currency code and amount.");
+        await api("/Server/AddUserVirtualCurrency", { PlayFabId: pid, VirtualCurrency: code, Amount: amt });
+      }
+      ok++;
+      results.push({ pid, status: "Success", detail: "" });
+      $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td></td></tr>`);
+    } catch (e) {
+      fail++;
+      results.push({ pid, status: "Failed", detail: e.message });
+      $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="bad">Failed</td><td>${esc(e.message)}</td></tr>`);
+    }
+    await new Promise(r => setTimeout(r, 300));
+  }
+
+  $("bulk-stop").classList.add("hidden");
+  $("bulk-summary").textContent = `Done: ${ok} succeeded, ${fail} failed, out of ${valid.length}.`;
+  S.bulkResults = results;
+  if (results.length) $("bulk-dl-wrap").classList.remove("hidden");
+  log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : ""), fail ? "warn" : "ok");
+});
+$("bulk-dl-csv").onclick = () => {
+  const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [["PlayFabId", "Status", "Detail"]].concat((S.bulkResults || []).map(r => [r.pid, r.status, r.detail]));
+  save("bulk-action-results.csv", rows.map(r => r.map(cell).join(",")).join("\n"), "text/csv");
+};
+
 $("dl-json").onclick = () => save("playfab-" + S.pid + "-items.json", JSON.stringify({ PlayFabId: S.pid, Exported: new Date().toISOString(), Inventory: S.inv }, null, 2), "application/json");
 $("dl-csv").onclick = () => {
   const cols = ["ItemId", "DisplayName", "ItemInstanceId", "CatalogVersion", "ItemClass", "PurchaseDate", "RemainingUses"];
