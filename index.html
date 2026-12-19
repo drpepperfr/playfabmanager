@@ -747,7 +747,7 @@ async function renderPlayer() {
   $("p-h").style.fontSize = "19px";
 
   $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
-    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:1px 8px;font-size:12px">Copy link</button> <button type="button" id="open-game-manager" class="ghost" style="padding:1px 8px;font-size:12px">Open in PlayFab Game Manager ↗</button>`],
+    ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:1px 8px;font-size:12px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:1px 8px;font-size:12px">Copy link</button> <button type="button" id="open-game-manager" class="ghost" style="padding:1px 8px;font-size:12px;width:auto;white-space:nowrap;display:inline-block">Game Manager ↗</button>`],
     ["Display name", esc(t.DisplayName || "none set")],
     ["Username", esc(u.Username || "none (not a username/password account)")],
     ["Email", esc(email || "none on file")],
@@ -1113,3 +1113,4 @@ setInterval(refreshActive, 20000);
 </script>
 </body>
 </html>
+
