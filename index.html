@@ -211,7 +211,11 @@ tbody tr:hover{background:var(--panel-2)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
-    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button></div>
+    <div class="actions" style="margin-top:6px">
+      <button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button>
+      <button type="button" id="open-game-manager" class="ghost" title="Open the official PlayFab Game Manager and copy this player's ID">Open in PlayFab Game Manager ↗</button>
+    </div>
+    <p class="note" id="game-manager-status" style="margin-top:6px"></p>
     <div class="who" id="who"></div>
 
     <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
@@ -520,6 +524,7 @@ function disconnectAll(message) {
   leaveViewing();
   S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
+  $("game-manager-status").textContent = "";
   $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden");
   $("conn-state").textContent = message;
 }
@@ -683,6 +688,25 @@ function updateWatchButton() {
   btn.textContent = watched ? "★ Remove from watchlist" : "☆ Add to watchlist";
   btn.classList.toggle("danger", watched);
 }
+// PlayFab's public documentation explains how to open a player's Overview from
+// the Players page, but does not publish a stable direct-player URL pattern.
+// Open the official Game Manager landing page and copy the exact viewed ID so
+// it can be pasted into the Players search without guessing at an internal route.
+$("open-game-manager").onclick = async () => {
+  if (!S.title || !S.pid) {
+    $("game-manager-status").textContent = "Look up a player first.";
+    return;
+  }
+  const tab = window.open("https://developer.playfab.com/", "_blank", "noopener,noreferrer");
+  try {
+    await navigator.clipboard.writeText(S.pid);
+    $("game-manager-status").textContent = "Player ID copied. In Game Manager, open this title, go to Players, and paste the ID into search.";
+  } catch {
+    $("game-manager-status").textContent = "Game Manager opened. Copy this Player ID from the player panel: " + S.pid;
+  }
+  if (!tab) $("game-manager-status").textContent = "Pop-up blocked. Allow pop-ups, then click again. Player ID: " + S.pid;
+};
+
 $("toggle-watch").onclick = () => {
   const all = getWatchlist();
   const list = all[S.title] || [];
@@ -745,6 +769,7 @@ async function renderPlayer() {
   renderRiskFlags();
   updateWatchButton();
   $("viewing-badge").innerHTML = "";
+  $("game-manager-status").textContent = "";
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   const email = (u.PrivateInfo || {}).Email;
   const avatar = t.AvatarUrl;
