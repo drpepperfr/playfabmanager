@@ -692,19 +692,15 @@ function updateWatchButton() {
 // the Players page, but does not publish a stable direct-player URL pattern.
 // Open the official Game Manager landing page and copy the exact viewed ID so
 // it can be pasted into the Players search without guessing at an internal route.
-$("open-game-manager").onclick = async () => {
+$("open-game-manager").onclick = () => {
   if (!S.title || !S.pid) {
     $("game-manager-status").textContent = "Look up a player first.";
     return;
   }
-  const tab = window.open("https://developer.playfab.com/", "_blank", "noopener,noreferrer");
-  try {
-    await navigator.clipboard.writeText(S.pid);
-    $("game-manager-status").textContent = "Player ID copied. In Game Manager, open this title, go to Players, and paste the ID into search.";
-  } catch {
-    $("game-manager-status").textContent = "Game Manager opened. Copy this Player ID from the player panel: " + S.pid;
-  }
-  if (!tab) $("game-manager-status").textContent = "Pop-up blocked. Allow pop-ups, then click again. Player ID: " + S.pid;
+
+  const url = `https://developer.playfab.com/en-us/r/t/${S.title}/players/${S.pid}/overview`;
+
+  window.open(url, "_blank", "noopener,noreferrer");
 };
 
 $("toggle-watch").onclick = () => {
