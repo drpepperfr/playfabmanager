@@ -115,6 +115,10 @@ tbody tr:hover{background:var(--panel-2)}
 .danger-zone{background:var(--danger-bg);border:1px solid var(--danger);border-left:3px solid var(--danger);border-radius:var(--radius);padding:16px 18px;margin-top:22px}
 
 .hidden{display:none}
+
+button.hold-confirm{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button.hold-confirm::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.3;transform:scaleX(0);transform-origin:left;pointer-events:none}
+button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var(--hold-dur) linear}
 </style>
 </head>
 <body>
@@ -201,7 +205,8 @@ tbody tr:hover{background:var(--panel-2)}
       <div><label for="bulk-cur-code">Currency code</label><input id="bulk-cur-code" class="mono" placeholder="GM"></div>
       <div><label for="bulk-cur-amount">Amount to add</label><input id="bulk-cur-amount" type="number" min="1" placeholder="100"></div>
     </div>
-    <div class="actions"><button id="bulk-run">Run bulk action</button><button type="button" id="bulk-stop" class="ghost hidden">Stop</button></div>
+    <div class="actions"><button id="bulk-run">Hold to run</button><button type="button" id="bulk-stop" class="ghost hidden">Stop</button></div>
+    <p class="note" id="bulk-preview"></p>
     <p class="note" id="bulk-summary"></p>
     <div class="scroll"><table><thead><tr><th>PlayFab ID</th><th>Status</th><th>Detail</th></tr></thead><tbody id="bulk-results"></tbody></table></div>
     <div class="actions hidden" id="bulk-dl-wrap"><button id="bulk-dl-csv" class="ghost">Download results CSV</button></div>
@@ -211,11 +216,7 @@ tbody tr:hover{background:var(--panel-2)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
-    <div class="actions" style="margin-top:6px">
-      <button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button>
-      <button type="button" id="open-game-manager" class="ghost" title="Open the official PlayFab Game Manager and copy this player's ID">Open in PlayFab Game Manager ↗</button>
-    </div>
-    <p class="note" id="game-manager-status" style="margin-top:6px"></p>
+    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button></div>
     <div class="who" id="who"></div>
 
     <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
@@ -240,7 +241,7 @@ tbody tr:hover{background:var(--panel-2)}
         </select>
         <input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
-        <div class="actions"><button id="ban" class="danger">Ban player</button><button id="unban" class="danger ghost">Unban player</button></div>
+        <div class="actions"><button id="ban" class="danger">Hold to ban</button><button id="unban" class="danger ghost">Hold to unban</button></div>
       </div>
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><h2>Grant items</h2></div>
@@ -272,7 +273,7 @@ tbody tr:hover{background:var(--panel-2)}
       <p class="note" style="margin-top:8px">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
       <div class="row">
         <div><label for="wipe-confirm">Type the PlayFab ID exactly to confirm</label><input id="wipe-confirm" class="mono" placeholder="Paste the ID shown above"></div>
-        <div class="actions" style="margin:0"><button id="wipe" class="danger">Wipe player</button><button id="abort-delete" class="ghost">Cancel pending wipe</button></div>
+        <div class="actions" style="margin:0"><button id="wipe" class="danger">Hold to wipe</button><button id="abort-delete" class="ghost">Cancel pending wipe</button></div>
       </div>
       <p class="note" id="del-status"></p>
     </div>
@@ -520,11 +521,58 @@ $("connect").onclick = () => run("Connect", async () => {
   }
 });
 
+// --- Press-and-hold confirm: used on risky buttons instead of a confirm() popup.
+// canStart() validates on every attempt and returns false to refuse, or a value describing exactly
+// what is being confirmed. That value is passed to onConfirm() only if the full hold completes.
+// Letting go early cancels. Keyboard users hold Enter or Space. The button is locked while it runs.
+const HOLD_MS = 2000;
+function makeHoldToConfirm(btn, { canStart, onConfirm }) {
+  const label = btn.textContent;
+  let holding = false, busy = false, timer = null, hintTimer = null;
+  btn.classList.add("hold-confirm");
+  btn.style.setProperty("--hold-dur", HOLD_MS + "ms");
+  function stop(text) {
+    holding = false;
+    clearTimeout(timer);
+    btn.classList.remove("holding");
+    btn.textContent = text;
+  }
+  function start() {
+    if (holding || busy) return;
+    const target = canStart ? canStart() : true;
+    if (!target) return;
+    clearTimeout(hintTimer);
+    holding = true;
+    btn.style.minWidth = btn.offsetWidth + "px";
+    btn.textContent = "Keep holding…";
+    btn.classList.add("holding");
+    timer = setTimeout(async () => {
+      stop("Working…");
+      busy = true; btn.disabled = true;
+      try { await onConfirm(target); }
+      finally { busy = false; btn.disabled = false; btn.textContent = label; btn.style.minWidth = ""; }
+    }, HOLD_MS);
+  }
+  function cancel() {
+    if (!holding) return;
+    stop("Hold for 2 seconds");
+    hintTimer = setTimeout(() => { btn.textContent = label; btn.style.minWidth = ""; }, 1500);
+  }
+  btn.addEventListener("pointerdown", e => { if (e.button === 0) start(); });
+  ["pointerup", "pointerleave", "pointercancel", "blur"].forEach(t => btn.addEventListener(t, cancel));
+  btn.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    if (!e.repeat) start();
+  });
+  btn.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") cancel(); });
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+}
+
 function disconnectAll(message) {
   leaveViewing();
   S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("game-manager-status").textContent = "";
   $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden");
   $("conn-state").textContent = message;
 }
@@ -688,21 +736,6 @@ function updateWatchButton() {
   btn.textContent = watched ? "★ Remove from watchlist" : "☆ Add to watchlist";
   btn.classList.toggle("danger", watched);
 }
-// PlayFab's public documentation explains how to open a player's Overview from
-// the Players page, but does not publish a stable direct-player URL pattern.
-// Open the official Game Manager landing page and copy the exact viewed ID so
-// it can be pasted into the Players search without guessing at an internal route.
-$("open-game-manager").onclick = () => {
-  if (!S.title || !S.pid) {
-    $("game-manager-status").textContent = "Look up a player first.";
-    return;
-  }
-
-  const url = `https://developer.playfab.com/en-us/r/t/${S.title}/players/${S.pid}/overview`;
-
-  window.open(url, "_blank", "noopener,noreferrer");
-};
-
 $("toggle-watch").onclick = () => {
   const all = getWatchlist();
   const list = all[S.title] || [];
@@ -765,7 +798,6 @@ async function renderPlayer() {
   renderRiskFlags();
   updateWatchButton();
   $("viewing-badge").innerHTML = "";
-  $("game-manager-status").textContent = "";
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   const email = (u.PrivateInfo || {}).Email;
   const avatar = t.AvatarUrl;
@@ -828,8 +860,9 @@ async function loadInv() {
     <td>${esc(i.DisplayName || i.ItemId)}</td><td class="mono">${esc(i.ItemId)}</td>
     <td class="mono">${esc(i.ItemInstanceId)}</td><td>${esc(i.CatalogVersion || "")}</td>
     <td>${i.RemainingUses ?? ""}</td>
-    <td><button class="danger ghost" data-n="${n}">Revoke</button></td></tr>`).join("")
+    <td><button class="danger ghost" data-n="${n}">Hold to revoke</button></td></tr>`).join("")
     : `<tr><td colspan="6" style="color:var(--mute)">This player has no items. Grant some above.</td></tr>`;
+  wireRevokeButtons();
 }
 
 async function loadPurchases() {
@@ -853,38 +886,38 @@ async function loadPurchases() {
   }
 }
 
-$("inv").addEventListener("click", e => {
-  const b = e.target.closest("button[data-n]"); if (!b) return;
-  const i = S.inv[b.dataset.n];
-  if (!confirm("Revoke " + (i.DisplayName || i.ItemId) + " from this player?")) return;
-  run("Revoke", async () => {
-    await api("/Admin/RevokeInventoryItem", { PlayFabId: S.pid, ItemInstanceId: i.ItemInstanceId });
-    log("Revoked " + i.ItemId + " from " + S.pid, "warn");
-    await loadInv();
+function wireRevokeButtons() {
+  $("inv").querySelectorAll("button[data-n]").forEach(btn => {
+    const item = S.inv[btn.dataset.n], pid = S.pid;
+    makeHoldToConfirm(btn, {
+      onConfirm: () => run("Revoke", async () => {
+        await api("/Admin/RevokeInventoryItem", { PlayFabId: pid, ItemInstanceId: item.ItemInstanceId });
+        log("Revoked " + item.ItemId + " from " + pid, "warn");
+        await loadInv();
+      })
+    });
   });
+}
+
+makeHoldToConfirm($("ban"), {
+  canStart: () => ({ pid: S.pid, reason: $("reason").value.trim() || "Banned by admin", hours: parseInt($("hours").value, 10) }),
+  onConfirm: ({ pid, reason, hours }) => run("Ban", async () => {
+    const ban = { PlayFabId: pid, Reason: reason };
+    if (hours > 0) ban.DurationInHours = hours;
+    await api("/Admin/BanUsers", { Bans: [ban] });
+    log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn");
+    await loadBans();
+  })
 });
 
-$("ban").onclick = () => {
-  const reason = $("reason").value.trim() || "Banned by admin";
-  const h = parseInt($("hours").value, 10);
-  if (!confirm("Ban " + S.pid + (h ? " for " + h + " hours?" : " permanently?"))) return;
-  run("Ban", async () => {
-    const ban = { PlayFabId: S.pid, Reason: reason };
-    if (h > 0) ban.DurationInHours = h;
-    await api("/Admin/BanUsers", { Bans: [ban] });
-    log("Banned " + S.pid + ": " + reason, "warn");
+makeHoldToConfirm($("unban"), {
+  canStart: () => S.pid,
+  onConfirm: pid => run("Unban", async () => {
+    await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
+    log("Unbanned " + pid, "ok");
     await loadBans();
-  });
-};
-
-$("unban").onclick = () => {
-  if (!confirm("Remove all bans from " + S.pid + "?")) return;
-  run("Unban", async () => {
-    await api("/Admin/RevokeAllBansForUser", { PlayFabId: S.pid });
-    log("Unbanned " + S.pid, "ok");
-    await loadBans();
-  });
-};
+  })
+});
 
 function updateUndoVisibility() {
   $("undo-grant").classList.toggle("hidden", !(S.lastGrant && S.lastGrant.pid === S.pid));
@@ -917,16 +950,23 @@ $("undo-grant").onclick = () => run("Undo grant", async () => {
 
 $("refresh").onclick = () => run("Refresh", async () => { await loadBans(); await loadInv(); await loadPurchases(); log("Refreshed " + S.pid); });
 
-$("wipe").onclick = () => run("Wipe player", async () => {
-  const typed = $("wipe-confirm").value.trim();
-  if (typed.toUpperCase() !== S.pid.trim().toUpperCase()) throw new Error("That doesn't match the player's PlayFab ID. Use the Copy button above, then paste it here.");
-  if (!confirm(`This queues full deletion of the master account for ${S.pid} across every title in your studio — items, currency, data, and the account itself. This generally cannot be undone once PlayFab finishes processing it. Continue?`)) return;
-  const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: S.pid });
-  const titles = (d.TitleIds || []).join(", ") || "this title";
-  $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Watching for completion automatically — use "Cancel pending wipe" now if this was a mistake.`;
-  log("Queued wipe (master account deletion) for " + S.pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
-  $("wipe-confirm").value = "";
-  watchWipe(S.pid, d.JobReceiptId);
+makeHoldToConfirm($("wipe"), {
+  canStart: () => {
+    const typed = $("wipe-confirm").value.trim();
+    if (typed.toUpperCase() !== S.pid.trim().toUpperCase()) {
+      alert("That doesn't match the player's PlayFab ID. Use the Copy button above, then paste it here.");
+      return false;
+    }
+    return S.pid;
+  },
+  onConfirm: pid => run("Wipe player", async () => {
+    const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: pid });
+    const titles = (d.TitleIds || []).join(", ") || "this title";
+    $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Watching for completion automatically — use "Cancel pending wipe" now if this was a mistake.`;
+    log("Queued wipe (master account deletion) for " + pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
+    $("wipe-confirm").value = "";
+    watchWipe(pid, d.JobReceiptId);
+  })
 });
 
 $("abort-delete").onclick = () => run("Cancel wipe", async () => {
@@ -978,26 +1018,34 @@ $("bulk-stop").onclick = () => { bulkStop = true; };
 
 const BULK_LABELS = { ban: "Ban", unban: "Unban", grant: "Grant items", revoke: "Revoke items", currency: "Add currency" };
 
-$("bulk-run").onclick = () => run("Bulk action", async () => {
+function computeBulkPlan() {
   const { valid, invalid } = parseBulkIds();
-  if (!valid.length) throw new Error("No valid PlayFab IDs found — each should be a 10–20 character hex ID, one per line.");
   const action = $("bulk-action").value;
   const label = BULK_LABELS[action];
-
-  let detail = "";
-  if (action === "ban") detail = `reason "${$("bulk-reason").value.trim() || "Banned by admin"}", ${$("bulk-hours").value ? $("bulk-hours").value + "h" : "permanent"}`;
+  let detail = "", error = null;
+  if (!valid.length) error = "No valid PlayFab IDs found — each should be a 10–20 character hex ID, one per line.";
+  else if (action === "ban") detail = `reason "${$("bulk-reason").value.trim() || "Banned by admin"}", ${$("bulk-hours").value ? $("bulk-hours").value + "h" : "permanent"}`;
   else if (action === "unban") detail = "removes all bans on record";
   else if (action === "grant") detail = `${$("bulk-items").value.trim()} x${$("bulk-qty").value || 1}`;
   else if (action === "revoke") {
     const ids = $("bulk-revoke-ids").value.trim(), cls = $("bulk-revoke-class").value.trim();
-    if (!ids && !cls) throw new Error("Enter item IDs or an item class to match for revoking.");
+    if (!ids && !cls) error = "Enter item IDs or an item class to match for revoking.";
     detail = ids ? `items: ${ids}` : `class: ${cls}`;
-  }
-  else detail = `+${$("bulk-cur-amount").value} ${$("bulk-cur-code").value.trim()}`;
+  } else detail = `+${$("bulk-cur-amount").value} ${$("bulk-cur-code").value.trim()}`;
+  return { valid, invalid, action, label, detail, error };
+}
 
-  const preview = valid.slice(0, 5).join(", ") + (valid.length > 5 ? `, +${valid.length - 5} more` : "");
-  if (!confirm(`${label} (${detail}) for ${valid.length} player(s)?\n\n${preview}` + (invalid.length ? `\n\n${invalid.length} line(s) skipped as not valid IDs.` : ""))) return;
-
+makeHoldToConfirm($("bulk-run"), {
+  canStart: () => {
+    const plan = computeBulkPlan();
+    if (plan.error) { alert(plan.error); return false; }
+    const preview = plan.valid.slice(0, 5).join(", ") + (plan.valid.length > 5 ? `, +${plan.valid.length - 5} more` : "");
+    $("bulk-preview").textContent = `About to: ${plan.label} (${plan.detail}) for ${plan.valid.length} player(s) — ${preview}.` +
+      (plan.invalid.length ? ` ${plan.invalid.length} line(s) skipped as not valid IDs.` : "") + " Keep holding to confirm.";
+    return plan;
+  },
+  onConfirm: bulkPlan => run("Bulk action", async () => {
+  const { valid, action, label, detail } = bulkPlan;
   bulkStop = false;
   $("bulk-stop").classList.remove("hidden");
   $("bulk-results").innerHTML = "";
@@ -1071,6 +1119,7 @@ $("bulk-run").onclick = () => run("Bulk action", async () => {
   S.bulkResults = results;
   if (results.length) $("bulk-dl-wrap").classList.remove("hidden");
   log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : "") + (skip ? `, ${skip} skipped` : ""), fail ? "warn" : "ok");
+  })
 });
 $("bulk-dl-csv").onclick = () => {
   const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
