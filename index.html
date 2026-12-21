@@ -361,11 +361,15 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
     <ul id="log"><li class="note">Nothing yet.</li></ul>
     <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
       <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin-bottom:0;cursor:pointer"><input type="checkbox" id="webhook-enable" style="width:auto">Send this log to a Discord webhook?</label>
-      <div id="webhook-row" class="row hidden" style="margin-top:10px">
-        <div style="grid-column:span 2"><label for="webhook-url">Discord webhook URL</label><input id="webhook-url" class="mono" placeholder="https://discord.com/api/webhooks/..." autocomplete="off"></div>
-        <div class="actions" style="margin:0"><button id="webhook-test" class="ghost">Send test message</button></div>
+      <div id="webhook-row" class="hidden" style="margin-top:12px">
+        <div class="row">
+          <div style="grid-column:span 2"><label for="webhook-url">Discord webhook URL</label><input id="webhook-url" class="mono" placeholder="https://discord.com/api/webhooks/..." autocomplete="off"></div>
+          <div class="actions" style="margin:0"><button type="button" id="webhook-test" class="ghost">Send test message</button></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="webhook-all">Also post connections, lookups, watchlist changes and errors</label>
+        <p class="note" id="webhook-status" role="status"></p>
       </div>
-      <p class="note">Stored only in this browser's local storage. While on, every action logged above also posts as a one-line message to that channel — handy for giving a mod team visibility without needing access to this page. Keep the URL private: anyone who has it can post to that channel.</p>
+      <p class="note">Posts a card to your channel for every ban, unban, grant, revoke and wipe, plus one summary card per bulk run. These settings are saved in this browser only. Keep the URL private: anyone who has it can post to that channel.</p>
     </div>
   </section>
 
@@ -431,15 +435,111 @@ async function entityApi(path, body) {
 }
 
 const WK = "pfm_webhook_v1";
-const getWebhook = () => { try { return JSON.parse(localStorage.getItem(WK) || "null") || { enabled: false, url: "" }; } catch { return { enabled: false, url: "" }; } };
+const getWebhook = () => { try { return { enabled: false, url: "", all: false, ...JSON.parse(localStorage.getItem(WK) || "null") }; } catch { return { enabled: false, url: "", all: false }; } };
 const setWebhook = cfg => localStorage.setItem(WK, JSON.stringify(cfg));
 
-async function postToWebhook(content) {
+// --- Discord cards. Messages go through one queue so they arrive in order and respect Discord's rate limit.
+const DISCORD = {
+  "Ban":           { color: 0xF04747, title: "🔨 Player banned" },
+  "Unban":         { color: 0x35E5A4, title: "🕊️ Player unbanned" },
+  "Grant":         { color: 0x3BA7FF, title: "🎁 Items granted" },
+  "Undo grant":    { color: 0x8A9BA8, title: "↩️ Grant undone" },
+  "Revoke":        { color: 0xF5A742, title: "📤 Item revoked" },
+  "Add currency":  { color: 0xFFD54A, title: "🪙 Currency added" },
+  "Wipe":          { color: 0xB3122E, title: "☠️ Account wipe queued" },
+  "Wipe finished": { color: 0x4A4F55, title: "🪦 Account wipe finished" },
+  "Cancel wipe":   { color: 0x35E5A4, title: "🛟 Wipe cancellation requested" }
+};
+const WEBHOOK_RE = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+\/?$/;
+const PAGE_URL = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
+const clip = (s, n) => { const c = [...String(s ?? "")]; return c.length > n ? c.slice(0, n - 1).join("") + "…" : c.join(""); };
+// Player names and reasons are untrusted text, so stop them from adding formatting or links.
+const md = s => String(s ?? "").replace(/[\\*_~`|>\[\]()#]/g, "\\$&").replace(/\s+/g, " ").trim();
+const code = s => "`" + String(s ?? "").replace(/`/g, "'") + "`";
+const stamp = (ms, style) => `<t:${Math.floor(ms / 1000)}:${style}>`;
+const field = (name, value, inline = true) => ({ name, value: clip(value, 1024) || "None", inline });
+
+function webhookStatus(text, cls = "") { $("webhook-status").textContent = text; $("webhook-status").className = "note " + cls; }
+
+let webhookQueue = Promise.resolve();
+function sendToDiscord(message, file) {
   const cfg = getWebhook();
-  if (!cfg.enabled || !cfg.url) return;
-  try {
-    await fetch(cfg.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
-  } catch { /* best-effort — never blocks or alerts on failure */ }
+  if (!cfg.enabled || !cfg.url) return Promise.resolve(false);
+  if (!WEBHOOK_RE.test(cfg.url)) {
+    webhookStatus("That isn't a Discord webhook URL. In Discord: channel settings, Integrations, Webhooks, Copy Webhook URL.", "bad");
+    return Promise.resolve(false);
+  }
+  const payload = JSON.stringify({ username: "PF Manager", ...(PAGE_URL && { avatar_url: PAGE_URL + "webhook-icon.png" }), allowed_mentions: { parse: [] }, ...message });
+  const job = webhookQueue.then(() => deliver(cfg.url.replace(/\/$/, "") + "?wait=true", payload, file));
+  webhookQueue = job.catch(() => {});
+  return job.then(() => { webhookStatus("Last message delivered " + new Date().toLocaleTimeString() + ".", "ok"); return true; },
+    e => { webhookStatus("Discord didn't get the last message: " + e.message, "bad"); return false; });
+}
+async function deliver(url, payload, file) {
+  for (let attempt = 1; ; attempt++) {
+    let options = { method: "POST", headers: { "Content-Type": "application/json" }, body: payload };
+    if (file) {
+      const form = new FormData();
+      form.append("payload_json", payload);
+      form.append("files[0]", new Blob([file.text], { type: "text/csv" }), file.name);
+      options = { method: "POST", body: form };
+    }
+    let r;
+    try { r = await fetch(url, options); }
+    catch { throw new Error("couldn't reach Discord. Check your connection or ad blocker."); }
+    if (r.ok) return;
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 429 && attempt < 5) {
+      await new Promise(ok => setTimeout(ok, Math.min(60, Number(j.retry_after) || 2) * 1000 + 100));
+      continue;
+    }
+    throw new Error(r.status === 401 || r.status === 404 ? "this webhook was deleted or the URL is wrong." : (j.message || "HTTP " + r.status));
+  }
+}
+
+function cardBase(title) {
+  const by = getAdminName();
+  return {
+    ...(by && { author: { name: clip(by, 200) } }),
+    footer: { text: clip("PlayFab Manager • Title " + (title || "not connected"), 200) },
+    timestamp: new Date().toISOString()
+  };
+}
+function actionCard(title, type, pid, name, detail, x = {}) {
+  const look = DISCORD[type], info = S.info && S.info.PlayFabId === pid ? S.info : null, ti = (info && info.TitleInfo) || {};
+  const fields = [];
+  if (type === "Ban") {
+    fields.push(field("Reason", md(x.reason), false));
+    fields.push(field("Length", x.hours > 0 ? (x.hours % 24 ? x.hours + " hours" : x.hours / 24 + (x.hours === 24 ? " day" : " days")) : "Permanent"));
+    fields.push(field("Ends", x.hours > 0 ? stamp(Date.now() + x.hours * 3600000, "R") : "Never"));
+    if (x.priorBans !== undefined) fields.push(field("Earlier bans", String(x.priorBans)));
+  } else if (x.items) {
+    fields.push(field("Items", x.items.map(i => "• " + code(i) + (x.qty > 1 ? " × " + x.qty : "")).join("\n"), false));
+  } else if (type === "Wipe") {
+    fields.push(field("What happens", "The whole account is deleted from every title in the studio. This can take a while and can't be undone once it finishes.", false));
+    if (x.job) fields.push(field("Job receipt", code(x.job), false));
+  } else if (detail) fields.push(field("Details", md(detail), false));
+  if (info && info.Created && (type === "Ban" || type === "Wipe")) fields.push(field("Account created", stamp(new Date(info.Created).getTime(), "R")));
+  return {
+    title: look.title, color: look.color,
+    ...(PAGE_URL && type !== "Wipe finished" && { url: PAGE_URL + "?pid=" + encodeURIComponent(pid) }),
+    description: "### " + (md(clip(name, 100)) || "Unnamed player") + "\n" + code(pid),
+    fields,
+    ...(/^https:\/\//.test(ti.AvatarUrl || "") && { thumbnail: { url: ti.AvatarUrl } }),
+    ...cardBase(title)
+  };
+}
+function bulkCard(title, action, x) {
+  const look = DISCORD[BULK_HISTORY[action] || "Revoke"], done = x.results.length;
+  const cells = done ? Math.round(x.ok / done * 10) : 0;
+  const failed = x.results.filter(r => r.status === "Failed");
+  const fields = [field("✅ Worked", x.ok.toLocaleString()), field("❌ Failed", x.fail.toLocaleString()), field("⏭️ Skipped", x.skip.toLocaleString()), field("Details", md(x.detail), false)];
+  if (failed.length) fields.push(field("What failed", failed.slice(0, 5).map(r => code(r.pid) + " " + md(clip(r.detail, 90))).join("\n") + (failed.length > 5 ? `\nand ${failed.length - 5} more in the file` : ""), false));
+  return {
+    title: look.title.split(" ")[0] + " Bulk " + x.label.toLowerCase(), color: x.fail ? 0xF5A742 : look.color,
+    description: `### ${done.toLocaleString()} of ${x.total.toLocaleString()} players processed\n${"🟩".repeat(cells)}${"⬛".repeat(10 - cells)}` + (done < x.total ? "\nStopped early." : ""),
+    fields, ...cardBase(title)
+  };
 }
 
 // --- Admin attribution: a name/initials set once, attached to every log line and webhook post ---
@@ -448,7 +548,8 @@ const getAdminName = () => localStorage.getItem(ADMIN_NAME_KEY) || "";
 $("admin-name").value = getAdminName();
 $("admin-name").addEventListener("change", () => localStorage.setItem(ADMIN_NAME_KEY, $("admin-name").value.trim()));
 
-function log(msg, cls = "") {
+// carded: this line already gets its own Discord card, so never post it a second time.
+function log(msg, cls = "", carded = false) {
   const who = getAdminName();
   const line = new Date().toLocaleTimeString() + (who ? ` [${who}]` : "") + "  " + msg;
   const ul = $("log");
@@ -457,7 +558,7 @@ function log(msg, cls = "") {
   li.className = cls;
   li.textContent = line;
   ul.prepend(li);
-  postToWebhook(line);
+  if (!carded && getWebhook().all) sendToDiscord({ embeds: [{ description: md(clip(msg, 1500)), color: { ok: 0x35E5A4, warn: 0xF5C063, bad: 0xFF7A76 }[cls] || 0x4A4F55, ...cardBase(S.title) }] });
 }
 
 function applyWebhookUI() {
@@ -465,8 +566,10 @@ function applyWebhookUI() {
   $("webhook-enable").checked = cfg.enabled;
   $("webhook-url").value = cfg.url || "";
   $("webhook-row").classList.toggle("hidden", !cfg.enabled);
+  $("webhook-all").checked = cfg.all;
 }
 applyWebhookUI();
+$("webhook-all").addEventListener("change", () => setWebhook({ ...getWebhook(), all: $("webhook-all").checked }));
 
 $("webhook-enable").addEventListener("change", () => {
   const cfg = getWebhook();
@@ -479,11 +582,18 @@ $("webhook-url").addEventListener("change", () => {
   cfg.url = $("webhook-url").value.trim();
   setWebhook(cfg);
 });
-$("webhook-test").onclick = () => {
-  const cfg = getWebhook();
-  if (!cfg.url.trim()) { alert("Enter a webhook URL first."); return; }
-  setWebhook({ enabled: cfg.enabled, url: cfg.url.trim() });
-  postToWebhook("✅ PlayFab Manager is connected — activity will post here while the log checkbox is on.");
+$("webhook-test").onclick = async () => {
+  const url = $("webhook-url").value.trim();
+  if (!url) { webhookStatus("Paste a webhook URL first.", "bad"); return; }
+  setWebhook({ ...getWebhook(), url });
+  webhookStatus("Sending…");
+  $("webhook-test").disabled = true;
+  await sendToDiscord({ embeds: [
+    { title: "✅ Webhook connected", color: 0x35E5A4, description: "Actions taken in PlayFab Manager will show up here. The card below is only an example.", ...cardBase(S.title) },
+    { ...DISCORD.Ban, title: "🔨 Player banned (example)", description: "### ExamplePlayer\n`0000000000000000`",
+      fields: [field("Reason", "Cheating / hacking", false), field("Length", "7 days"), field("Ends", stamp(Date.now() + 604800000, "R")), field("Earlier bans", "1")], ...cardBase(S.title) }
+  ] });
+  $("webhook-test").disabled = false;
 };
 
 async function api(path, body, creds = S) {
@@ -570,7 +680,7 @@ function watchWipe(pid, jobReceiptId) {
     if (done) {
       clearInterval(wipeTimers[key]); delete wipeTimers[key];
       removePendingWipe(S.title, pid);
-      log("Confirmed: master account deletion finished for " + pid, "ok");
+      log("Confirmed: master account deletion finished for " + pid, "ok", true);
       record(S.title, "Wipe finished", pid);
       if (S.pid === pid) $("del-status").innerHTML = `✅ Deletion confirmed complete as of ${new Date().toLocaleString()}. PlayFab also emails your title's notification address when this finishes.`;
     } else if (attempts >= MAX_ATTEMPTS) {
@@ -681,7 +791,8 @@ let histShown = HIST_PAGE, histWarned = false;
 const histKey = title => HIST_PREFIX + title.toUpperCase();
 const getHistory = title => { try { return JSON.parse(localStorage.getItem(histKey(title)) || "[]"); } catch { return []; } };
 
-function record(title, type, pid, detail = "") {
+// card: extra details for the Discord card, or null when a bulk run will post one summary instead.
+function record(title, type, pid, detail = "", card = {}) {
   const known = S.info && S.info.PlayFabId === pid && S.info.TitleInfo;
   const list = getHistory(title);
   list.push({ t: Date.now(), type, pid, name: (known && known.DisplayName) || "", detail, by: getAdminName() });
@@ -691,6 +802,10 @@ function record(title, type, pid, detail = "") {
     histWarned = true;
   }
   renderHistory();
+  if (card) {
+    const name = (known && known.DisplayName) || (list.findLast(e => e.pid === pid && e.name) || {}).name || "";
+    sendToDiscord({ embeds: [actionCard(title, type, pid, name, detail, card)] });
+  }
 }
 
 function filteredHistory() {
@@ -1082,8 +1197,8 @@ function wireRevokeButtons() {
     makeHoldToConfirm(btn, {
       onConfirm: () => run("Revoke", async () => {
         await api("/Admin/RevokeInventoryItem", { PlayFabId: pid, ItemInstanceId: item.ItemInstanceId });
-        log("Revoked " + item.ItemId + " from " + pid, "warn");
-        record(S.title, "Revoke", pid, item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId);
+        log("Revoked " + item.ItemId + " from " + pid, "warn", true);
+        record(S.title, "Revoke", pid, item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId, { items: [item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId] });
         await loadInv();
       })
     });
@@ -1096,8 +1211,8 @@ makeHoldToConfirm($("ban"), {
     const ban = { PlayFabId: pid, Reason: reason };
     if (hours > 0) ban.DurationInHours = hours;
     await api("/Admin/BanUsers", { Bans: [ban] });
-    log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn");
-    record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"));
+    log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn", true);
+    record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"), { reason, hours, priorBans: S.pid === pid ? S.bans.length : undefined });
     await loadBans();
   })
 });
@@ -1106,7 +1221,7 @@ makeHoldToConfirm($("unban"), {
   canStart: () => S.pid,
   onConfirm: pid => run("Unban", async () => {
     await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
-    log("Unbanned " + pid, "ok");
+    log("Unbanned " + pid, "ok", true);
     record(S.title, "Unban", pid);
     await loadBans();
   })
@@ -1126,8 +1241,8 @@ $("grant").onclick = () => run("Grant", async () => {
   const granted = (result.ItemGrantResults || []).filter(r => r.Result !== false && r.ItemInstanceId);
   S.lastGrant = { pid: S.pid, instanceIds: granted.map(g => g.ItemInstanceId), summary: ids.join(", ") + " x" + qty };
   updateUndoVisibility();
-  log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok");
-  record(S.title, "Grant", S.pid, ids.join(", ") + " x" + qty);
+  log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok", true);
+  record(S.title, "Grant", S.pid, ids.join(", ") + " x" + qty, { items: ids, qty });
   $("items").value = "";
   await loadInv();
 });
@@ -1138,7 +1253,7 @@ $("undo-grant").onclick = () => run("Undo grant", async () => {
   for (let b = 0; b < instanceIds.length; b += 25) { // PlayFab accepts at most 25 per call
     await api("/Admin/RevokeInventoryItems", { Items: instanceIds.slice(b, b + 25).map(id => ({ PlayFabId: S.pid, ItemInstanceId: id })) });
   }
-  log("Undid last grant (" + summary + ") for " + S.pid, "warn");
+  log("Undid last grant (" + summary + ") for " + S.pid, "warn", true);
   record(S.title, "Undo grant", S.pid, summary);
   S.lastGrant = null;
   updateUndoVisibility();
@@ -1160,8 +1275,8 @@ makeHoldToConfirm($("wipe"), {
     const d = await api("/Admin/DeleteMasterPlayerAccount", { PlayFabId: pid });
     const titles = (d.TitleIds || []).join(", ") || "this title";
     $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Watching for completion automatically — use "Cancel pending wipe" now if this was a mistake.`;
-    log("Queued wipe (master account deletion) for " + pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
-    record(S.title, "Wipe", pid, "Master account deletion" + (d.JobReceiptId ? ", job " + d.JobReceiptId : ""));
+    log("Queued wipe (master account deletion) for " + pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad", true);
+    record(S.title, "Wipe", pid, "Master account deletion" + (d.JobReceiptId ? ", job " + d.JobReceiptId : ""), { job: d.JobReceiptId });
     $("wipe-confirm").value = "";
     watchWipe(pid, d.JobReceiptId);
   })
@@ -1174,7 +1289,7 @@ $("abort-delete").onclick = () => run("Cancel wipe", async () => {
   if (wipeTimers[key]) { clearInterval(wipeTimers[key]); delete wipeTimers[key]; }
   removePendingWipe(S.title, S.pid);
   $("del-status").textContent = "Cancellation requested. If the wipe hadn't finished processing yet, the account should be restored.";
-  log("Requested cancellation of pending wipe for " + S.pid, "ok");
+  log("Requested cancellation of pending wipe for " + S.pid, "ok", true);
   record(S.title, "Cancel wipe", S.pid);
 });
 
@@ -1293,7 +1408,7 @@ makeHoldToConfirm($("bulk-run"), {
           await api("/Admin/RevokeInventoryItems", { Items: chunk.map(it => ({ PlayFabId: pid, ItemInstanceId: it.ItemInstanceId })) });
         }
         ok++;
-        record(S.title, "Revoke", pid, `Bulk: ${matches.length} item(s), ${detail}`);
+        record(S.title, "Revoke", pid, `Bulk: ${matches.length} item(s), ${detail}`, null);
         results.push({ pid, status: "Success", detail: matches.length + " item(s) revoked" });
         $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td>${matches.length} item(s) revoked</td></tr>`);
         await new Promise(r => setTimeout(r, 300));
@@ -1305,7 +1420,7 @@ makeHoldToConfirm($("bulk-run"), {
         await api("/Server/AddUserVirtualCurrency", { PlayFabId: pid, VirtualCurrency: code, Amount: amt });
       }
       ok++;
-      record(S.title, BULK_HISTORY[action], pid, action === "unban" ? "Bulk" : "Bulk: " + detail);
+      record(S.title, BULK_HISTORY[action], pid, action === "unban" ? "Bulk" : "Bulk: " + detail, null);
       results.push({ pid, status: "Success", detail: "" });
       $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td></td></tr>`);
     } catch (e) {
@@ -1320,14 +1435,15 @@ makeHoldToConfirm($("bulk-run"), {
   $("bulk-summary").textContent = `Done: ${ok} succeeded, ${fail} failed, ${skip} skipped, out of ${valid.length}.`;
   S.bulkResults = results;
   if (results.length) $("bulk-dl-wrap").classList.remove("hidden");
-  log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : "") + (skip ? `, ${skip} skipped` : ""), fail ? "warn" : "ok");
+  log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : "") + (skip ? `, ${skip} skipped` : ""), fail ? "warn" : "ok", true);
+  sendToDiscord({ embeds: [bulkCard(S.title, action, { label, detail, ok, fail, skip, results, total: valid.length })] }, results.length ? { name: "bulk-results.csv", text: bulkResultsCsv() } : null);
   })
 });
-$("bulk-dl-csv").onclick = () => {
+function bulkResultsCsv() {
   const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const rows = [["PlayFabId", "Status", "Detail"]].concat((S.bulkResults || []).map(r => [r.pid, r.status, r.detail]));
-  save("bulk-action-results.csv", rows.map(r => r.map(cell).join(",")).join("\n"), "text/csv");
-};
+  return [["PlayFabId", "Status", "Detail"]].concat((S.bulkResults || []).map(r => [r.pid, r.status, r.detail])).map(r => r.map(cell).join(",")).join("\n");
+}
+$("bulk-dl-csv").onclick = () => save("bulk-action-results.csv", bulkResultsCsv(), "text/csv");
 
 $("dl-json").onclick = () => save("playfab-" + S.pid + "-items.json", JSON.stringify({ PlayFabId: S.pid, Exported: new Date().toISOString(), Inventory: S.inv }, null, 2), "application/json");
 $("dl-csv").onclick = () => {
