@@ -486,10 +486,11 @@ $("webhook-test").onclick = () => {
   postToWebhook("✅ PlayFab Manager is connected — activity will post here while the log checkbox is on.");
 };
 
-async function api(path, body) {
-  const r = await fetch(`https://${S.title}.playfabapi.com${path}`, {
+async function api(path, body, creds = S) {
+  if (!creds.title || !creds.key) throw new Error("Not connected. Enter your Title ID and secret key, then press Connect.");
+  const r = await fetch(`https://${creds.title}.playfabapi.com${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-SecretKey": S.key },
+    headers: { "Content-Type": "application/json", "X-SecretKey": creds.key },
     body: JSON.stringify(body || {})
   });
   const j = await r.json().catch(() => ({}));
@@ -587,10 +588,16 @@ function resumePendingWipesForCurrentTitle() {
 }
 
 $("connect").onclick = () => run("Connect", async () => {
-  S.title = $("title").value.trim();
-  S.key = $("key").value.trim();
-  if (!S.title || !S.key) throw new Error("Enter both the Title ID and the secret key.");
-  await api("/Admin/GetPolicy", { PolicyName: "ApiPolicy" });
+  // Test the new details first and only switch to them once PlayFab accepts them, so a failed
+  // attempt never breaks a working connection. The key box is emptied after connecting, so
+  // pressing Connect again for the same title reuses the key already in memory.
+  const title = $("title").value.trim();
+  const sameTitle = !!S.key && title.toUpperCase() === S.title.toUpperCase();
+  const key = $("key").value.trim() || (sameTitle ? S.key : "");
+  if (!title || !key) throw new Error("Enter both the Title ID and the secret key." + (S.key ? " You're still connected to " + S.title + "." : ""));
+  await api("/Admin/GetPolicy", { PolicyName: "ApiPolicy" }, { title, key });
+  if (!sameTitle) leaveTitle();
+  S.title = title; S.key = key; S.entityToken = null;
   if ($("remember").checked) {
     const label = $("label").value.trim() || S.title;
     const list = getProfiles().filter(p => p.title !== S.title);
@@ -744,9 +751,17 @@ makeHoldToConfirm($("hist-clear"), {
 });
 window.addEventListener("storage", e => { if (S.title && e.key === histKey(S.title)) renderHistory(); });
 
-function disconnectAll(message) {
+// Drops everything loaded from the current title so nothing carries over into another one.
+function leaveTitle() {
   leaveViewing();
-  S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
+  bulkStop = true;
+  Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
+  S.pid = null; S.info = null; S.lastGrant = null; S.entityToken = null;
+  $("player").classList.add("hidden");
+}
+function disconnectAll(message) {
+  leaveTitle();
+  S.title = ""; S.key = "";
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
   $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden");
   $("conn-state").textContent = message;
