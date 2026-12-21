@@ -217,6 +217,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
     <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button></div>
+    <p class="note" id="player-history" style="margin:10px 0 14px"></p>
     <div class="who" id="who"></div>
 
     <div style="margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius);padding:14px">
@@ -290,6 +291,21 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
       </div>
       <p class="note">Stored only in this browser's local storage. While on, every action logged above also posts as a one-line message to that channel — handy for giving a mod team visibility without needing access to this page. Keep the URL private: anyone who has it can post to that channel.</p>
     </div>
+  </section>
+
+  <section id="history" class="hidden" aria-labelledby="hist-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M4.5 10a8 8 0 1 1-.5 4"/><path d="M12 8v4l3 2"/></svg><h2 id="hist-h">Action history</h2></div>
+    <div class="row">
+      <div><label for="hist-q">Search player, detail or admin</label><input id="hist-q" autocomplete="off" placeholder="PlayFab ID, name, reason, item"></div>
+      <div><label for="hist-type">Action</label>
+        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option></select></div>
+      <div><label for="hist-days">Period</label>
+        <select id="hist-days"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+    </div>
+    <p class="note" id="hist-summary" style="margin-bottom:8px"></p>
+    <div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th>When</th><th>Action</th><th>Player</th><th>Detail</th><th>By</th></tr></thead><tbody id="hist-rows"></tbody></table></div>
+    <div class="actions"><button type="button" id="hist-more" class="ghost hidden">Show more</button><button type="button" id="hist-csv" class="ghost">Download CSV</button><button type="button" id="hist-clear" class="danger ghost">Hold to clear history</button></div>
+    <p class="note">Saved in this browser only, for this title. Keeps the latest 5,000 actions made with this page.</p>
   </section>
 
   <section aria-labelledby="stats-h">
@@ -477,6 +493,7 @@ function watchWipe(pid, jobReceiptId) {
       clearInterval(wipeTimers[key]); delete wipeTimers[key];
       removePendingWipe(S.title, pid);
       log("Confirmed: master account deletion finished for " + pid, "ok");
+      record(S.title, "Wipe finished", pid);
       if (S.pid === pid) $("del-status").innerHTML = `✅ Deletion confirmed complete as of ${new Date().toLocaleString()}. PlayFab also emails your title's notification address when this finishes.`;
     } else if (attempts >= MAX_ATTEMPTS) {
       clearInterval(wipeTimers[key]); delete wipeTimers[key];
@@ -509,6 +526,9 @@ $("connect").onclick = () => run("Connect", async () => {
   $("conn-state").textContent = "Connected to title " + S.title + ". The key is held in memory and is gone when you close or reload this tab" + ($("remember").checked ? " (a copy stays saved on this device until you forget it)." : ".");
   $("find").classList.remove("hidden");
   $("bulk").classList.remove("hidden");
+  $("history").classList.remove("hidden");
+  histShown = HIST_PAGE;
+  renderHistory();
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
@@ -569,11 +589,89 @@ function makeHoldToConfirm(btn, { canStart, onConfirm }) {
   btn.addEventListener("contextmenu", e => e.preventDefault());
 }
 
+// --- Persistent action history: every successful action that changes a player, per title, kept in
+// this browser. Always re-read before writing so two open tabs don't overwrite each other.
+const HIST_PREFIX = "pfm_history_v1:";
+const HIST_MAX = 5000, HIST_PAGE = 100;
+let histShown = HIST_PAGE, histWarned = false;
+const histKey = title => HIST_PREFIX + title.toUpperCase();
+const getHistory = title => { try { return JSON.parse(localStorage.getItem(histKey(title)) || "[]"); } catch { return []; } };
+
+function record(title, type, pid, detail = "") {
+  const known = S.info && S.info.PlayFabId === pid && S.info.TitleInfo;
+  const list = getHistory(title);
+  list.push({ t: Date.now(), type, pid, name: (known && known.DisplayName) || "", detail, by: getAdminName() });
+  try { localStorage.setItem(histKey(title), JSON.stringify(list.slice(-HIST_MAX))); }
+  catch {
+    if (!histWarned) log("Couldn't save to action history: this browser's storage is full or blocked", "bad");
+    histWarned = true;
+  }
+  renderHistory();
+}
+
+function filteredHistory() {
+  const q = $("hist-q").value.trim().toLowerCase(), type = $("hist-type").value, days = Number($("hist-days").value);
+  const since = days ? Date.now() - days * 86400000 : 0;
+  return getHistory(S.title).filter(e => e.t >= since && (!type || e.type === type) &&
+    (!q || [e.pid, e.name, e.detail, e.by].some(v => String(v || "").toLowerCase().includes(q)))).reverse();
+}
+
+function renderHistory() {
+  if (!S.title) return;
+  const list = filteredHistory(), counts = {};
+  list.forEach(e => { counts[e.type] = (counts[e.type] || 0) + 1; });
+  $("hist-summary").textContent = list.length
+    ? list.length.toLocaleString() + (list.length === 1 ? " action: " : " actions: ") + Object.entries(counts).map(([k, n]) => k + " " + n.toLocaleString()).join(", ")
+    : "";
+  $("hist-rows").innerHTML = list.slice(0, histShown).map(e => `<tr><td>${esc(new Date(e.t).toLocaleString())}</td><td>${esc(e.type)}</td>
+    <td><button type="button" class="ghost" data-hist-pid="${esc(e.pid)}" style="padding:4px 8px" title="${esc(e.pid)}">${esc(e.name || e.pid)}</button></td>
+    <td style="white-space:normal;min-width:200px">${esc(e.detail)}</td><td>${esc(e.by || "not set")}</td></tr>`).join("")
+    || `<tr><td colspan="5" style="color:var(--mute)">${getHistory(S.title).length ? "Nothing matches these filters." : "No actions yet. Bans, grants, revokes and wipes will show up here."}</td></tr>`;
+  $("hist-more").classList.toggle("hidden", list.length <= histShown);
+  renderPlayerHistory();
+}
+
+function renderPlayerHistory() {
+  if (!S.pid) return;
+  const mine = getHistory(S.title).filter(e => e.pid === S.pid), last = mine[mine.length - 1];
+  $("player-history").innerHTML = last
+    ? `Last action here: ${esc(last.type)}${last.by ? " by " + esc(last.by) : ""}, ${esc(new Date(last.t).toLocaleString())}. <button type="button" class="ghost" id="show-player-history" style="padding:4px 8px;font-size:12px">See all ${mine.length}</button>`
+    : "No past actions on this player from this browser.";
+}
+
+["hist-q", "hist-type", "hist-days"].forEach(id => $(id).addEventListener("input", () => { histShown = HIST_PAGE; renderHistory(); }));
+$("hist-more").onclick = () => { histShown += HIST_PAGE; renderHistory(); };
+$("hist-rows").addEventListener("click", e => {
+  const b = e.target.closest("button[data-hist-pid]"); if (!b) return;
+  $("q").value = b.dataset.histPid;
+  $("search").click();
+  $("find").scrollIntoView();
+});
+$("player-history").addEventListener("click", e => {
+  if (!e.target.closest("#show-player-history")) return;
+  $("hist-q").value = S.pid; $("hist-type").value = ""; $("hist-days").value = "0";
+  histShown = HIST_PAGE;
+  renderHistory();
+  $("history").scrollIntoView();
+});
+$("hist-csv").onclick = () => {
+  // A leading = + - @ would run as a formula in Excel, and player names are untrusted, so neutralise it.
+  const cell = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+  const rows = [["When", "Action", "PlayFabId", "DisplayName", "Detail", "By"]]
+    .concat(filteredHistory().map(e => [new Date(e.t).toISOString(), e.type, e.pid, e.name, e.detail, e.by]));
+  save("playfab-" + S.title + "-history.csv", rows.map(r => r.map(cell).join(",")).join("\n"), "text/csv");
+};
+makeHoldToConfirm($("hist-clear"), {
+  canStart: () => S.title,
+  onConfirm: title => { localStorage.removeItem(histKey(title)); log("Cleared action history for " + title, "warn"); renderHistory(); }
+});
+window.addEventListener("storage", e => { if (S.title && e.key === histKey(S.title)) renderHistory(); });
+
 function disconnectAll(message) {
   leaveViewing();
   S.title = ""; S.key = ""; S.pid = null; S.lastGrant = null;
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden");
+  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden");
   $("conn-state").textContent = message;
 }
 $("disconnect").onclick = () => {
@@ -796,6 +894,7 @@ async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
   S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
   renderRiskFlags();
+  renderPlayerHistory();
   updateWatchButton();
   $("viewing-badge").innerHTML = "";
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
@@ -893,6 +992,7 @@ function wireRevokeButtons() {
       onConfirm: () => run("Revoke", async () => {
         await api("/Admin/RevokeInventoryItem", { PlayFabId: pid, ItemInstanceId: item.ItemInstanceId });
         log("Revoked " + item.ItemId + " from " + pid, "warn");
+        record(S.title, "Revoke", pid, item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId);
         await loadInv();
       })
     });
@@ -906,6 +1006,7 @@ makeHoldToConfirm($("ban"), {
     if (hours > 0) ban.DurationInHours = hours;
     await api("/Admin/BanUsers", { Bans: [ban] });
     log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn");
+    record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"));
     await loadBans();
   })
 });
@@ -915,6 +1016,7 @@ makeHoldToConfirm($("unban"), {
   onConfirm: pid => run("Unban", async () => {
     await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
     log("Unbanned " + pid, "ok");
+    record(S.title, "Unban", pid);
     await loadBans();
   })
 });
@@ -934,6 +1036,7 @@ $("grant").onclick = () => run("Grant", async () => {
   S.lastGrant = { pid: S.pid, instanceIds: granted.map(g => g.ItemInstanceId), summary: ids.join(", ") + " x" + qty };
   updateUndoVisibility();
   log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok");
+  record(S.title, "Grant", S.pid, ids.join(", ") + " x" + qty);
   $("items").value = "";
   await loadInv();
 });
@@ -941,8 +1044,11 @@ $("grant").onclick = () => run("Grant", async () => {
 $("undo-grant").onclick = () => run("Undo grant", async () => {
   if (!S.lastGrant || S.lastGrant.pid !== S.pid || !S.lastGrant.instanceIds.length) return;
   const { instanceIds, summary } = S.lastGrant;
-  await api("/Admin/RevokeInventoryItems", { Items: instanceIds.map(id => ({ PlayFabId: S.pid, ItemInstanceId: id })) });
+  for (let b = 0; b < instanceIds.length; b += 25) { // PlayFab accepts at most 25 per call
+    await api("/Admin/RevokeInventoryItems", { Items: instanceIds.slice(b, b + 25).map(id => ({ PlayFabId: S.pid, ItemInstanceId: id })) });
+  }
   log("Undid last grant (" + summary + ") for " + S.pid, "warn");
+  record(S.title, "Undo grant", S.pid, summary);
   S.lastGrant = null;
   updateUndoVisibility();
   await loadInv();
@@ -964,6 +1070,7 @@ makeHoldToConfirm($("wipe"), {
     const titles = (d.TitleIds || []).join(", ") || "this title";
     $("del-status").innerHTML = `Wipe queued. Job receipt: <span class="mono">${esc(d.JobReceiptId || "n/a")}</span>. Titles affected: ${esc(titles)}. Watching for completion automatically — use "Cancel pending wipe" now if this was a mistake.`;
     log("Queued wipe (master account deletion) for " + pid + (d.JobReceiptId ? " (job " + d.JobReceiptId + ")" : ""), "bad");
+    record(S.title, "Wipe", pid, "Master account deletion" + (d.JobReceiptId ? ", job " + d.JobReceiptId : ""));
     $("wipe-confirm").value = "";
     watchWipe(pid, d.JobReceiptId);
   })
@@ -977,6 +1084,7 @@ $("abort-delete").onclick = () => run("Cancel wipe", async () => {
   removePendingWipe(S.title, S.pid);
   $("del-status").textContent = "Cancellation requested. If the wipe hadn't finished processing yet, the account should be restored.";
   log("Requested cancellation of pending wipe for " + S.pid, "ok");
+  record(S.title, "Cancel wipe", S.pid);
 });
 
 function save(name, text, type) {
@@ -1016,6 +1124,7 @@ function parseBulkIds() {
 let bulkStop = false;
 $("bulk-stop").onclick = () => { bulkStop = true; };
 
+const BULK_HISTORY = { ban: "Ban", unban: "Unban", grant: "Grant", currency: "Add currency" };
 const BULK_LABELS = { ban: "Ban", unban: "Unban", grant: "Grant items", revoke: "Revoke items", currency: "Add currency" };
 
 function computeBulkPlan() {
@@ -1093,6 +1202,7 @@ makeHoldToConfirm($("bulk-run"), {
           await api("/Admin/RevokeInventoryItems", { Items: chunk.map(it => ({ PlayFabId: pid, ItemInstanceId: it.ItemInstanceId })) });
         }
         ok++;
+        record(S.title, "Revoke", pid, `Bulk: ${matches.length} item(s), ${detail}`);
         results.push({ pid, status: "Success", detail: matches.length + " item(s) revoked" });
         $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td>${matches.length} item(s) revoked</td></tr>`);
         await new Promise(r => setTimeout(r, 300));
@@ -1104,6 +1214,7 @@ makeHoldToConfirm($("bulk-run"), {
         await api("/Server/AddUserVirtualCurrency", { PlayFabId: pid, VirtualCurrency: code, Amount: amt });
       }
       ok++;
+      record(S.title, BULK_HISTORY[action], pid, action === "unban" ? "Bulk" : "Bulk: " + detail);
       results.push({ pid, status: "Success", detail: "" });
       $("bulk-results").insertAdjacentHTML("beforeend", `<tr><td class="mono">${esc(pid)}</td><td class="ok">Success</td><td></td></tr>`);
     } catch (e) {
