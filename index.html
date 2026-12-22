@@ -204,6 +204,10 @@ summary:hover{color:var(--ink)}
 .appeal-item .top-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .appeal-item strong{font-size:17px;font-weight:500;overflow-wrap:anywhere}
 .appeal-msg{margin:10px 0 0;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.thread{margin:14px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line);max-width:75ch}
+.thread p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.thread p:last-child{margin:0}
+.thread span{display:block;font-size:13px;color:var(--mute)}
 #appeal-online{margin-bottom:16px;padding:14px;border-radius:8px;background:var(--field);border:1px solid var(--line)}
 #appeal-online .appeal-msg{max-height:220px;overflow:auto}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0 0 16px;font-size:14.5px}
@@ -441,6 +445,12 @@ a{color:var(--accent)}
         <label for="aa-link" style="margin-top:12px">Your appeals link</label><input id="aa-link" class="mono" readonly>
         <div class="actions"><button type="button" id="aa-copy">Copy link</button></div>
         <p class="note">Your title ID isn't in this link or on the appeals page.</p>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <p style="margin:0 0 12px"><span class="status" id="pause-state"></span></p>
+          <label for="pause-msg">Message while paused (optional)</label><input id="pause-msg" maxlength="300" autocomplete="off" placeholder="Back on Monday">
+          <div class="actions"><button type="button" id="pause-toggle" class="ghost"></button></div>
+          <p class="note" id="pause-note" role="status"></p>
+        </div>
       </div>
       <div>
         <div class="sec-head"><h2>New appeals</h2></div>
@@ -454,6 +464,11 @@ a{color:var(--accent)}
       </div>
     </div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="aa-filter">Show</label><select id="aa-filter"><option value="open">Waiting for review</option><option value="done">Decided</option></select></div></div>
+    <div id="aa-ask" class="card hidden" style="margin-top:16px">
+      <label for="aa-question" id="aa-ask-label"></label><textarea id="aa-question" rows="3" maxlength="500" style="resize:vertical"></textarea>
+      <p class="note" style="margin-top:8px">They answer on their status page, and you'll see it here.</p>
+      <div class="actions"><button type="button" id="aa-ask-send">Send question</button><button type="button" id="aa-ask-cancel" class="ghost">Cancel</button></div>
+    </div>
     <div id="aa-list" style="margin-top:16px"></div>
     <div class="actions hidden" id="aa-pages" style="align-items:center"><button type="button" id="aa-prev" class="ghost">Previous</button><span class="note" id="aa-page" style="margin:0"></span><button type="button" id="aa-next" class="ghost">Next</button></div>
     <p class="note">Your link and appeals belong to this browser, so other mods or a cleared browser can't open them. Anyone can type any player ID, so an appeal doesn't prove who wrote it.</p>
@@ -1396,7 +1411,9 @@ async function unlockAppeal(text, own) {
     const base = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: from }, mine, 256), "HKDF", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: all.slice(0, 65), info: new TextEncoder().encode("pfm appeal v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(65, 77) }, key, all.slice(77));
-    const a = checkAppeal(JSON.parse(new TextDecoder().decode(plain)));
+    const data = JSON.parse(new TextDecoder().decode(plain)), answer = checkAnswer(data, own.tag);
+    if (answer) return { answer };
+    const a = checkAppeal(data);
     return a && a.tag === own.tag ? a : null;
   } catch { return null; }
 }
@@ -1415,12 +1432,13 @@ async function checkForAppeals() {
     const address = await relayAddress(own.tag), answers = (await Promise.all(RELAYS.map(u => askRelay(u, address)))).filter(Boolean);
     if (S.title !== title) return;
     if (!answers.length) throw new Error("Couldn't check for new appeals. Your connection or an ad blocker may be stopping it. It will try again soon.");
-    const found = [];
+    const found = [], replies = [];
     for (const m of answers.flat()) {
       if (relaySeen.has(m.id)) continue;
       relaySeen.add(m.id);
       const a = await unlockAppeal(m.content, own);
-      if (a) found.push(a);
+      if (a && a.answer) replies.push(a.answer);
+      else if (a) found.push(a);
     }
     found.sort((a, b) => a.created - b.created);
     if (S.title !== title) { relaySeen.clear(); return; }
@@ -1428,6 +1446,7 @@ async function checkForAppeals() {
       try { reportFiled({ ...fileAppeals(found, true), repeat: 0 }); }
       catch (e) { relaySeen.clear(); throw e; }
     }
+    if (replies.length) fileAnswers(replies);
     $("aa-status").textContent = "Last checked " + new Date().toLocaleTimeString() + ".";
     $("aa-status").className = "note";
     tellPlayers();
@@ -1486,38 +1505,151 @@ const Relay = (() => {
   }
   return { signedEvent, post };
 })();
-// Posts a decision to the player's own status page, locked with the secret that came inside their appeal.
-async function postStatus(a) {
-  const utf8 = s => new TextEncoder().encode(s), secret = unb64(a.back), iv = crypto.getRandomValues(new Uint8Array(12));
+const secs = ms => Math.floor((ms || 0) / 1000);
+const postStatus = a => postToPlayer(a.back, [1, a.status, a.reply || "", secs(a.decided), secs(a.until)]);
+// Posts a decision or question to the player's own status page, locked with the secret that came inside their appeal.
+async function postToPlayer(back, data) {
+  const utf8 = s => new TextEncoder().encode(s), secret = unb64(back), iv = crypto.getRandomValues(new Uint8Array(12));
   const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
   const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm status v1") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-  const secs = ms => Math.floor((ms || 0) / 1000), text = JSON.stringify([1, a.status, a.reply || "", secs(a.decided), secs(a.until)]);
+  const text = JSON.stringify(data);
   const locked = "s1." + b64(await new Blob([iv, await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, utf8(text))]).arrayBuffer());
-  const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm status " + a.back)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm status " + back)))].map(b => b.toString(16).padStart(2, "0")).join("");
   const event = await Relay.signedEvent(locked, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
   return (await Promise.all(RELAYS.map(u => Relay.post(u, event)))).includes(true);
 }
 // Sends every decision a player hasn't been told about yet. Anything that fails is tried again at the next check.
-let telling = false;
+let telling = false, tellAgain = false;
 async function tellPlayers() {
-  if (telling || !S.title || !window.crypto || !crypto.subtle) return;
+  if (!S.title || !window.crypto || !crypto.subtle) return;
+  if (telling) { tellAgain = true; return; }
   telling = true;
-  const title = S.title;
+  const title = S.title, save = (id, change) => {
+    const list = getAppeals(title), a = list.find(x => x.id === id);
+    if (!a) return;
+    change(a);
+    try { writeStore(appealsKey(title), list); } catch {}
+    if (S.title === title) { renderAppealsTab(); renderSentAppeal(); }
+  };
   try {
-    for (const a of getAppeals(title).filter(x => x.status !== "open" && x.back && !x.told && Date.now() - x.decided < 30 * 86400000)) {
-      const sent = await postStatus(a).catch(() => false);
-      const list = getAppeals(title), mine = list.find(x => x.id === a.id);
-      if (!mine) continue;
-      if (sent) mine.told = true; else mine.missed = true;
-      try { writeStore(appealsKey(title), list); } catch {}
-      if (S.title === title) {
-        if (sent) log(a.player + "'s status page now shows the decision", "ok");
-        else if (!a.missed) log("Couldn't update " + a.player + "'s status page. It will keep trying while this site is open", "warn");
-        renderAppealsTab();
+    for (const a of getAppeals(title).filter(x => x.back)) {
+      const q = a.status === "open" && (a.thread || []).find(m => !m.sent);
+      if (q) {
+        const sent = await postToPlayer(a.back, [1, "question", q.q, secs(q.t), 0, q.id]).catch(() => false);
+        save(a.id, x => { const m = x.thread.find(y => y.id === q.id); if (sent) m.sent = true; else m.missed = true; });
+        if (S.title === title && sent) log("Question sent to " + a.player, "ok");
+        else if (S.title === title && !q.missed) log("Couldn't send your question to " + a.player + ". It will keep trying while this site is open", "warn");
       }
+      if (a.status === "open" || a.told || Date.now() - a.decided > 30 * 86400000) continue;
+      const sent = await postStatus(a).catch(() => false);
+      save(a.id, x => { if (sent) x.told = true; else x.missed = true; });
+      if (S.title === title && sent) log(a.player + "'s status page now shows the decision", "ok");
+      else if (S.title === title && !a.missed) log("Couldn't update " + a.player + "'s status page. It will keep trying while this site is open", "warn");
     }
-  } finally { telling = false; }
+    if (S.title === title) await sendPause();
+  } finally {
+    telling = false;
+    if (tellAgain) { tellAgain = false; tellPlayers(); }
+  }
 }
+
+// ---- Pausing. The message is signed with this browser's private key, which players' pages can check.
+function changeTag(change) {
+  const tags = readStore(TAGS_KEY, {}), t = tags[S.title.toUpperCase()];
+  if (!t) return;
+  change(t);
+  writeStore(TAGS_KEY, tags);
+}
+let pauseSending = false;
+async function sendPause() {
+  const title = S.title, own = appealTag(), p = own.pause;
+  // Sent again every week so relays that forget old messages still know the current state.
+  if (!p || !own.priv || pauseSending || (p.sent && Date.now() - p.sent < 7 * 86400000)) return;
+  pauseSending = true;
+  let sent = false;
+  try {
+    const { kty, crv, x, y, d } = own.priv, utf8 = s => new TextEncoder().encode(s);
+    const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y, d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t])));
+    const text = "c1." + body + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8("pfm control v1 " + body)));
+    const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm control " + own.tag)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    const event = await Relay.signedEvent(text, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
+    sent = (await Promise.all(RELAYS.map(u => Relay.post(u, event)))).includes(true);
+  } catch {}
+  pauseSending = false;
+  if (S.title !== title) return;
+  changeTag(t => { if (!t.pause || t.pause.t !== p.t) return; if (sent) t.pause.sent = Date.now(); else t.pause.missed = true; });
+  if (!sent && !p.missed) log("Couldn't reach the relays to update your appeals page. It will keep trying while this site is open", "warn");
+  renderPause();
+  const now = appealTag().pause;
+  if (now && now.t !== p.t) await sendPause(); // changed again while the last one was going out
+}
+function renderPause() {
+  if (!S.title) return;
+  let own; try { own = appealTag(); } catch { return; }
+  const p = own.pause, on = !!(p && p.on);
+  $("pause-state").className = "status " + (on ? "warn" : "ok");
+  $("pause-state").textContent = on ? "Appeals are paused" : "Appeals are open";
+  $("pause-toggle").textContent = on ? "Open appeals" : "Pause appeals";
+  $("pause-toggle").disabled = !own.priv;
+  $("pause-msg").disabled = on;
+  if (document.activeElement !== $("pause-msg")) $("pause-msg").value = (p && p.msg) || "";
+  $("pause-note").textContent = p && !p.sent ? "Updating your appeals page…" : on ? "Players see that appeals are paused. To change the message, open appeals first." : "";
+}
+$("pause-toggle").onclick = () => run("Pause appeals", async () => {
+  const p = appealTag().pause, on = !(p && p.on), msg = $("pause-msg").value.trim();
+  if (on && S.title.length > 3 && msg.toUpperCase().includes(S.title.toUpperCase())) throw new Error("That message has your title ID in it, so players would see it.");
+  changeTag(t => { t.pause = { on, msg, t: Math.max(Date.now(), p ? p.t + 1 : 0) }; });
+  log(on ? "Paused appeals" : "Opened appeals", on ? "warn" : "ok");
+  renderPause();
+  await sendPause();
+});
+
+// ---- Questions. An answer names the appeal by the secret only that player has.
+function checkAnswer(d, tag) {
+  if (!Array.isArray(d) || d[0] !== 2) return null;
+  const [, back, forTag, qid, text, sent] = d;
+  if (![back, forTag, qid, text].every(v => typeof v === "string") || !Number.isFinite(sent)) return null;
+  if (!/^[\w-]{22}$/.test(back) || forTag !== tag || !/^[0-9a-f]{16}$/.test(qid) || !text.trim()) return null;
+  return { back, qid, text: text.slice(0, 900) };
+}
+function fileAnswers(answers) {
+  const list = getAppeals(S.title), new_ = [];
+  for (const x of answers) {
+    const a = list.find(y => y.back === x.back), m = a && (a.thread || []).find(y => y.id === x.qid);
+    if (!m || m.a) continue;
+    m.a = x.text; m.at = Date.now();
+    new_.push(a.player);
+  }
+  if (!new_.length) return;
+  writeStore(appealsKey(S.title), list);
+  new_.forEach(name => log(name + " answered your question", "ok"));
+  renderAppealsTab(); renderSentAppeal();
+}
+const threadHtml = a => (a.thread || []).length ? `<div class="thread">${a.thread.map(m => `<p><span>You asked${m.sent ? "" : " (sending)"}</span>${esc(m.q)}</p>` + (m.a ? `<p><span>${esc(a.player)} answered</span>${esc(m.a)}</p>` : `<p><span>No answer yet</span></p>`)).join("")}</div>` : "";
+const canAsk = a => a.status === "open" && a.back && (a.thread || []).length < 5 && !(a.thread || []).some(m => !m.a);
+let asking = null;
+function openAsk(id) {
+  const a = getAppeals(S.title).find(x => x.id === id);
+  if (!a || !canAsk(a)) return;
+  if (asking !== id) $("aa-question").value = "";
+  asking = id;
+  $("aa-ask-label").textContent = "Ask " + a.player + " a question";
+  $("aa-ask").classList.remove("hidden");
+  $("aa-ask").scrollIntoView({ block: "center" });
+  $("aa-question").focus({ preventScroll: true });
+}
+function closeAsk() { asking = null; $("aa-ask").classList.add("hidden"); $("aa-question").value = ""; }
+$("aa-ask-cancel").onclick = closeAsk;
+$("aa-ask-send").onclick = () => run("Ask a question", async () => {
+  const text = $("aa-question").value.trim(), list = getAppeals(S.title), a = list.find(x => x.id === asking);
+  if (!text) throw new Error("Write your question first.");
+  if (!a || !canAsk(a)) { closeAsk(); throw new Error("You can't ask about this appeal anymore."); }
+  (a.thread = a.thread || []).push({ id: [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join(""), q: text, t: Date.now() });
+  writeStore(appealsKey(S.title), list);
+  closeAsk(); renderAppealsTab(); renderSentAppeal();
+  tellPlayers();
+});
 
 const findAppeals = text => [...String(text).matchAll(/#appeal=([\w-]{20,4000})/g)].map(m => unpackAppeal(m[1])).filter(Boolean);
 
@@ -1586,6 +1718,8 @@ let appealPage = 0;
 function turnAppealPage(step) { appealPage = Math.max(0, appealPage + step); renderAppealsTab(); $("aa-filter").scrollIntoView({ block: "center" }); }
 function renderAppealsTab() {
   if (!S.title) return;
+  renderPause();
+  if (asking && !getAppeals(S.title).some(a => a.id === asking && canAsk(a))) closeAsk();
   const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done";
   $("appeal-badge").textContent = open;
   $("appeal-badge").classList.toggle("hidden", !open);
@@ -1603,15 +1737,15 @@ function renderAppealsTab() {
   $("aa-prev").disabled = !appealPage; $("aa-next").disabled = appealPage >= pages - 1;
   $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item"><div class="top-line"><strong>${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
     <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
-    <p class="appeal-msg">${esc(a.message)}</p>${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
-    <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
+    <p class="appeal-msg">${esc(a.message)}</p>${threadHtml(a)}${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
+    <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `${canAsk(a) ? `<button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button>` : ""}<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
     || `<p class="note">${done ? "No decided appeals yet." : "No appeals waiting. Share your link with players to get some."}</p>`;
 }
 function renderSentAppeal() {
   const mine = S.pid ? openAppeals(S.pid) : [];
   $("appeal-online").classList.toggle("hidden", !mine.length);
   $("appeal-reply-wrap").classList.toggle("hidden", !mine.length);
-  $("appeal-online").innerHTML = mine.map(a => `<strong>${esc(a.player)} wrote</strong><p class="note" style="margin-top:2px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p><p class="appeal-msg">${esc(a.message)}</p>`).join("");
+  $("appeal-online").innerHTML = mine.map(a => `<strong>${esc(a.player)} wrote</strong><p class="note" style="margin-top:2px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p><p class="appeal-msg">${esc(a.message)}</p>${threadHtml(a)}${canAsk(a) ? `<div class="actions"><button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button></div>` : ""}`).join("");
 }
 function decideAppeals(match, status, reply = "", until = 0) {
   const list = getAppeals(S.title), hit = list.filter(a => a.status === "open" && match(a));
@@ -1652,7 +1786,8 @@ $("aa-prev").onclick = () => turnAppealPage(-1);
 $("aa-next").onclick = () => turnAppealPage(1);
 $("aa-list").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  const { review, close, reply, delete: del } = b.dataset;
+  const { review, close, reply, ask, delete: del } = b.dataset;
+  if (ask) openAsk(ask);
   if (review) run("Lookup", async () => {
     await performLookup(review);
     const banned = activeBans(S.bans).length > 0;
@@ -1663,6 +1798,7 @@ $("aa-list").addEventListener("click", e => {
   if (reply) { const a = getAppeals(S.title).find(x => x.id === reply); if (a) copyFrom(b, APPEAL_REPLY[a.status] + (a.reply ? "\n\n" + a.reply : "")); }
   if (del && confirm("Delete this appeal from your list?" + (getAppeals(S.title).some(a => a.id === del && a.status === "open" && a.back) ? " The player's status page will keep saying it's waiting. Use Close instead to let them know." : ""))) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); writeStore(goneKey(S.title), [...readStore(goneKey(S.title), []), del].slice(-1000)); renderAppealsTab(); renderAppeal(); });
 });
+$("appeal-online").addEventListener("click", e => { const b = e.target.closest("button[data-ask]"); if (b) openAsk(b.dataset.ask); });
 window.addEventListener("hashchange", takeAppealFromAddress);
 window.addEventListener("storage", e => { if (e.key === INBOX_KEY && S.title) emptyInbox(); if (S.title && e.key === appealsKey(S.title)) { renderAppealsTab(); renderSentAppeal(); } });
 localStorage.removeItem("pfm_appeals_server_v1"); // left over from an earlier version that used a separate server
@@ -1696,6 +1832,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
+  closeAsk();
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
