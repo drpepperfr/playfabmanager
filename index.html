@@ -198,6 +198,8 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 .alt-row button{padding:8px 11px;font-size:13.5px}
 .alt-row .drop{margin-left:auto}
 .badge-n{display:inline-block;margin-left:7px;padding:0 7px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;line-height:18px}
+summary{cursor:pointer;color:var(--mute);font-size:14.5px}
+summary:hover{color:var(--ink)}
 .appeal-item{padding:16px 0;border-top:1px solid var(--line)}
 .appeal-item .top-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .appeal-item strong{font-size:17px;font-weight:500;overflow-wrap:anywhere}
@@ -441,15 +443,20 @@ a{color:var(--accent)}
         <p class="note">Your title ID isn't in this link or on the appeals page.</p>
       </div>
       <div>
-        <div class="sec-head"><h2>Add appeals</h2></div>
-        <label for="aa-paste">Paste appeal links from Discord</label><textarea id="aa-paste" class="mono" rows="4" style="resize:vertical"></textarea>
-        <div class="actions"><button type="button" id="aa-add" class="ghost">Add appeals</button></div>
-        <p class="note">Or just click an appeal link and it gets added here. You can paste several at once.</p>
+        <div class="sec-head"><h2>New appeals</h2></div>
+        <p style="margin:0">Appeals sent through your link show up below on their own. If this site is closed, they wait for you for about 3 days.</p>
+        <div class="actions"><button type="button" id="aa-refresh" class="ghost">Check now</button></div>
+        <p class="note" id="aa-status" role="status"></p>
+        <details style="margin-top:14px"><summary>Add an appeal by hand</summary>
+          <label for="aa-paste" style="margin-top:12px">Paste appeal links a player sent you</label><textarea id="aa-paste" class="mono" rows="3" style="resize:vertical"></textarea>
+          <div class="actions"><button type="button" id="aa-add" class="ghost">Add appeals</button></div>
+        </details>
       </div>
     </div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="aa-filter">Show</label><select id="aa-filter"><option value="open">Waiting for review</option><option value="done">Decided</option></select></div></div>
     <div id="aa-list" style="margin-top:16px"></div>
-    <p class="note">Saved in this browser only. Anyone can type any player ID, so an appeal doesn't prove who wrote it.</p>
+    <div class="actions hidden" id="aa-pages" style="align-items:center"><button type="button" id="aa-prev" class="ghost">Previous</button><span class="note" id="aa-page" style="margin:0"></span><button type="button" id="aa-next" class="ghost">Next</button></div>
+    <p class="note">Your link and appeals belong to this browser, so other mods or a cleared browser can't open them. Anyone can type any player ID, so an appeal doesn't prove who wrote it.</p>
   </section>
 
   <section id="activity" aria-labelledby="l-h">
@@ -921,8 +928,11 @@ $("connect").onclick = () => run("Connect", async () => {
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
+  appealPage = 0;
+  relaySeen.clear();
   renderAppealsTab();
   emptyInbox();
+  checkForAppeals();
   renderWatchlist();
   loadCatalog();
   if (pendingSharedPid) {
@@ -1321,7 +1331,11 @@ const APPEAL_REPLY = { accepted: "Your ban appeal was accepted and your ban has 
 function unpackAppeal(code) {
   try {
     const bytes = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    const d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    return checkAppeal(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+  } catch { return null; }
+}
+function checkAppeal(d) {
+  try {
     if (!Array.isArray(d) || d[0] !== 1) return null;
     const [, id, tag, pid, player, contact, message, sent] = d;
     if (![id, tag, pid, player, contact, message].every(v => typeof v === "string") || !Number.isFinite(sent)) return null;
@@ -1329,6 +1343,73 @@ function unpackAppeal(code) {
     return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open" };
   } catch { return null; }
 }
+// Appeals sent straight from the form pass through ntfy.sh, a free public message relay. The form locks each
+// one with this browser's public key first, so the relay and anyone watching it only ever sees scrambled text.
+// They are posted as "deliver in 3 days" messages, which the relay keeps for that long and still lets us read now.
+const RELAY = "https://ntfy.sh/";
+const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const goneKey = title => "pfm_appeals_gone_v1:" + title.toUpperCase();
+const CURVE = { name: "ECDH", namedCurve: "P-256" };
+
+async function prepareAppealLink() {
+  const title = S.title;
+  if (!title || appealTag().pub || !window.crypto || !crypto.subtle) return;
+  const pair = await crypto.subtle.generateKey(CURVE, true, ["deriveBits"]);
+  const priv = await crypto.subtle.exportKey("jwk", pair.privateKey), pub = b64(await crypto.subtle.exportKey("raw", pair.publicKey));
+  const tags = readStore(TAGS_KEY, {}), mine = tags[title.toUpperCase()];
+  if (mine && !mine.pub) { Object.assign(mine, { priv, pub }); writeStore(TAGS_KEY, tags); }
+}
+async function unlockAppeal(text, own) {
+  try {
+    if (!/^1\.[\w-]{120,5000}$/.test(text)) return null;
+    const all = unb64(text.slice(2)), from = await crypto.subtle.importKey("raw", all.slice(0, 65), CURVE, false, []);
+    const mine = await crypto.subtle.importKey("jwk", own.priv, CURVE, false, ["deriveBits"]);
+    const base = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: from }, mine, 256), "HKDF", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: all.slice(0, 65), info: new TextEncoder().encode("pfm appeal v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(65, 77) }, key, all.slice(77));
+    const a = checkAppeal(JSON.parse(new TextDecoder().decode(plain)));
+    return a && a.tag === own.tag ? a : null;
+  } catch { return null; }
+}
+const relaySeen = new Set();
+let relayBusy = false;
+async function checkForAppeals() {
+  if (!S.title || relayBusy) return;
+  relayBusy = true;
+  const title = S.title;
+  try {
+    await prepareAppealLink();
+    if (S.title !== title) return;
+    renderAppealsTab();
+    const own = appealTag();
+    if (!own.priv) { $("aa-status").textContent = "This browser can't receive appeals automatically. You can still add them by hand."; return; }
+    let r;
+    try { r = await fetch(RELAY + "pfm-" + own.tag + "/json?poll=1&since=all&sched=1", { cache: "no-store" }); } catch { throw new Error("Couldn't check for new appeals. Your connection or an ad blocker may be stopping it."); }
+    if (!r.ok) throw new Error(r.status === 429 ? "The appeals relay is busy. It will try again in a minute." : "The appeals relay had a problem. It will try again in a minute.");
+    const found = [];
+    for (const line of (await r.text()).split("\n").slice(-600)) {
+      let m; try { m = JSON.parse(line); } catch { continue; }
+      if (m.event !== "message" || typeof m.message !== "string" || relaySeen.has(m.id)) continue;
+      relaySeen.add(m.id);
+      const a = await unlockAppeal(m.message, own);
+      if (a) found.push(a);
+    }
+    if (S.title !== title) { relaySeen.clear(); return; }
+    if (found.length) {
+      try { reportFiled({ ...fileAppeals(found, true), repeat: 0 }); }
+      catch (e) { relaySeen.clear(); throw e; }
+    }
+    $("aa-status").textContent = "Last checked " + new Date().toLocaleTimeString() + ".";
+    $("aa-status").className = "note";
+  } catch (e) {
+    $("aa-status").textContent = e.message; $("aa-status").className = "note bad";
+  } finally { relayBusy = false; }
+}
+$("aa-refresh").onclick = checkForAppeals;
+setInterval(() => { if (!document.hidden) checkForAppeals(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForAppeals(); });
+
 const findAppeals = text => [...String(text).matchAll(/#appeal=([\w-]{20,4000})/g)].map(m => unpackAppeal(m[1])).filter(Boolean);
 
 // The tag is a random code that stands in for the title, so the real title ID never leaves this browser.
@@ -1342,13 +1423,16 @@ function appealTag() {
 }
 const titleForTag = tag => (Object.entries(readStore(TAGS_KEY, {})).find(([, v]) => v.tag === tag) || [])[0];
 
-function fileAppeals(found) {
+// auto: arrived from the form by itself, so skip deleted ones and stop one player ID from flooding the list.
+function fileAppeals(found, auto = false) {
   const mine = S.title.toUpperCase(), list = getAppeals(S.title), have = new Set(list.map(a => a.id)), other = [];
+  const gone = new Set(auto ? readStore(goneKey(S.title), []) : []);
   let added = 0, repeat = 0;
   for (const a of found) {
     const owner = a.tag && titleForTag(a.tag);
     if (owner && owner !== mine) { other.push(a); continue; }
     if (have.has(a.id)) { repeat++; continue; }
+    if (auto && (gone.has(a.id) || list.filter(x => x.status === "open" && x.pid === a.pid).length >= 3)) continue;
     have.add(a.id); list.push(a); added++;
   }
   // When the list is full, the oldest decided appeals make room first.
@@ -1388,6 +1472,9 @@ function takeAppealFromAddress() {
   emptyInbox();
   if (S.title) $("all-appeals").scrollIntoView();
 }
+const APPEALS_PER_PAGE = 5;
+let appealPage = 0;
+function turnAppealPage(step) { appealPage = Math.max(0, appealPage + step); renderAppealsTab(); $("aa-filter").scrollIntoView({ block: "center" }); }
 function renderAppealsTab() {
   if (!S.title) return;
   const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done";
@@ -1396,10 +1483,16 @@ function renderAppealsTab() {
   try {
     const t = appealTag(), page = PAGE_URL ? PAGE_URL + "appeals" : new URL("appeals.html", location.href).href;
     if (document.activeElement !== $("aa-name")) $("aa-name").value = t.name;
-    $("aa-link").value = page + "?" + new URLSearchParams({ t: t.tag, ...(t.name && { game: t.name }) });
+    $("aa-link").value = page + "?" + new URLSearchParams({ t: t.tag, ...(t.pub && { k: t.pub }), ...(t.name && { game: t.name }) });
   } catch (e) { $("aa-link").value = ""; }
   const list = all.filter(a => (a.status !== "open") === done).sort((a, b) => done ? b.decided - a.decided : a.created - b.created);
-  $("aa-list").innerHTML = list.map(a => `<div class="appeal-item"><div class="top-line"><strong>${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
+  const pages = Math.max(1, Math.ceil(list.length / APPEALS_PER_PAGE));
+  appealPage = Math.min(appealPage, pages - 1);
+  const from = appealPage * APPEALS_PER_PAGE, shown = list.slice(from, from + APPEALS_PER_PAGE);
+  $("aa-pages").classList.toggle("hidden", pages < 2);
+  $("aa-page").textContent = `${from + 1} to ${from + shown.length} of ${list.length}`;
+  $("aa-prev").disabled = !appealPage; $("aa-next").disabled = appealPage >= pages - 1;
+  $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item"><div class="top-line"><strong>${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
     <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
     <p class="appeal-msg">${esc(a.message)}</p>${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}
     <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
@@ -1444,7 +1537,9 @@ $("aa-add").onclick = () => run("Add appeals", async () => {
   $("aa-paste").value = "";
   reportFiled(result);
 });
-$("aa-filter").onchange = renderAppealsTab;
+$("aa-filter").onchange = () => { appealPage = 0; renderAppealsTab(); };
+$("aa-prev").onclick = () => turnAppealPage(-1);
+$("aa-next").onclick = () => turnAppealPage(1);
 $("aa-list").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const { review, close, reply, delete: del } = b.dataset;
@@ -1456,7 +1551,7 @@ $("aa-list").addEventListener("click", e => {
   });
   if (close && confirm("Close this appeal without changing any ban?")) decideAppeals(a => a.id === close, "closed");
   if (reply) { const a = getAppeals(S.title).find(x => x.id === reply); if (a) copyFrom(b, APPEAL_REPLY[a.status] + (a.reply ? "\n\n" + a.reply : "")); }
-  if (del && confirm("Delete this appeal from your list?")) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); renderAppealsTab(); renderAppeal(); });
+  if (del && confirm("Delete this appeal from your list?")) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); writeStore(goneKey(S.title), [...readStore(goneKey(S.title), []), del].slice(-1000)); renderAppealsTab(); renderAppeal(); });
 });
 window.addEventListener("hashchange", takeAppealFromAddress);
 window.addEventListener("storage", e => { if (e.key === INBOX_KEY && S.title) emptyInbox(); if (S.title && e.key === appealsKey(S.title)) { renderAppealsTab(); renderSentAppeal(); } });
@@ -2224,6 +2319,8 @@ takeAppealFromAddress();
   ["find", "bulk", "player", "history", "leaderboard", "all-appeals"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
   addEventListener("scroll", spy, { passive: true });
   addEventListener("resize", () => { if (current) place(); });
+  const sizes = new ResizeObserver(() => { if (current) place(); }); // the appeals count changes button widths
+  items.forEach(b => sizes.observe(b));
   if (document.fonts) document.fonts.ready.then(() => { if (current) place(); });
   sync();
 })();
