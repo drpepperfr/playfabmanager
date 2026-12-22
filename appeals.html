@@ -31,6 +31,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transpar
 .small{margin:7px 0 0;font-size:14px;color:var(--mute)}
 button{width:100%;margin-top:22px;padding:15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#02120c;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
 button.ghost{margin-top:10px;background:none;border-color:#2a5545;color:var(--ink);font-weight:500}
+button:disabled{opacity:.6;cursor:wait}
 button:hover{filter:brightness(1.1)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #problem{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
@@ -54,46 +55,83 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <label for="message">Why should the ban be lifted?</label>
     <textarea id="message" rows="7" maxlength="900"></textarea>
     <p class="small">Up to 900 characters. Don't include passwords or personal details like your address.</p>
-    <button>Create my appeal</button>
+    <button id="send">Send my appeal</button>
   </form>
   <div id="done" hidden>
     <h1 tabindex="-1" id="done-title">One last step</h1>
-    <p>Your appeal isn't sent yet. Copy this link and send it to a mod on Discord. They click it to read your appeal.</p>
+    <p id="done-text"></p>
+    <div id="manual">
     <label for="code">Your appeal link</label>
     <textarea id="code" class="mono" readonly></textarea>
     <button type="button" id="copy">Copy appeal link</button>
     <button type="button" id="back" class="ghost">Change something</button>
     <p class="small" style="margin-top:14px">Send it privately. Anyone with the link can read what you wrote.</p>
+    </div>
   </div>
 </main>
 <script>
-// Nothing is uploaded from this page. The appeal is packed into the part of a link after the #,
-// which browsers never send to a server, and the mod's own page unpacks it.
+// The appeal is locked with the mod's public key right here, then posted to ntfy.sh, a free public message
+// relay, where only the mod's own browser can unlock it. If that doesn't work, the player gets a link to
+// send by hand instead. That link keeps the appeal after the #, which browsers never send to a server.
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const game = (params.get("game") || "").replace(/\s+/g, " ").trim().slice(0, 60);
 const tag = /^[a-z0-9]{8,24}$/.test(params.get("t") || "") ? params.get("t") : "";
+const key = /^[\w-]{80,100}$/.test(params.get("k") || "") ? params.get("k") : "";
+const RELAY = "https://ntfy.sh/", MAX_SENT = 4000; // the relay turns anything over 4,096 bytes into a file
 const MAX_LINK = 1900; // Discord messages stop at 2,000 characters
 if (game) $("intro").textContent = "For " + game + ". " + $("intro").textContent;
 
 const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
 const id = hex(8);
-const pack = data => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const pack = data => b64(new TextEncoder().encode(JSON.stringify(data)));
+
+async function lock(data) {
+  const curve = { name: "ECDH", namedCurve: "P-256" }, mod = await crypto.subtle.importKey("raw", unb64(key), curve, false, []);
+  const once = await crypto.subtle.generateKey(curve, true, ["deriveBits"]), pub = new Uint8Array(await crypto.subtle.exportKey("raw", once.publicKey));
+  const base = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: mod }, once.privateKey, 256), "HKDF", false, ["deriveKey"]);
+  const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: pub, info: new TextEncoder().encode("pfm appeal v1") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), body = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(JSON.stringify(data)));
+  return "1." + b64(await new Blob([pub, iv, body]).arrayBuffer());
+}
+// true: sent. false: couldn't send, so use the link. "long": too big for the relay.
+async function sendAppeal(data) {
+  if (!key || !tag || !window.crypto || !crypto.subtle) return false;
+  try {
+    const locked = await lock(data);
+    if (locked.length > MAX_SENT) return "long";
+    const r = await fetch(RELAY + "pfm-" + tag + "?delay=3d", { method: "POST", body: locked, signal: AbortSignal.timeout(15000) });
+    return r.ok;
+  } catch { return false; }
+}
 
 function problem(text, box) {
   $("problem").textContent = text;
   $("problem").hidden = !text;
   if (box) $(box).focus();
 }
-$("form").addEventListener("submit", e => {
+let sending = false;
+$("form").addEventListener("submit", async e => {
   e.preventDefault();
+  if (sending) return;
   const pid = $("pid").value.trim().toUpperCase(), player = $("player").value.trim(), contact = $("contact").value.trim(), message = $("message").value.trim();
   if (!/^[0-9A-F]{14,16}$/.test(pid)) return problem("That player ID doesn't look right. It should be 14 to 16 characters, using only 0-9 and A-F.", "pid");
   if (!player) return problem("Enter your in-game name.", "player");
   if (message.length < 20) return problem("Tell us a bit more about what happened (at least 20 characters).", "message");
-  const link = new URL("./", location.href).href.split(/[?#]/)[0] + "#appeal=" + pack([1, id, tag, pid, player, contact, message, Math.floor(Date.now() / 1000)]);
-  if (link.length > MAX_LINK) return problem("Your message is too long to fit in a Discord message. Please shorten it a bit.", "message");
   problem("");
+  const data = [1, id, tag, pid, player, contact, message, Math.floor(Date.now() / 1000)];
+  const link = new URL("./", location.href).href.split(/[?#]/)[0] + "#appeal=" + pack(data);
+  sending = true; $("send").disabled = true; $("send").textContent = "Sending…";
+  const sent = await sendAppeal(data);
+  sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal";
+  if (sent === "long" || (!sent && link.length > MAX_LINK)) return problem("Your message is too long to send. Please shorten it a bit.", "message");
+  $("done-title").textContent = sent ? "Appeal sent" : "One last step";
+  $("done-text").textContent = sent
+    ? "The mods will see it next time they check. If you need to reach them, use the game's Discord."
+    : "We couldn't send your appeal automatically. Copy this link and send it to a mod on Discord. They click it to read your appeal.";
+  $("manual").hidden = sent;
   $("code").value = link;
   $("form").hidden = true; $("done").hidden = false;
   $("done-title").focus();
