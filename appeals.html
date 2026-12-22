@@ -35,6 +35,14 @@ button:disabled{opacity:.6;cursor:wait}
 button:hover{filter:brightness(1.1)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #problem{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
+h2{margin:22px 0 6px;font-size:17px;font-weight:500}
+a{color:var(--accent)}
+#earlier{margin:0 0 14px}
+.tag{display:inline-block;margin:0 0 14px;padding:5px 11px;border-radius:6px;font-size:14px;font-weight:500;color:var(--mute);background:rgba(150,176,166,.14)}
+.tag.wait{color:#f5c063;background:rgba(245,192,99,.13)}
+.tag.good{color:#6df0be;background:rgba(53,229,164,.13)}
+.tag.no{color:#ff7a76;background:rgba(255,122,118,.13)}
+#status-message{white-space:pre-wrap}
 #code{height:120px;margin-top:4px;font-size:13px}
 [hidden]{display:none!important}
 </style>
@@ -44,6 +52,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   <form id="form" novalidate>
     <h1>Appeal a ban</h1>
     <p id="intro">Be honest and include anything that helps the mods look into it.</p>
+    <p id="earlier" class="small" hidden><a id="earlier-link">Check the status of your last appeal</a></p>
     <p id="problem" role="alert" hidden></p>
     <label for="pid">Player ID</label>
     <input id="pid" class="mono" maxlength="16" autocomplete="off" spellcheck="false" placeholder="8A3F21C9D0B4E7A1">
@@ -58,15 +67,28 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <button id="send">Send my appeal</button>
   </form>
   <div id="done" hidden>
-    <h1 tabindex="-1" id="done-title">One last step</h1>
+    <h1 tabindex="-1" id="done-title">Appeal sent</h1>
     <p id="done-text"></p>
     <div id="manual">
-    <label for="code">Your appeal link</label>
-    <textarea id="code" class="mono" readonly></textarea>
-    <button type="button" id="copy">Copy appeal link</button>
-    <button type="button" id="back" class="ghost">Change something</button>
-    <p class="small" style="margin-top:14px">Send it privately. Anyone with the link can read what you wrote.</p>
+      <label for="code">Your appeal link (for the mods)</label>
+      <textarea id="code" class="mono" readonly></textarea>
+      <button type="button" id="copy">Copy appeal link</button>
+      <button type="button" id="back" class="ghost">Change something</button>
+      <p class="small" style="margin-top:14px">Send it privately. Anyone with the link can read what you wrote.</p>
     </div>
+    <label for="mine">Your status link (for you)</label>
+    <input id="mine" class="mono" readonly>
+    <p class="small">Open this any time to see the decision. Save it, and keep it to yourself.</p>
+    <button type="button" id="copy-mine">Copy status link</button>
+    <button type="button" id="open-mine" class="ghost">Open status page</button>
+  </div>
+  <div id="status" hidden>
+    <p class="tag" id="status-tag"></p>
+    <h1 tabindex="-1" id="status-title">Your appeal</h1>
+    <p id="status-text" role="status"></p>
+    <div id="status-reply" hidden><h2>Message from the mods</h2><p id="status-message"></p></div>
+    <p class="small" id="status-when"></p>
+    <button type="button" id="again" class="ghost">Check again</button>
   </div>
 </main>
 <script>
@@ -87,6 +109,7 @@ const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toStr
 const id = hex(8);
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const back = b64(crypto.getRandomValues(new Uint8Array(16))); // unlocks this appeal's status page, known only to the player and the mod
 const pack = data => b64(new TextEncoder().encode(JSON.stringify(data)));
 
 async function lock(data) {
@@ -167,7 +190,7 @@ $("form").addEventListener("submit", async e => {
   if (!player) return problem("Enter your in-game name.", "player");
   if (message.length < 20) return problem("Tell us a bit more about what happened (at least 20 characters).", "message");
   problem("");
-  const data = [1, id, tag, pid, player, contact, message, Math.floor(Date.now() / 1000)];
+  const data = [1, id, tag, pid, player, contact, message, Math.floor(Date.now() / 1000), back];
   const link = new URL("./", location.href).href.split(/[?#]/)[0] + "#appeal=" + pack(data);
   sending = true; $("send").disabled = true; $("send").textContent = "Sending…";
   const sent = await sendAppeal(data);
@@ -175,19 +198,102 @@ $("form").addEventListener("submit", async e => {
   if (sent === "long" || (!sent && link.length > MAX_LINK)) return problem("Your message is too long to send. Please shorten it a bit.", "message");
   $("done-title").textContent = sent ? "Appeal sent" : "One last step";
   $("done-text").textContent = sent
-    ? "The mods will see it next time they check. If you need to reach them, use the game's Discord."
+    ? "The mods will see it next time they check. Their decision will show up on your status page."
     : "We couldn't send your appeal automatically. Copy this link and send it to a mod on Discord. They click it to read your appeal.";
   $("manual").hidden = sent;
   $("code").value = link;
+  $("mine").value = location.href.split("#")[0] + "#status=" + back;
+  try { localStorage.setItem(LAST, back); } catch {}
   $("form").hidden = true; $("done").hidden = false;
   $("done-title").focus();
 });
-$("copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copied. Now send it to a mod"; }
-  catch { $("code").focus(); $("code").select(); $("copy").textContent = "Press Ctrl+C to copy"; }
-  setTimeout(() => { $("copy").textContent = "Copy appeal link"; }, 2500);
-});
+function copyButton(button, box, after) {
+  const label = $(button).textContent;
+  $(button).addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($(box).value); $(button).textContent = after; }
+    catch { $(box).focus(); $(box).select(); $(button).textContent = "Press Ctrl+C to copy"; }
+    setTimeout(() => { $(button).textContent = label; }, 2500);
+  });
+}
+copyButton("copy", "code", "Copied. Now send it to a mod");
+copyButton("copy-mine", "mine", "Copied");
 $("back").addEventListener("click", () => { $("done").hidden = true; $("form").hidden = false; $("message").focus(); });
+$("open-mine").addEventListener("click", () => { location.hash = "status=" + back; });
+
+// ---- Status page. The part after #status= is a secret that says where to look and unlocks the answer.
+const LAST = "pfm_my_last_appeal_v1", LIVE = /^#status=([\w-]{22})$/;
+const RESULT = {
+  accepted: ["good", "Accepted", "Your ban was lifted", "The mods accepted your appeal."],
+  shortened: ["good", "Ban shortened", "Your ban was shortened", "The mods reviewed your appeal and made your ban shorter."],
+  denied: ["no", "Denied", "Your appeal was denied", "The mods reviewed your appeal and your ban stays in place."],
+  closed: ["", "Closed", "Your appeal was closed", "The mods closed your appeal without changing anything."]
+};
+function ask(url, address) {
+  return new Promise(resolve => {
+    const found = [];
+    let ws, timer;
+    const finish = ok => { clearTimeout(timer); try { ws.close(); } catch {} resolve(ok ? found : null); };
+    timer = setTimeout(() => finish(found.length > 0), 10000);
+    try { ws = new WebSocket(url); } catch { return finish(false); }
+    ws.onerror = ws.onclose = () => finish(false);
+    ws.onopen = () => ws.send(JSON.stringify(["REQ", "status", { kinds: [1059], "#p": [address], limit: 20 }]));
+    ws.onmessage = m => {
+      let d; try { d = JSON.parse(m.data); } catch { return; }
+      if (d[0] === "EVENT" && d[2] && typeof d[2].content === "string" && found.length < 50) found.push(d[2].content);
+      if (d[0] === "EOSE") finish(true);
+      if (d[0] === "CLOSED") finish(false);
+    };
+  });
+}
+async function unlockStatus(text, secret) {
+  try {
+    if (!/^s1\.[\w-]{40,8000}$/.test(text)) return null;
+    const all = unb64(text.slice(3)), base = await crypto.subtle.importKey("raw", unb64(secret), "HKDF", false, ["deriveKey"]);
+    const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm status v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const [version, result, reply, decided, until] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, aes, all.slice(12))));
+    return version === 1 && Object.hasOwn(RESULT, result) && typeof reply === "string" && Number.isFinite(decided) ? { result, reply, decided, until: Number.isFinite(until) ? until : 0 } : null;
+  } catch { return null; }
+}
+let checking = false;
+async function checkStatus() {
+  const match = location.hash.match(LIVE);
+  if (!match || checking) return;
+  checking = true; $("again").disabled = true; $("again").textContent = "Checking…";
+  try {
+    const address = toHex(await sha(utf8("pfm status " + match[1]))), answers = (await Promise.all(RELAYS.map(u => ask(u, address)))).filter(Boolean);
+    const results = (await Promise.all([...new Set(answers.flat())].map(t => unlockStatus(t, match[1])))).filter(Boolean).sort((a, b) => b.decided - a.decided);
+    const r = results[0], date = s => new Date(s * 1000).toLocaleString();
+    const [tone, tagText, title, text] = r ? RESULT[r.result]
+      : answers.length ? ["wait", "Waiting for review", "No decision yet", "The mods haven't decided yet. Check back later."]
+      : ["", "Couldn't check", "Couldn't check right now", "Your connection or an ad blocker may be stopping it. Try again in a bit."];
+    $("status-tag").textContent = tagText; $("status-tag").className = "tag " + tone;
+    $("status-title").textContent = title;
+    $("status-text").textContent = text + (r && r.result === "shortened" && r.until ? " It now ends " + date(r.until) + "." : "");
+    $("status-reply").hidden = !(r && r.reply);
+    $("status-message").textContent = r ? r.reply : "";
+    $("status-when").textContent = (r ? "Decided " + date(r.decided) + ". " : "") + "Last checked " + new Date().toLocaleTimeString() + ".";
+  } catch { $("status-text").textContent = "This browser can't open status pages. Try a newer one."; }
+  finally { checking = false; $("again").disabled = false; $("again").textContent = "Check again"; }
+}
+function showView() {
+  const live = LIVE.test(location.hash);
+  if (!live && $("status").hidden) return;
+  $("status").hidden = !live; $("form").hidden = live; $("done").hidden = true;
+  document.title = live ? "Appeal status" : "Appeal a ban";
+  if (live) {
+    $("status-tag").textContent = "Checking"; $("status-tag").className = "tag";
+    $("status-title").textContent = "Your appeal"; $("status-text").textContent = ""; $("status-when").textContent = ""; $("status-reply").hidden = true;
+    checkStatus();
+  }
+}
+try {
+  const last = localStorage.getItem(LAST);
+  if (/^[\w-]{22}$/.test(last || "")) { $("earlier").hidden = false; $("earlier-link").href = "#status=" + last; }
+} catch {}
+$("again").addEventListener("click", checkStatus);
+window.addEventListener("hashchange", showView);
+setInterval(() => { if (!document.hidden) checkStatus(); }, 60000);
+showView();
 </script>
 </body>
 </html>
