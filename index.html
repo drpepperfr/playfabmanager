@@ -405,7 +405,7 @@ a{color:var(--accent)}
         <div id="appeal-online" class="hidden"></div>
         <dl class="facts" id="appeal-facts"></dl>
         <label for="appeal-note">Decision note (optional)</label><input id="appeal-note" autocomplete="off" placeholder="Why you decided this">
-        <div id="appeal-reply-wrap" class="hidden"><label for="appeal-reply" style="margin-top:10px">Message to the player (optional)</label><input id="appeal-reply" maxlength="500" autocomplete="off" placeholder="Added to the reply you can copy afterwards"></div>
+        <div id="appeal-reply-wrap" class="hidden"><label for="appeal-reply" style="margin-top:10px">Message to the player (optional)</label><input id="appeal-reply" maxlength="500" autocomplete="off" placeholder="They will see this on their status page"></div>
         <label for="appeal-length" style="margin-top:10px">Shorten so it ends</label>
         <select id="appeal-length"><option value="1">1 day from now</option><option value="3">3 days from now</option><option value="7">7 days from now</option><option value="14">14 days from now</option><option value="30">30 days from now</option></select>
         <div class="actions"><button type="button" id="appeal-shorten">Hold to shorten</button><button type="button" id="appeal-lift" class="ghost">Hold to lift ban</button><button type="button" id="appeal-deny" class="danger ghost">Deny appeal</button></div>
@@ -1292,7 +1292,7 @@ makeHoldToConfirm($("appeal-shorten"), {
     }
     log("Shortened ban for " + pid + " to end in " + plural(days, "day"), "ok", true);
     record(S.title, "Ban shortened", pid, "Ends in " + plural(days, "day") + (note ? ": " + note : ""), { until });
-    decideAppeals(a => a.pid === pid, "shortened", reply);
+    decideAppeals(a => a.pid === pid, "shortened", reply, until);
     $("appeal-note").value = "";
     if (S.pid === pid) await loadBans();
   })
@@ -1342,10 +1342,10 @@ function unpackAppeal(code) {
 function checkAppeal(d) {
   try {
     if (!Array.isArray(d) || d[0] !== 1) return null;
-    const [, id, tag, pid, player, contact, message, sent] = d;
+    const [, id, tag, pid, player, contact, message, sent, back] = d;
     if (![id, tag, pid, player, contact, message].every(v => typeof v === "string") || !Number.isFinite(sent)) return null;
     if (!/^[0-9a-f]{16}$/.test(id) || !/^([a-z0-9]{8,24})?$/.test(tag) || !/^[0-9A-F]{14,16}$/.test(pid) || !player.trim() || !message.trim()) return null;
-    return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open" };
+    return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open", ...(/^[\w-]{22}$/.test(back || "") && { back }) };
   } catch { return null; }
 }
 // Appeals sent straight from the form pass through free public Nostr relays (keep this list the same as in
@@ -1430,6 +1430,7 @@ async function checkForAppeals() {
     }
     $("aa-status").textContent = "Last checked " + new Date().toLocaleTimeString() + ".";
     $("aa-status").className = "note";
+    tellPlayers();
   } catch (e) {
     $("aa-status").textContent = e.message; $("aa-status").className = "note bad";
   } finally { relayBusy = false; }
@@ -1437,6 +1438,86 @@ async function checkForAppeals() {
 $("aa-refresh").onclick = checkForAppeals;
 setInterval(() => { if (!document.hidden) checkForAppeals(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForAppeals(); });
+
+// Relays only take signed messages, so each status update is signed with a throwaway key (same code as appeals.html).
+const Relay = (() => {
+  const P = 2n ** 256n - 2n ** 32n - 977n, ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+  const G = [0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n, 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n];
+  const mod = (a, m = P) => ((a % m) + m) % m;
+  const toHex = bytes => [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+  const num = bytes => BigInt("0x" + toHex(bytes));
+  const bytes32 = n => Uint8Array.from(n.toString(16).padStart(64, "0").match(/../g), x => parseInt(x, 16));
+  const utf8 = s => new TextEncoder().encode(s);
+  const sha = async (...parts) => new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(parts).arrayBuffer()));
+  const tagged = async (name, ...parts) => { const t = await sha(utf8(name)); return sha(t, t, ...parts); };
+  function inverse(a) {
+    let [r0, r1, s0, s1] = [mod(a), P, 1n, 0n];
+    while (r1) { const q = r0 / r1; [r0, r1, s0, s1] = [r1, r0 - q * r1, s1, s0 - q * s1]; }
+    return mod(s0);
+  }
+  function add(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    if (a[0] === b[0] && a[1] !== b[1]) return null;
+    const slope = a[0] === b[0] ? mod(3n * a[0] * a[0] * inverse(2n * a[1])) : mod((b[1] - a[1]) * inverse(b[0] - a[0]));
+    const x = mod(slope * slope - a[0] - b[0]);
+    return [x, mod(slope * (a[0] - x) - a[1])];
+  }
+  function times(k) { let sum = null, p = G; for (; k; k >>= 1n) { if (k & 1n) sum = add(sum, p); p = add(p, p); } return sum; }
+  const secret = () => mod(num(crypto.getRandomValues(new Uint8Array(32))), ORDER - 1n) + 1n;
+  async function signedEvent(content, tags) {
+    let d = secret(); const me = times(d); if (me[1] & 1n) d = ORDER - d;
+    const pubkey = bytes32(me[0]), created_at = Math.floor(Date.now() / 1000), kind = 1059;
+    const idBytes = await sha(utf8(JSON.stringify([0, toHex(pubkey), created_at, kind, tags, content])));
+    let k = secret(); const r = times(k); if (r[1] & 1n) k = ORDER - k;
+    const e = mod(num(await tagged("BIP0340/challenge", bytes32(r[0]), pubkey, idBytes)), ORDER);
+    return { id: toHex(idBytes), pubkey: toHex(pubkey), created_at, kind, tags, content, sig: toHex(bytes32(r[0])) + toHex(bytes32(mod(k + e * d, ORDER))) };
+  }
+  function post(url, event) {
+    return new Promise(resolve => {
+      let ws, timer;
+      const finish = ok => { clearTimeout(timer); try { ws.close(); } catch {} resolve(ok); };
+      timer = setTimeout(() => finish(false), 10000);
+      try { ws = new WebSocket(url); } catch { return finish(false); }
+      ws.onerror = ws.onclose = () => finish(false);
+      ws.onopen = () => ws.send(JSON.stringify(["EVENT", event]));
+      ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } if (d[0] === "OK" && d[1] === event.id) finish(d[2] === true); };
+    });
+  }
+  return { signedEvent, post };
+})();
+// Posts a decision to the player's own status page, locked with the secret that came inside their appeal.
+async function postStatus(a) {
+  const utf8 = s => new TextEncoder().encode(s), secret = unb64(a.back), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
+  const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm status v1") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const secs = ms => Math.floor((ms || 0) / 1000), text = JSON.stringify([1, a.status, a.reply || "", secs(a.decided), secs(a.until)]);
+  const locked = "s1." + b64(await new Blob([iv, await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, utf8(text))]).arrayBuffer());
+  const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm status " + a.back)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const event = await Relay.signedEvent(locked, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
+  return (await Promise.all(RELAYS.map(u => Relay.post(u, event)))).includes(true);
+}
+// Sends every decision a player hasn't been told about yet. Anything that fails is tried again at the next check.
+let telling = false;
+async function tellPlayers() {
+  if (telling || !S.title || !window.crypto || !crypto.subtle) return;
+  telling = true;
+  const title = S.title;
+  try {
+    for (const a of getAppeals(title).filter(x => x.status !== "open" && x.back && !x.told && Date.now() - x.decided < 30 * 86400000)) {
+      const sent = await postStatus(a).catch(() => false);
+      const list = getAppeals(title), mine = list.find(x => x.id === a.id);
+      if (!mine) continue;
+      if (sent) mine.told = true; else mine.missed = true;
+      try { writeStore(appealsKey(title), list); } catch {}
+      if (S.title === title) {
+        if (sent) log(a.player + "'s status page now shows the decision", "ok");
+        else if (!a.missed) log("Couldn't update " + a.player + "'s status page. It will keep trying while this site is open", "warn");
+        renderAppealsTab();
+      }
+    }
+  } finally { telling = false; }
+}
 
 const findAppeals = text => [...String(text).matchAll(/#appeal=([\w-]{20,4000})/g)].map(m => unpackAppeal(m[1])).filter(Boolean);
 
@@ -1522,7 +1603,7 @@ function renderAppealsTab() {
   $("aa-prev").disabled = !appealPage; $("aa-next").disabled = appealPage >= pages - 1;
   $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item"><div class="top-line"><strong>${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
     <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
-    <p class="appeal-msg">${esc(a.message)}</p>${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}
+    <p class="appeal-msg">${esc(a.message)}</p>${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
     <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
     || `<p class="note">${done ? "No decided appeals yet." : "No appeals waiting. Share your link with players to get some."}</p>`;
 }
@@ -1532,15 +1613,16 @@ function renderSentAppeal() {
   $("appeal-reply-wrap").classList.toggle("hidden", !mine.length);
   $("appeal-online").innerHTML = mine.map(a => `<strong>${esc(a.player)} wrote</strong><p class="note" style="margin-top:2px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p><p class="appeal-msg">${esc(a.message)}</p>`).join("");
 }
-function decideAppeals(match, status, reply = "") {
+function decideAppeals(match, status, reply = "", until = 0) {
   const list = getAppeals(S.title), hit = list.filter(a => a.status === "open" && match(a));
   if (!hit.length) return;
-  hit.forEach(a => Object.assign(a, { status, reply, decided: Date.now() }));
+  hit.forEach(a => Object.assign(a, { status, reply, decided: Date.now(), ...(until && { until }) }));
   try { writeStore(appealsKey(S.title), list); }
   catch (e) { log("The decision went through, but the appeals list couldn't be saved: " + e.message, "bad"); }
   $("appeal-reply").value = "";
-  log("Appeal moved to Decided. You can copy a reply for the player there", "ok");
+  log("Appeal moved to Decided", "ok");
   renderAppealsTab(); renderSentAppeal();
+  tellPlayers();
 }
 $("aa-name").addEventListener("input", () => {
   const tags = readStore(TAGS_KEY, {}), t = tags[S.title.toUpperCase()];
@@ -1579,7 +1661,7 @@ $("aa-list").addEventListener("click", e => {
   });
   if (close && confirm("Close this appeal without changing any ban?")) decideAppeals(a => a.id === close, "closed");
   if (reply) { const a = getAppeals(S.title).find(x => x.id === reply); if (a) copyFrom(b, APPEAL_REPLY[a.status] + (a.reply ? "\n\n" + a.reply : "")); }
-  if (del && confirm("Delete this appeal from your list?")) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); writeStore(goneKey(S.title), [...readStore(goneKey(S.title), []), del].slice(-1000)); renderAppealsTab(); renderAppeal(); });
+  if (del && confirm("Delete this appeal from your list?" + (getAppeals(S.title).some(a => a.id === del && a.status === "open" && a.back) ? " The player's status page will keep saying it's waiting. Use Close instead to let them know." : ""))) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); writeStore(goneKey(S.title), [...readStore(goneKey(S.title), []), del].slice(-1000)); renderAppealsTab(); renderAppeal(); });
 });
 window.addEventListener("hashchange", takeAppealFromAddress);
 window.addEventListener("storage", e => { if (e.key === INBOX_KEY && S.title) emptyInbox(); if (S.title && e.key === appealsKey(S.title)) { renderAppealsTab(); renderSentAppeal(); } });
