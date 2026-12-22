@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5b21b6">
+<title>Look up a ban</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d28d9'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--line:#30234f;--ink:#f5f1ff;--mute:#a89fc4;--accent:#b18aff;--cell:88px;--mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(20px,7vh,80px) 16px 48px;color:var(--ink);font:16px/1.55 'Geist',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:
+  linear-gradient(rgba(190,160,255,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+  linear-gradient(90deg,rgba(190,160,255,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+  radial-gradient(900px 640px at 50% 120px,rgba(106,48,214,.6),rgba(62,24,136,.28) 45%,transparent 75%) no-repeat,#07040f}
+main{max-width:560px;margin:0 auto;padding:clamp(22px,5vw,36px);background:#0f0a1c;border:1px solid var(--line);border-radius:16px}
+h1{margin:0 0 10px;font-size:clamp(32px,7vw,44px);line-height:1.08;font-weight:400;letter-spacing:-.04em}
+p{margin:0 0 14px;color:#d3c9ea;overflow-wrap:anywhere}
+label{display:block;margin:20px 0 6px;font-weight:500}
+input,textarea{width:100%;padding:12px;border:1px solid #4b3a78;border-radius:8px;background:#090513;color:var(--ink);font:inherit}
+textarea{display:block;resize:vertical}
+input::placeholder{color:#8379a3}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.mono{font-family:var(--mono)}
+#pid{text-transform:uppercase}
+.small{margin:7px 0 0;font-size:14px;color:var(--mute)}
+button{width:100%;margin-top:22px;padding:15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#12062b;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
+button.ghost{margin-top:10px;background:none;border-color:#4b3a78;color:var(--ink);font-weight:500}
+button:disabled{opacity:.6;cursor:wait}
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#problem,.bad-note{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
+h2{margin:22px 0 6px;font-size:17px;font-weight:500}
+a{color:var(--accent)}
+#earlier,#lookup{margin:0 0 14px}
+.tag{display:inline-block;margin:0 0 14px;padding:5px 11px;border-radius:6px;font-size:14px;font-weight:500;color:var(--mute);background:rgba(168,159,196,.14)}
+.tag.wait{color:#f5c063;background:rgba(245,192,99,.13)}
+.tag.good{color:#6df0be;background:rgba(53,229,164,.13)}
+.tag.no{color:#ff7a76;background:rgba(255,122,118,.13)}
+#reason{white-space:pre-wrap}
+.bad-note{margin:12px 0 0}
+#code{height:120px;margin-top:4px;font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <form id="form" novalidate>
+    <h1>Look up a ban</h1>
+    <p id="intro">See why you were banned and when it ends.</p>
+    <p id="problem" role="alert" hidden></p>
+    <label for="pid">Player ID</label>
+    <input id="pid" class="mono" maxlength="16" autocomplete="off" spellcheck="false" placeholder="8A3F21C9D0B4E7A1">
+    <p class="small">14 to 16 characters, using only 0-9 and A-F. If you can't find yours, ask a mod.</p>
+    <button id="look">Look up</button>
+  </form>
+  <div id="result" hidden>
+    <p class="tag" id="tag"></p>
+    <h1 tabindex="-1" id="title"></h1>
+    <p id="text"></p>
+    <div id="why" hidden><h2>Reason</h2><p id="reason"></p></div>
+    <p class="small" id="when" style="margin-top:14px"></p>
+    <button type="button" id="appeal" hidden>Appeal this ban</button>
+    <button type="button" id="other" class="ghost">Look up another ID</button>
+  </div>
+</main>
+<script>
+// Bans are left on free public Nostr relays by the mod's browser, each one locked with the player's own ID.
+// This page finds and opens only the one for the ID typed in, and checks that the mod really signed it.
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const game = (params.get("game") || "").replace(/\s+/g, " ").trim().slice(0, 60);
+const tag = /^[a-z0-9]{8,24}$/.test(params.get("t") || "") ? params.get("t") : "";
+const key = /^[\w-]{80,100}$/.test(params.get("k") || "") ? params.get("k") : "";
+// Keep this list the same as in index.html.
+const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://nostr.mom", "wss://offchain.pub", "wss://relay.snort.social"];
+if (game) $("intro").textContent = "For " + game + ". " + $("intro").textContent;
+const unb64 = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const utf8 = s => new TextEncoder().encode(s), text = bytes => new TextDecoder().decode(bytes);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+function ask(url, address) {
+  return new Promise(resolve => {
+    const found = [];
+    let ws, timer;
+    const finish = ok => { clearTimeout(timer); try { ws.close(); } catch {} resolve(ok ? found : null); };
+    timer = setTimeout(() => finish(found.length > 0), 10000);
+    try { ws = new WebSocket(url); } catch { return finish(false); }
+    ws.onerror = ws.onclose = () => finish(false);
+    ws.onopen = () => ws.send(JSON.stringify(["REQ", "status", { kinds: [1059], "#p": [address], limit: 20 }]));
+    ws.onmessage = m => {
+      let d; try { d = JSON.parse(m.data); } catch { return; }
+      if (d[0] === "EVENT" && d[2] && typeof d[2].content === "string" && found.length < 50) found.push(d[2].content);
+      if (d[0] === "EOSE") finish(true);
+      if (d[0] === "CLOSED") finish(false);
+    };
+  });
+}
+async function askAll(address) {
+  const answers = (await Promise.all(RELAYS.map(u => ask(u, address)))).filter(Boolean);
+  if (!answers.length) throw new Error("offline");
+  return [...new Set(answers.flat())];
+}
+const signedBy = (mod, sig, words) => crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, mod, unb64(sig), utf8(words)).catch(() => false);
+// Is the lookup page switched on? The newest message signed by the mod decides.
+async function isOn(mod) {
+  let latest = null;
+  for (const t of await askAll(await sha("pfm control " + tag))) {
+    const m = t.match(/^c1\.([\w-]{10,4000})\.([\w-]{80,100})$/);
+    if (!m || !await signedBy(mod, m[2], "pfm control v1 " + m[1])) continue;
+    try { const [v, forTag, , , time, lookup] = JSON.parse(text(unb64(m[1]))); if (v === 1 && forTag === tag && Number.isFinite(time) && (!latest || time > latest.time)) latest = { time, on: lookup === 1 }; } catch {}
+  }
+  return !!(latest && latest.on);
+}
+async function findBan(mod, pid) {
+  const place = await sha("pfm ban " + tag + " " + pid), base = await crypto.subtle.importKey("raw", utf8(tag + " " + pid), "HKDF", false, ["deriveKey"]);
+  const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm ban v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  let latest = null;
+  for (const t of await askAll(place)) {
+    const m = t.match(/^b1\.([\w-]{40,8000})\.([\w-]{80,100})$/);
+    if (!m || !await signedBy(mod, m[2], "pfm ban v1 " + place + " " + m[1])) continue;
+    try {
+      const all = unb64(m[1]), [v, banned, reason, until, time] = JSON.parse(text(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, aes, all.slice(12))));
+      if (v === 1 && typeof reason === "string" && Number.isFinite(until) && Number.isFinite(time) && (!latest || time > latest.time)) latest = { banned: banned === 1, reason, until, time };
+    } catch {}
+  }
+  return latest;
+}
+function problem(words) { $("problem").textContent = words; $("problem").hidden = !words; if (words) $("pid").focus(); }
+function show(pid, ban) {
+  const date = ms => new Date(ms).toLocaleString(), over = ban && ban.banned && ban.until && ban.until * 1000 <= Date.now(), active = ban && ban.banned && !over;
+  $("tag").className = "tag " + (active ? "no" : ban ? "good" : "");
+  $("tag").textContent = active ? "Banned" : over ? "Ban ended" : ban ? "Not banned" : "Nothing found";
+  $("title").textContent = active ? (ban.until ? "Banned for now" : "Banned permanently") : over ? "Your ban has ended" : ban ? "You're not banned" : "No ban found";
+  $("text").textContent = active ? (ban.until ? "Your ban ends " + date(ban.until * 1000) + "." : "This ban has no end date.")
+    : over ? "It ended " + date(ban.until * 1000) + "." : ban ? "Your ban ended or was lifted, so you should be able to play again."
+    : "Check that the ID is right. If the game still says you're banned, the ban may not be listed here, so ask a mod.";
+  $("why").hidden = !active; $("reason").textContent = active ? ban.reason || "The mods didn't give a reason." : "";
+  $("when").textContent = "Player ID " + pid + (ban ? ". Updated " + date(ban.time) + "." : "");
+  $("appeal").hidden = !active; $("appeal").dataset.pid = pid;
+  $("form").hidden = true; $("result").hidden = false; $("title").focus();
+}
+let busy = false;
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (busy) return;
+  const pid = $("pid").value.trim().toUpperCase();
+  if (!/^[0-9A-F]{14,16}$/.test(pid)) return problem("That player ID doesn't look right. It should be 14 to 16 characters, using only 0-9 and A-F.");
+  if (!key || !tag) return problem("This link is missing a part. Ask a mod for the full ban lookup link.");
+  if (!window.crypto || !crypto.subtle) return problem("This browser can't look up bans. Try a newer one.");
+  problem(""); busy = true; $("look").disabled = true; $("look").textContent = "Looking…";
+  try {
+    const mod = await crypto.subtle.importKey("raw", unb64(key), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    const [on, ban] = await Promise.all([isOn(mod), findBan(mod, pid)]);
+    if (on) show(pid, ban); else problem("Ban lookup is turned off right now. Ask a mod instead.");
+  } catch (err) {
+    problem(err.message === "offline" ? "Couldn't check right now. Your connection or an ad blocker may be stopping it. Try again in a bit." : "This link looks broken. Ask a mod for a new one.");
+  }
+  busy = false; $("look").disabled = false; $("look").textContent = "Look up";
+});
+$("other").addEventListener("click", () => { $("result").hidden = true; $("form").hidden = false; $("pid").value = ""; $("pid").focus(); });
+$("appeal").addEventListener("click", () => { location.href = location.pathname.replace(/bans(\.html)?$/, "appeals$1") + location.search + "#pid=" + $("appeal").dataset.pid; });
+</script>
+</body>
+</html>
