@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PlayFab Manager</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a55'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d28d9'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
 
 <!-- Discord / Open Graph embed -->
 <meta property="og:title" content="PlayFab Manager">
 <meta property="og:description" content="Look up players, manage bans, items & inventory.">
 <meta property="og:url" content="https://drpepperfr.github.io/playfabmanager/">
-<meta property="og:image" content="https://drpepperfr.github.io/playfabmanager/og-image.png">
-<meta property="og:image:secure_url" content="https://drpepperfr.github.io/playfabmanager/og-image.png">
+<meta property="og:image" content="https://drpepperfr.github.io/playfabmanager/og-image.png?v=2">
+<meta property="og:image:secure_url" content="https://drpepperfr.github.io/playfabmanager/og-image.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0b5c41">
+<meta name="theme-color" content="#5b21b6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Look: a control room at night. Black-green backdrop on a fine grid, one emerald glow, mint for anything you can act on. */
+/* Look: a control room at night. Black-violet backdrop on a fine grid, one purple glow, lavender for anything you can act on. */
 :root{
   color-scheme:dark;
-  --bg:#030b08;--panel:#07140f;--panel-2:#0b1c16;--field:#040d0a;--line:#1b3a2f;--grid:rgba(120,255,205,.065);
-  --ink:#eefaf5;--mute:#96b0a6;
-  --accent:#35e5a4;--accent-ink:#02120c;
+  --bg:#07040f;--panel:#0f0a1c;--panel-2:#161027;--field:#090513;--line:#30234f;--grid:rgba(190,160,255,.065);
+  --ink:#f5f1ff;--mute:#a89fc4;
+  --accent:#b18aff;--accent-ink:#12062b;
   --ok:#6df0be;--ok-bg:rgba(53,229,164,.12);
   --warn:#f5c063;--warn-bg:rgba(245,192,99,.12);
   --danger:#ff7a76;--danger-bg:rgba(255,122,118,.12);
@@ -42,11 +42,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-ui
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:
   linear-gradient(var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
   linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
-  linear-gradient(rgba(53,229,164,.13),rgba(53,229,164,.03)) calc(var(--cell)*5) calc(var(--cell)*1)/var(--cell) var(--cell) no-repeat,
-  linear-gradient(rgba(53,229,164,.08),rgba(53,229,164,.02)) calc(var(--cell)*6) calc(var(--cell)*5)/calc(var(--cell)*2) var(--cell) no-repeat,
-  linear-gradient(rgba(53,229,164,.1),rgba(53,229,164,.02)) calc(var(--cell)*1) calc(var(--cell)*6)/var(--cell) calc(var(--cell)*2) no-repeat,
-  linear-gradient(rgba(53,229,164,.1),rgba(53,229,164,.02)) calc(var(--cell)*13) calc(var(--cell)*3)/var(--cell) var(--cell) no-repeat,
-  radial-gradient(60vw 75vh at 46% 34%,rgba(14,140,94,.62),rgba(8,84,58,.3) 45%,transparent 75%),
+  linear-gradient(rgba(160,110,255,.13),rgba(160,110,255,.03)) calc(var(--cell)*5) calc(var(--cell)*1)/var(--cell) var(--cell) no-repeat,
+  linear-gradient(rgba(160,110,255,.08),rgba(160,110,255,.02)) calc(var(--cell)*6) calc(var(--cell)*5)/calc(var(--cell)*2) var(--cell) no-repeat,
+  linear-gradient(rgba(160,110,255,.1),rgba(160,110,255,.02)) calc(var(--cell)*1) calc(var(--cell)*6)/var(--cell) calc(var(--cell)*2) no-repeat,
+  linear-gradient(rgba(160,110,255,.1),rgba(160,110,255,.02)) calc(var(--cell)*13) calc(var(--cell)*3)/var(--cell) var(--cell) no-repeat,
+  radial-gradient(60vw 75vh at 46% 34%,rgba(106,48,214,.62),rgba(62,24,136,.3) 45%,transparent 75%),
   var(--bg)}
 
 .shell{max-width:1280px;margin:0 auto;padding:0 28px}
@@ -55,21 +55,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
 .menu{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:12px 0}
 .menu::before{content:"";position:absolute;inset:0 -100vw -14px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 62%,transparent);opacity:0}
 .is-live .menu::before{opacity:.94}
-.is-live .menu-list,.is-live .live-card{background:#0e241c;border-color:#2a5545}
+.is-live .menu-list,.is-live .live-card{background:#1d1433;border-color:#4b3a78}
 .menu-list{position:relative;display:flex;gap:2px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;scrollbar-width:none}
-.menu-mark{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,0);background:#12382b;border-radius:var(--radius);transform:translateX(var(--x,0))}
+.menu-mark{position:absolute;left:0;top:5px;bottom:5px;width:var(--w,0);background:#2f1d5c;border-radius:var(--radius);transform:translateX(var(--x,0))}
 .menu-list button{position:relative;flex:none;height:36px;padding:0 14px;border:0;background:none;color:var(--mute);font:500 14px/36px var(--font-ui)}
 .menu-list button[aria-current="true"]{color:var(--ink)}
-.menu-list button:disabled{opacity:1;color:#587067;cursor:not-allowed}
+.menu-list button:disabled{opacity:1;color:#6f658c;cursor:not-allowed}
 .live-card{margin-left:auto;display:flex;align-items:center;gap:9px;height:48px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--mute);white-space:nowrap}
-.live-card::before{content:"";width:8px;height:8px;border-radius:50%;background:#587067}
+.live-card::before{content:"";width:8px;height:8px;border-radius:50%;background:#6f658c}
 .live-card strong{font-weight:600;color:var(--ink)}
-.is-live .live-card::before{background:var(--accent);box-shadow:0 0 0 4px rgba(53,229,164,.2)}
+.is-live .live-card::before{background:var(--accent);box-shadow:0 0 0 4px rgba(160,110,255,.2)}
 
 .wrap{min-width:0;padding:0 0 72px}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;padding:64px 0 40px}
 h1{font-size:clamp(46px,6vw,80px);font-weight:400;line-height:1;letter-spacing:-.045em;margin:0 0 22px}
-.sub{margin:0;max-width:40ch;font-size:18px;line-height:1.5;color:#c3d8cf}
+.sub{margin:0;max-width:40ch;font-size:18px;line-height:1.5;color:#d3c9ea}
 .top section{margin:0}
 .is-live .top{display:block;padding:20px 0 0}
 .is-live .hero{display:flex;align-items:baseline;margin:0 0 18px}
@@ -89,11 +89,11 @@ section>.sec-head:first-child .iko{width:22px;height:22px}
 
 label{display:block;font-size:13.5px;color:var(--mute);margin-bottom:6px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--field);color:var(--ink);font:14.5px/1.4 var(--font-ui)}
-input::placeholder,textarea::placeholder{color:#6f8a80;opacity:1}
-input:hover,select:hover,textarea:hover{border-color:#2f6350}
+input::placeholder,textarea::placeholder{color:#8379a3;opacity:1}
+input:hover,select:hover,textarea:hover{border-color:#5a4391}
 input[type="checkbox"]{width:17px;height:17px;flex:none;accent-color:var(--accent)}
 input[type="file"]{padding:7px 8px}
-input::file-selector-button{margin-right:10px;padding:5px 10px;border:0;border-radius:5px;background:#12382b;color:var(--ink);font:500 13px var(--font-ui);cursor:pointer}
+input::file-selector-button{margin-right:10px;padding:5px 10px;border:0;border-radius:5px;background:#2f1d5c;color:var(--ink);font:500 13px var(--font-ui);cursor:pointer}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .menu-list button:focus-visible{outline-offset:-3px}
@@ -101,12 +101,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end}
 
 button{padding:12px 17px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);font:600 14.5px/1 var(--font-ui);cursor:pointer}
-button.ghost{background:transparent;border-color:#2a5545;color:var(--ink);font-weight:500}
+button.ghost{background:transparent;border-color:#4b3a78;color:var(--ink);font-weight:500}
 button.danger{background:var(--danger);border-color:var(--danger);color:#1d0504}
 button.danger.ghost{background:transparent;border-color:rgba(255,122,118,.5);color:var(--danger)}
 button:disabled{opacity:.5;cursor:not-allowed}
 @media (hover:hover){
-  .wrap button.ghost:not(.danger):hover:not(:disabled){border-color:var(--accent);background:rgba(53,229,164,.09)}
+  .wrap button.ghost:not(.danger):hover:not(:disabled){border-color:var(--accent);background:rgba(160,110,255,.09)}
   .wrap button.danger.ghost:hover:not(:disabled){border-color:var(--danger);background:var(--danger-bg)}
   .wrap button:not(.ghost):hover:not(:disabled){filter:brightness(1.12)}
   .menu-list button:hover:not(:disabled){color:var(--ink)}
@@ -123,15 +123,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .ok{color:var(--ok)}.bad{color:var(--danger)}.warn{color:var(--warn)}
 
 /* the looked-up player gets the glow */
-#player{background:radial-gradient(90% 420px at 22% 0,rgba(18,150,102,.5),transparent 72%),var(--panel);border-color:#246049}
+#player{background:radial-gradient(90% 420px at 22% 0,rgba(112,54,220,.5),transparent 72%),var(--panel);border-color:#4f3691}
 #player>.sec-head:first-child{margin:10px 0 18px}
 #player>.sec-head:first-child .iko{display:none}
 #player>.sec-head:first-child h2{font-size:clamp(40px,6vw,68px);line-height:1;letter-spacing:-.045em;overflow-wrap:anywhere;min-width:0}
-#player-history{color:#c3d8cf}
-.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px 22px;margin:4px 0 22px;padding-top:18px;border-top:1px solid #246049}
+#player-history{color:#d3c9ea}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px 22px;margin:4px 0 22px;padding-top:18px;border-top:1px solid #4f3691}
 .who img{grid-column:1/-1;width:64px;height:64px}
 .who div{min-width:0;overflow-wrap:anywhere}
-.who span{display:block;font-size:13.5px;color:#a9c4b9;margin-bottom:3px}
+.who span{display:block;font-size:13.5px;color:#bdb1da;margin-bottom:3px}
 
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -164,7 +164,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
   .menu-mark{transition:transform .25s cubic-bezier(.2,.8,.2,1),width .25s cubic-bezier(.2,.8,.2,1)}
   button,input,select,textarea{transition:background-color .14s,border-color .14s,color .14s,filter .14s}
   #player{animation:power .7s ease-out}
-  @keyframes power{from{box-shadow:0 0 0 1px var(--accent),0 0 90px rgba(53,229,164,.55)}to{box-shadow:0 0 0 1px transparent,0 0 90px transparent}}
+  @keyframes power{from{box-shadow:0 0 0 1px var(--accent),0 0 90px rgba(160,110,255,.55)}to{box-shadow:0 0 0 1px transparent,0 0 90px transparent}}
 }
 
 @media (max-width:980px){
@@ -667,7 +667,7 @@ function sendToDiscord(message, file) {
     webhookStatus("That isn't a Discord webhook URL. In Discord: channel settings, Integrations, Webhooks, Copy Webhook URL.", "bad");
     return Promise.resolve(false);
   }
-  const payload = JSON.stringify({ username: "PF Manager", ...(PAGE_URL && { avatar_url: PAGE_URL + "webhook-icon.png" }), allowed_mentions: { parse: [] }, ...message });
+  const payload = JSON.stringify({ username: "PF Manager", ...(PAGE_URL && { avatar_url: PAGE_URL + "webhook-icon.png?v=2" }), allowed_mentions: { parse: [] }, ...message });
   const job = webhookQueue.then(() => deliver(cfg.url.replace(/\/$/, "") + "?wait=true", payload, file));
   webhookQueue = job.catch(() => {});
   return job.then(() => { webhookStatus("Last message delivered " + new Date().toLocaleTimeString() + ".", "ok"); return true; },
