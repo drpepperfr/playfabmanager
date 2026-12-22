@@ -200,6 +200,13 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 .badge-n{display:inline-block;margin-left:7px;padding:0 7px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;line-height:18px}
 summary{cursor:pointer;color:var(--mute);font-size:14.5px}
 summary:hover{color:var(--ink)}
+.tag-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#tag-list{display:contents}
+.tag-row input{width:170px;padding:9px 12px}
+.tag-row button{padding:10px 14px}
+.tag-row .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:6px;background:rgba(160,110,255,.2);color:var(--ink);font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.tag-row .chip button{padding:6px 8px;border:0;background:none;color:var(--ink);font-size:15px}
+.tick{display:flex;align-items:center;gap:9px;margin:12px 0 0;color:var(--ink);cursor:pointer}
 .appeal-item{padding:16px 0;border-top:1px solid var(--line)}
 .appeal-item .top-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .appeal-item strong{font-size:17px;font-weight:500;overflow-wrap:anywhere}
@@ -284,6 +291,11 @@ a{color:var(--accent)}
       <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Watchlist</span>
       <div id="watchlist-chips" class="actions" style="margin-top:0"></div>
     </div>
+    <div id="tagged-wrap" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+      <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="tag-filter">Players tagged</label><select id="tag-filter"></select></div></div>
+      <div id="tagged-list" class="actions"></div>
+      <div class="actions"><button type="button" id="tagged-more" class="ghost hidden"></button><button type="button" id="tagged-bulk" class="ghost">Add to bulk list</button></div>
+    </div>
   </section>
 
   <section id="bulk" class="hidden" aria-labelledby="bulk-h">
@@ -334,6 +346,7 @@ a{color:var(--accent)}
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
     <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button></div>
+    <div class="tag-row"><div id="tag-list"></div><input id="tag-new" maxlength="24" list="tag-known" autocomplete="off" aria-label="New tag" placeholder="Add a tag"><datalist id="tag-known"></datalist><button type="button" id="tag-add" class="ghost">Add tag</button></div>
     <p class="note" id="player-history" style="margin:10px 0 14px"></p>
     <div class="who" id="who"></div>
 
@@ -420,6 +433,19 @@ a{color:var(--accent)}
     <p id="vc" class="note" style="margin:0 0 8px"></p>
     <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
     <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
+    <div class="card" id="copy-inv" style="margin-top:16px">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><h2>Copy inventory to another account</h2></div>
+      <p class="note" style="margin:0 0 12px">This player keeps everything. The other account gets copies.</p>
+      <label for="ci-to">Account to copy to</label><input id="ci-to" class="mono" autocomplete="off" placeholder="PlayFab ID, username or email">
+      <label class="tick"><input type="checkbox" id="ci-skip" checked>Skip items they already have</label>
+      <label class="tick"><input type="checkbox" id="ci-money">Copy currency too</label>
+      <div class="actions"><button type="button" id="ci-check" class="ghost">Check first</button></div>
+      <div id="ci-plan" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <dl class="facts" id="ci-facts"></dl>
+        <div class="actions"><button type="button" id="ci-go">Hold to copy</button></div>
+      </div>
+      <p class="note" id="ci-status" role="status"></p>
+    </div>
 
     <div class="sec-head" style="margin-top:22px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><h2>Purchase history</h2></div>
     <p class="note" style="margin:0 0 8px">Covers roughly the last 6 months by default.</p>
@@ -463,6 +489,15 @@ a{color:var(--accent)}
         </details>
       </div>
     </div>
+    <div class="card" id="ban-page" style="margin-bottom:18px">
+      <div class="sec-head"><h2>Ban lookup page</h2></div>
+      <p style="margin:0 0 12px"><span class="status" id="bp-state"></span></p>
+      <p style="margin:0;max-width:72ch">Players type their player ID and see why they're banned and when it ends. Bans you make here are added on their own.</p>
+      <div id="bp-link-wrap" class="hidden"><label for="bp-link" style="margin-top:14px">Your ban lookup link</label><input id="bp-link" class="mono" readonly></div>
+      <div class="actions"><button type="button" id="bp-toggle"></button><button type="button" id="bp-copy" class="ghost hidden">Copy link</button></div>
+      <p class="note" id="bp-note" role="status"></p>
+      <p class="note">Anyone with the link and a player's ID can see that player's ban reason. Notes, proof and your title ID are never shared.</p>
+    </div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="aa-filter">Show</label><select id="aa-filter"><option value="open">Waiting for review</option><option value="done">Decided</option></select></div></div>
     <div id="aa-ask" class="card hidden" style="margin-top:16px">
       <label for="aa-question" id="aa-ask-label"></label><textarea id="aa-question" rows="3" maxlength="500" style="resize:vertical"></textarea>
@@ -496,7 +531,7 @@ a{color:var(--accent)}
     <div class="row">
       <div><label for="hist-q">Search player, detail or admin</label><input id="hist-q" autocomplete="off" placeholder="PlayFab ID, name, reason, item"></div>
       <div><label for="hist-type">Action</label>
-        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option><option>Ban shortened</option><option>Appeal denied</option></select></div>
+        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Copy inventory</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option><option>Ban shortened</option><option>Appeal denied</option></select></div>
       <div><label for="hist-days">Period</label>
         <select id="hist-days"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
     </div>
@@ -637,6 +672,7 @@ const DISCORD = {
   "Ban":           { color: 0xF04747, title: "🔨 Player banned" },
   "Unban":         { color: 0x35E5A4, title: "🕊️ Player unbanned" },
   "Grant":         { color: 0x3BA7FF, title: "🎁 Items granted" },
+  "Copy inventory": { color: 0x3BA7FF, title: "📦 Inventory copied" },
   "Undo grant":    { color: 0x8A9BA8, title: "↩️ Grant undone" },
   "Revoke":        { color: 0xF5A742, title: "📤 Item revoked" },
   "Add currency":  { color: 0xFFD54A, title: "🪙 Currency added" },
@@ -954,6 +990,7 @@ $("connect").onclick = () => run("Connect", async () => {
   emptyInbox();
   checkForAppeals();
   renderWatchlist();
+  renderTagged();
   loadCatalog();
   if (pendingSharedPid) {
     const toLookup = pendingSharedPid;
@@ -1038,6 +1075,7 @@ function record(title, type, pid, detail = "", card = {}) {
     histWarned = true;
   }
   renderHistory();
+  if (["Ban", "Unban", "Ban shortened"].includes(type)) queueBans(title, [pid]);
   if (card && !card.quiet) {
     const name = (known && known.DisplayName) || (list.findLast(e => e.pid === pid && e.name) || {}).name || "";
     sendToDiscord({ embeds: [actionCard(title, type, pid, name, detail, card)] });
@@ -1547,6 +1585,7 @@ async function tellPlayers() {
       else if (S.title === title && !a.missed) log("Couldn't update " + a.player + "'s status page. It will keep trying while this site is open", "warn");
     }
     if (S.title === title) await sendPause();
+    if (S.title === title) publishBans();
   } finally {
     telling = false;
     if (tellAgain) { tellAgain = false; tellPlayers(); }
@@ -1570,7 +1609,7 @@ async function sendPause() {
   try {
     const { kty, crv, x, y, d } = own.priv, utf8 = s => new TextEncoder().encode(s);
     const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y, d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t])));
+    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t, own.lookup ? 1 : 0])));
     const text = "c1." + body + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8("pfm control v1 " + body)));
     const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm control " + own.tag)))].map(b => b.toString(16).padStart(2, "0")).join("");
     const event = await Relay.signedEvent(text, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
@@ -1604,6 +1643,114 @@ $("pause-toggle").onclick = () => run("Pause appeals", async () => {
   renderPause();
   await sendPause();
 });
+
+// ---- Ban lookup page. Each ban is locked with the player's own ID and signed by this browser, then left on the
+// relays. bans.html can only open the one for the ID someone types in, and never talks to PlayFab.
+const banPageKey = title => "pfm_banpage_v1:" + title.toUpperCase();
+const getBanPage = title => ({ todo: [], done: {}, ...readStore(banPageKey(title), {}) });
+const lookupOn = title => !!(readStore(TAGS_KEY, {})[title.toUpperCase()] || {}).lookup;
+const BAN_REFRESH = 45 * 86400000;
+function changeBanPage(title, change) {
+  const p = getBanPage(title); change(p);
+  try { writeStore(banPageKey(title), p); } catch (e) { log("Couldn't save the ban lookup list: " + e.message, "bad"); }
+}
+function banSummary(list) {
+  const active = activeBans(list);
+  if (!active.length) return { banned: 0, reason: "", until: 0 };
+  const reasons = [...new Set(active.map(b => hideTitle(b.Reason || "").trim()).filter(Boolean))];
+  return { banned: 1, reason: clip(reasons.join("\n"), 600), until: active.some(b => !b.Expires) ? 0 : secs(Math.max(...active.map(b => new Date(b.Expires).getTime()))) };
+}
+const sameBan = (done, s) => done ? done.k === JSON.stringify(s) : !s.banned; // players who were never listed don't need a "not banned" entry
+function queueBans(title, pids) {
+  if (!title || !lookupOn(title)) return;
+  changeBanPage(title, p => { p.todo = [...new Set([...p.todo, ...pids])]; });
+  if (S.title === title) { renderBanPage(); publishBans(); }
+}
+function noteBans(title, pid, list) {
+  if (lookupOn(title) && !sameBan(getBanPage(title).done[pid], banSummary(list))) queueBans(title, [pid]);
+}
+const sha256Hex = async text => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+async function postBan(own, pid, s) {
+  const utf8 = x => new TextEncoder().encode(x), { kty, crv, x, y, d } = own.priv, iv = crypto.getRandomValues(new Uint8Array(12));
+  const place = await sha256Hex("pfm ban " + own.tag + " " + pid);
+  const base = await crypto.subtle.importKey("raw", utf8(own.tag + " " + pid), "HKDF", false, ["deriveKey"]);
+  const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm ban v1") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const locked = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, utf8(JSON.stringify([1, s.banned, s.reason, s.until, Date.now()])));
+  const body = b64(await new Blob([iv, locked]).arrayBuffer());
+  const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y, d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const text = "b1." + body + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8("pfm ban v1 " + place + " " + body)));
+  const event = await Relay.signedEvent(text, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
+  return (await Promise.all(RELAYS.map(u => Relay.post(u, event)))).includes(true);
+}
+let banBusy = false, banTrouble = "";
+async function publishBans() {
+  const title = S.title;
+  if (banBusy || !title || !lookupOn(title) || !window.crypto || !crypto.subtle) return;
+  const own = appealTag();
+  if (!own.priv) return;
+  banBusy = true;
+  try {
+    // Relays forget old messages, so bans that still count are sent again now and then.
+    const stale = Object.entries(getBanPage(title).done).filter(([, d]) => Date.now() - d.at > BAN_REFRESH).map(([pid]) => pid);
+    if (stale.length) changeBanPage(title, p => { p.todo = [...new Set([...p.todo, ...stale])]; });
+    for (;;) {
+      if (S.title !== title || !lookupOn(title)) return;
+      const page = getBanPage(title), pid = page.todo[0];
+      if (!pid) break;
+      changeBanPage(title, p => { p.todo = p.todo.filter(x => x !== pid); }); // taken off first, so a change made while this one is sent queues it again
+      let sent = false, gone = false, s;
+      try {
+        s = banSummary((await api("/Admin/GetUserBans", { PlayFabId: pid })).BanData);
+        const old = page.done[pid];
+        if (sameBan(old, s) && !(old && s.banned && Date.now() - old.at > BAN_REFRESH)) {
+          if (old && !s.banned && Date.now() - old.at > BAN_REFRESH) changeBanPage(title, p => { delete p.done[pid]; });
+          continue;
+        }
+        sent = await postBan(own, pid, s);
+        if (!sent) banTrouble = "Couldn't reach the relays. It will keep trying while this site is open.";
+      } catch (e) {
+        gone = /not found|invalid/i.test(e.message); // deleted accounts can't be looked up again
+        banTrouble = gone ? "" : "Couldn't update a ban: " + e.message + ". It will try again soon.";
+      }
+      if (sent) { banTrouble = ""; changeBanPage(title, p => { p.done[pid] = { k: JSON.stringify(s), at: Date.now() }; }); }
+      else if (!gone) { changeBanPage(title, p => { p.todo = [...new Set([...p.todo, pid])]; }); return; }
+      if (S.title === title) renderBanPage();
+      await new Promise(r => setTimeout(r, 1200)); // relays refuse people who post too fast
+    }
+  } finally { banBusy = false; if (S.title) renderBanPage(); }
+}
+function renderBanPage() {
+  if (!S.title) return;
+  let own; try { own = appealTag(); } catch { return; }
+  const on = !!own.lookup, page = getBanPage(S.title), left = page.todo.length, listed = Object.values(page.done).filter(d => { const s = JSON.parse(d.k); return s.banned && (!s.until || s.until * 1000 > Date.now()); }).length;
+  $("bp-state").className = "status " + (on ? "ok" : "warn");
+  $("bp-state").textContent = on ? "Ban lookup is on" : "Ban lookup is off";
+  $("bp-toggle").textContent = on ? "Turn off" : "Turn on";
+  $("bp-toggle").className = on ? "ghost" : "";
+  $("bp-toggle").disabled = !own.priv;
+  $("bp-link-wrap").classList.toggle("hidden", !on); $("bp-copy").classList.toggle("hidden", !on);
+  $("bp-link").value = $("aa-link").value.replace(/\/appeals(\.html)?\?/, "/bans$1?");
+  $("bp-note").className = "note" + (on && banTrouble ? " bad" : "");
+  $("bp-note").textContent = !on ? "" : banTrouble || (left ? plural(left, "player") + " left to update. Keep this site open." : listed ? plural(listed, "banned player") + " can look up their ban." : "No bans added yet. For a ban made somewhere else, look the player up here once.");
+}
+$("bp-toggle").onclick = () => run("Ban lookup", async () => {
+  const title = S.title, on = !appealTag().lookup;
+  changeTag(t => {
+    t.lookup = on;
+    t.pause = { on: false, msg: "", ...t.pause, t: Math.max(Date.now(), t.pause ? t.pause.t + 1 : 0), sent: 0, missed: false };
+  });
+  banTrouble = "";
+  log(on ? "Turned on the ban lookup page" : "Turned off the ban lookup page", on ? "ok" : "warn");
+  // Start with every player this browser has banned or unbanned, plus anyone already listed.
+  if (on) queueBans(title, [...new Set([...getHistory(title).filter(e => ["Ban", "Unban", "Ban shortened"].includes(e.type)).map(e => e.pid), ...Object.keys(getBanPage(title).done)])]);
+  if (on && S.pid && S.bans.length) noteBans(title, S.pid, S.bans);
+  renderBanPage(); renderPause();
+  await sendPause();
+});
+$("bp-copy").onclick = () => {
+  if (S.title.length > 3 && $("aa-name").value.toUpperCase().includes(S.title.toUpperCase())) { alert("The game name has your title ID in it, so players would see it. Change the name first."); return; }
+  copyFrom($("bp-copy"), $("bp-link").value);
+};
 
 // ---- Questions. An answer names the appeal by the secret only that player has.
 function checkAnswer(d, tag) {
@@ -1718,7 +1865,7 @@ let appealPage = 0;
 function turnAppealPage(step) { appealPage = Math.max(0, appealPage + step); renderAppealsTab(); $("aa-filter").scrollIntoView({ block: "center" }); }
 function renderAppealsTab() {
   if (!S.title) return;
-  renderPause();
+  renderPause(); renderBanPage();
   if (asking && !getAppeals(S.title).some(a => a.id === asking && canAsk(a))) closeAsk();
   const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done";
   $("appeal-badge").textContent = open;
@@ -1804,7 +1951,7 @@ window.addEventListener("storage", e => { if (e.key === INBOX_KEY && S.title) em
 localStorage.removeItem("pfm_appeals_server_v1"); // left over from an earlier version that used a separate server
 
 // --- Mod leaderboard, counted from the action history. "Wipe finished" is automatic, so it isn't anyone's action.
-const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency"], ["Revoke"], ["Wipe"], ["Ban shortened", "Appeal denied"]];
+const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency", "Copy inventory"], ["Revoke"], ["Wipe"], ["Ban shortened", "Appeal denied"]];
 function renderLeaderboard() {
   if (!S.title) return;
   const days = Number($("lb-days").value), since = days ? Date.now() - days * 86400000 : 0, mods = new Map();
@@ -1832,7 +1979,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  closeAsk();
+  closeAsk(); clearCopy();
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -1957,7 +2104,7 @@ async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   leaveViewing(); // release whichever player (if any) we were previously holding a presence slot on
-  if (S.pid !== u.PlayFabId) { ["proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); } // never carry these to another player
+  if (S.pid !== u.PlayFabId) { ["tag-new", "ci-to", "proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); clearCopy(); $("ci-status").textContent = ""; $("ci-money").checked = false; } // never carry these to another player
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
@@ -2026,6 +2173,169 @@ $("toggle-watch").onclick = () => {
   renderWatchlist();
 };
 
+// --- Player tags: short labels like "YouTuber", kept in this browser per title ---
+const playerTagsKey = title => "pfm_tags_v1:" + title.toUpperCase();
+const getPlayerTags = () => readStore(playerTagsKey(S.title), {});
+const tagCounts = all => {
+  const n = {};
+  Object.values(all).forEach(p => p.tags.forEach(t => { n[t] = (n[t] || 0) + 1; }));
+  return Object.entries(n).sort((a, b) => a[0].localeCompare(b[0]));
+};
+const TAGGED_SHOWN = 10;
+let taggedAll = false;
+function renderTags() {
+  const all = getPlayerTags(), mine = S.pid && all[S.pid] ? all[S.pid].tags : [];
+  $("tag-list").innerHTML = mine.map(t => `<span class="chip">${esc(t)}<button type="button" data-untag="${esc(t)}" aria-label="Remove tag ${esc(t)}">✕</button></span>`).join("");
+  $("tag-known").innerHTML = tagCounts(all).filter(([t]) => !mine.includes(t)).map(([t]) => `<option value="${esc(t)}">`).join("");
+}
+const taggedPlayers = () => {
+  const want = $("tag-filter").value;
+  return Object.entries(getPlayerTags()).filter(([, p]) => !want || p.tags.includes(want)).sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0]));
+};
+function renderTagged() {
+  if (!S.title) return;
+  const all = getPlayerTags(), counts = tagCounts(all), keep = $("tag-filter").value;
+  $("tagged-wrap").classList.toggle("hidden", !counts.length);
+  $("tag-filter").innerHTML = `<option value="">Any tag (${Object.keys(all).length})</option>` + counts.map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join("");
+  $("tag-filter").value = counts.some(([t]) => t === keep) ? keep : "";
+  const list = taggedPlayers();
+  $("tagged-list").innerHTML = (taggedAll ? list : list.slice(0, TAGGED_SHOWN)).map(([pid, p]) => `<button type="button" class="ghost" data-pid="${esc(pid)}" title="${esc(p.tags.join(", "))}">${esc(p.name || pid)}</button>`).join("");
+  $("tagged-more").classList.toggle("hidden", list.length <= TAGGED_SHOWN);
+  $("tagged-more").textContent = taggedAll ? "Show fewer" : "Show all " + list.length;
+}
+function changeTags(change) {
+  const all = getPlayerTags(), p = all[S.pid] || { tags: [] };
+  change(p, all);
+  p.name = nameOf(S.info) || p.name || "";
+  if (p.tags.length) all[S.pid] = p; else delete all[S.pid];
+  writeStore(playerTagsKey(S.title), all);
+  renderTags(); renderTagged();
+}
+$("tag-add").onclick = () => run("Add tag", async () => {
+  const typed = $("tag-new").value.replace(/\s+/g, " ").trim();
+  if (!typed) throw new Error("Type a tag first, like Tester or YouTuber.");
+  changeTags((p, all) => {
+    const tag = (tagCounts(all).find(([t]) => t.toLowerCase() === typed.toLowerCase()) || [typed])[0]; // "tester" and "Tester" are one tag
+    if (p.tags.includes(tag)) throw new Error("This player already has that tag.");
+    if (p.tags.length >= 8) throw new Error("A player can have up to 8 tags. Remove one first.");
+    p.tags.push(tag);
+    log("Tagged " + (nameOf(S.info) || S.pid) + " as " + tag, "ok");
+  });
+  $("tag-new").value = "";
+});
+$("tag-new").addEventListener("keydown", e => { if (e.key === "Enter") $("tag-add").click(); });
+$("tag-list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-untag]");
+  if (b) run("Remove tag", async () => { changeTags(p => { p.tags = p.tags.filter(t => t !== b.dataset.untag); }); $("tag-new").focus(); });
+});
+$("tag-filter").onchange = () => { taggedAll = false; renderTagged(); };
+$("tagged-more").onclick = () => { taggedAll = !taggedAll; renderTagged(); };
+$("tagged-list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pid]"); if (!b) return;
+  $("q").value = b.dataset.pid;
+  $("search").click();
+});
+$("tagged-bulk").onclick = () => {
+  const have = parseBulkIds().valid, add = taggedPlayers().map(([pid]) => pid).filter(pid => !have.includes(pid)), box = $("bulk-ids");
+  box.value = (box.value.trim() ? box.value.trim() + "\n" : "") + add.join("\n");
+  log("Added " + plural(add.length, "tagged player") + " to the bulk list", "ok");
+  $("bulk").scrollIntoView();
+};
+
+// --- Copy inventory: gives another account the same items. Checked first, so nothing is sent until the numbers are on screen.
+let copyPlan = null, copying = false;
+function clearCopy() { if (copying) return; copyPlan = null; $("ci-plan").classList.add("hidden"); }
+["ci-to", "ci-skip", "ci-money"].forEach(id => $(id).addEventListener("input", () => { clearCopy(); if (!copying) $("ci-status").textContent = ""; }));
+$("ci-to").addEventListener("keydown", e => { if (e.key === "Enter") $("ci-check").click(); });
+const itemKey = i => (i.CatalogVersion || "") + "|" + i.ItemId;
+$("ci-check").onclick = () => run("Check copy", async () => {
+  if (copying) return;
+  clearCopy();
+  const q = $("ci-to").value.trim(), pid = S.pid, title = S.title, from = nameOf(S.info) || pid, skip = $("ci-skip").checked, money = $("ci-money").checked;
+  if (!q) throw new Error("Enter the account to copy to.");
+  $("ci-status").textContent = "Checking…";
+  try {
+    const u = await lookup(q);
+    if (u.PlayFabId === pid) throw new Error("That's the same account. Enter the other one.");
+    const [src, dst, ban] = await Promise.all([api("/Server/GetUserInventory", { PlayFabId: pid }), api("/Server/GetUserInventory", { PlayFabId: u.PlayFabId }), api("/Admin/GetUserBans", { PlayFabId: u.PlayFabId })]);
+    if (S.pid !== pid || S.title !== title || $("ci-to").value.trim() !== q || $("ci-skip").checked !== skip || $("ci-money").checked !== money) return;
+    const have = {};
+    (dst.Inventory || []).forEach(i => { have[itemKey(i)] = (have[itemKey(i)] || 0) + 1; });
+    // A bundle's contents are already in the inventory as their own items, so granting the bundle too would double them.
+    const isBundle = i => (i.BundleContents || []).length > 0 || S.catalog.some(c => c.ItemId === i.ItemId && (!i.CatalogVersion || !c.CatalogVersion || c.CatalogVersion === i.CatalogVersion) && c.Bundle);
+    const all = src.Inventory || [], bundles = all.filter(isBundle), items = [];
+    let owned = 0;
+    for (const i of all) {
+      if (isBundle(i)) continue;
+      if (skip && have[itemKey(i)] > 0) { have[itemKey(i)]--; owned++; continue; }
+      items.push(i);
+    }
+    const coins = money ? Object.entries(src.VirtualCurrency || {}).filter(([, n]) => n > 0) : [];
+    const names = {}; items.forEach(i => { const n = i.DisplayName || i.ItemId; names[n] = (names[n] || 0) + 1; });
+    const list = Object.entries(names).map(([n, c]) => n + (c > 1 ? " ×" + c : "")), name = nameOf(u);
+    $("ci-facts").innerHTML = [
+      ["Copy to", `${esc(name || "No display name")} <span class="mono">${esc(u.PlayFabId)}</span>${activeBans(ban.BanData).length ? ' <span class="bad">(banned)</span>' : ""}`],
+      ["Items", items.length ? `${items.length}: ${esc(list.slice(0, 12).join(", "))}${list.length > 12 ? ` and ${list.length - 12} more kinds` : ""}` : "None"],
+      ...(owned ? [["Skipped", plural(owned, "item") + " they already have"]] : []),
+      ...(bundles.length ? [["Bundles", plural(bundles.length, "bundle") + " left out. What was inside is copied as normal items."]] : []),
+      ...(money ? [["Currency", coins.length ? esc(coins.map(([k, n]) => "+" + n.toLocaleString() + " " + k).join(", ")) : "None"]] : [])
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    copyPlan = { title, pid, from, to: u.PlayFabId, name, items, coins, before: new Set((dst.Inventory || []).map(i => i.ItemInstanceId)) };
+    $("ci-plan").classList.remove("hidden");
+    $("ci-go").disabled = !items.length && !coins.length;
+    $("ci-status").textContent = items.length || coins.length ? "Nothing has been copied yet." : "There's nothing to copy.";
+  } catch (e) { $("ci-status").textContent = ""; throw e; }
+});
+makeHoldToConfirm($("ci-go"), {
+  canStart: () => copying ? null : copyPlan,
+  onConfirm: plan => run("Copy inventory", async () => {
+    if (copying || S.title !== plan.title) return;
+    copying = true; $("ci-go").disabled = $("ci-check").disabled = true;
+    const { title, to, items, coins, before } = plan, fresh = [], paid = [], usesOff = [];
+    let done = 0, stopped = "";
+    const say = () => { if (S.title === title) $("ci-status").textContent = `Copying… ${done} of ${plural(items.length, "item")}. Keep this site open.`; };
+    // Items with limited uses go one at a time so each copy can get the right number of uses.
+    const jobs = items.filter(i => i.RemainingUses != null).map(i => [i]), plain = {};
+    items.filter(i => i.RemainingUses == null).forEach(i => { (plain[i.CatalogVersion || ""] = plain[i.CatalogVersion || ""] || []).push(i); });
+    Object.values(plain).forEach(list => { for (let n = 0; n < list.length; n += 25) jobs.push(list.slice(n, n + 25)); });
+    try {
+      for (const job of jobs) {
+        if (S.title !== title) throw new Error("The title was disconnected.");
+        say();
+        const cv = job[0].CatalogVersion, r = await api("/Server/GrantItemsToUser", { PlayFabId: to, ItemIds: job.map(i => i.ItemId), Annotation: "Copied from " + plan.pid, ...(cv && { CatalogVersion: cv }) });
+        const got = (r.ItemGrantResults || []).filter(g => g.Result !== false && g.ItemInstanceId);
+        done += Math.min(got.length, job.length);
+        got.forEach(g => { if (!before.has(g.ItemInstanceId)) fresh.push(g.ItemInstanceId); });
+        if (job[0].RemainingUses != null && got[0]) {
+          const off = job[0].RemainingUses - (got[0].UsesIncrementedBy || got[0].RemainingUses || 0);
+          if (off) await api("/Server/ModifyItemUses", { PlayFabId: to, ItemInstanceId: got[0].ItemInstanceId, UsesToAdd: off }).catch(() => usesOff.push(job[0].DisplayName || job[0].ItemId));
+        }
+        await new Promise(x => setTimeout(x, 150));
+      }
+      for (const [code, n] of coins) {
+        if (S.title !== title) throw new Error("The title was disconnected.");
+        await api("/Server/AddUserVirtualCurrency", { PlayFabId: to, VirtualCurrency: code, Amount: n });
+        paid.push("+" + n + " " + code);
+      }
+    } catch (e) { stopped = e.message; }
+    copying = false; $("ci-check").disabled = false;
+    const summary = [plural(done, "item"), ...paid].join(", ");
+    if (done || paid.length) {
+      if (fresh.length) S.lastGrant = { pid: to, instanceIds: [...new Set(fresh)], summary: "items copied from " + plan.from };
+      log("Copied " + summary + " from " + plan.from + " to " + (plan.name || to), stopped || done < items.length ? "warn" : "ok", true);
+      record(title, "Copy inventory", to, summary + " from " + plan.from + " (" + plan.pid + ")", { name: plan.name });
+    }
+    clearCopy();
+    if (S.title !== title) return;
+    if (S.pid === to) { updateUndoVisibility(); await loadInv(); }
+    const text = `Copied ${done} of ${plural(items.length, "item")}${paid.length ? " and " + paid.join(", ") : ""}.`
+      + (usesOff.length ? " Check the uses left on: " + usesOff.join(", ") + "." : "")
+      + (!stopped && done < items.length ? " PlayFab didn't accept the rest." : "");
+    if (S.pid === plan.pid) $("ci-status").textContent = text + (fresh.length && !stopped ? " To undo the items, open the other account and press Undo last grant." : "");
+    if (stopped) throw new Error(stopped + "\n\n" + text + (coins.length && paid.length ? " Turn off Copy currency for anything already sent before you try again." : " You can check and copy again to finish."));
+  })
+});
+
 // Purely computed from data this tool already fetches — no extra API calls, nothing speculative
 // beyond pattern-matching account age, ban history, and linked accounts. Signals, not verdicts.
 function renderRiskFlags() {
@@ -2078,6 +2388,7 @@ async function renderPlayer() {
   renderStrikes();
   renderPlayerHistory();
   updateWatchButton();
+  renderTags();
   $("viewing-badge").innerHTML = "";
   const fmt = d => d ? new Date(d).toLocaleString() : "n/a";
   const email = (u.PrivateInfo || {}).Email;
@@ -2121,7 +2432,8 @@ async function renderPlayer() {
 }
 
 async function loadBans() {
-  const d = await api("/Admin/GetUserBans", { PlayFabId: S.pid });
+  const pid = S.pid, title = S.title, d = await api("/Admin/GetUserBans", { PlayFabId: pid });
+  noteBans(title, pid, d.BanData);
   S.bans = d.BanData || [];
   const now = Date.now();
   const active = activeBans(S.bans);
