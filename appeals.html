@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b5c41">
+<meta name="theme-color" content="#5b21b6">
 <title>Appeal a ban</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a55'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d28d9'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--line:#1b3a2f;--ink:#eefaf5;--mute:#96b0a6;--accent:#35e5a4;--cell:88px;--mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:dark;--line:#30234f;--ink:#f5f1ff;--mute:#a89fc4;--accent:#b18aff;--cell:88px;--mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:clamp(20px,7vh,80px) 16px 48px;color:var(--ink);font:16px/1.55 'Geist',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:
-  linear-gradient(rgba(120,255,205,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
-  linear-gradient(90deg,rgba(120,255,205,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
-  radial-gradient(900px 640px at 50% 120px,rgba(14,140,94,.6),rgba(8,84,58,.28) 45%,transparent 75%) no-repeat,#030b08}
-main{max-width:560px;margin:0 auto;padding:clamp(22px,5vw,36px);background:#07140f;border:1px solid var(--line);border-radius:16px}
+  linear-gradient(rgba(190,160,255,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+  linear-gradient(90deg,rgba(190,160,255,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+  radial-gradient(900px 640px at 50% 120px,rgba(106,48,214,.6),rgba(62,24,136,.28) 45%,transparent 75%) no-repeat,#07040f}
+main{max-width:560px;margin:0 auto;padding:clamp(22px,5vw,36px);background:#0f0a1c;border:1px solid var(--line);border-radius:16px}
 h1{margin:0 0 10px;font-size:clamp(32px,7vw,44px);line-height:1.08;font-weight:400;letter-spacing:-.04em}
-p{margin:0 0 14px;color:#c3d8cf;overflow-wrap:anywhere}
+p{margin:0 0 14px;color:#d3c9ea;overflow-wrap:anywhere}
 label{display:block;margin:20px 0 6px;font-weight:500}
-input,textarea{width:100%;padding:12px;border:1px solid #2a5545;border-radius:8px;background:#040d0a;color:var(--ink);font:inherit}
+input,textarea{width:100%;padding:12px;border:1px solid #4b3a78;border-radius:8px;background:#090513;color:var(--ink);font:inherit}
 textarea{display:block;resize:vertical}
-input::placeholder{color:#6f8a80}
+input::placeholder{color:#8379a3}
 input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 .mono{font-family:var(--mono)}
 #pid{text-transform:uppercase}
 .small{margin:7px 0 0;font-size:14px;color:var(--mute)}
-button{width:100%;margin-top:22px;padding:15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#02120c;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
-button.ghost{margin-top:10px;background:none;border-color:#2a5545;color:var(--ink);font-weight:500}
+button{width:100%;margin-top:22px;padding:15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#12062b;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
+button.ghost{margin-top:10px;background:none;border-color:#4b3a78;color:var(--ink);font-weight:500}
 button:disabled{opacity:.6;cursor:wait}
 button:hover{filter:brightness(1.1)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -38,7 +38,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 h2{margin:22px 0 6px;font-size:17px;font-weight:500}
 a{color:var(--accent)}
 #earlier{margin:0 0 14px}
-.tag{display:inline-block;margin:0 0 14px;padding:5px 11px;border-radius:6px;font-size:14px;font-weight:500;color:var(--mute);background:rgba(150,176,166,.14)}
+.tag{display:inline-block;margin:0 0 14px;padding:5px 11px;border-radius:6px;font-size:14px;font-weight:500;color:var(--mute);background:rgba(168,159,196,.14)}
 .tag.wait{color:#f5c063;background:rgba(245,192,99,.13)}
 .tag.good{color:#6df0be;background:rgba(53,229,164,.13)}
 .tag.no{color:#ff7a76;background:rgba(255,122,118,.13)}
@@ -380,3 +380,4 @@ checkPaused().then(showForm);
 </script>
 </body>
 </html>
+
