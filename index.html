@@ -192,6 +192,14 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 .strike-list{list-style:none;margin:14px 0 0;padding:0;font-size:14px}
 .strike-list li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .strike-list span{display:block;color:var(--mute);font-size:13px}
+.strike-list li.expired{color:var(--mute);text-decoration:line-through}
+.strike-list li.expired span{text-decoration:none;display:block}
+.alt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.alt-row button{padding:8px 11px;font-size:13.5px}
+.alt-row .drop{margin-left:auto}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0 0 16px;font-size:14.5px}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0;overflow-wrap:anywhere}
 .lb td:not(:nth-child(2)){font-variant-numeric:tabular-nums}
 .lb td:nth-child(2){min-width:190px;font-weight:500}
 .lb .bar{display:block;height:6px;margin-top:7px;border-radius:3px;background:var(--accent)}
@@ -332,6 +340,8 @@ a{color:var(--accent)}
           <div class="actions" style="margin-top:10px"><button type="button" id="strike-use" class="ghost">Fill in this ban</button></div>
         </div>
         <ul class="strike-list" id="strike-list"></ul>
+        <label for="strike-expiry" style="margin-top:14px">Strikes expire after (all players)</label>
+        <select id="strike-expiry"><option value="0">Never</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select>
       </div>
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
@@ -364,6 +374,28 @@ a{color:var(--accent)}
           <div><label for="cat">Catalog version (optional)</label><input id="cat" placeholder="Main"></div>
         </div>
         <div class="actions"><button id="grant">Grant items</button><button type="button" id="undo-grant" class="ghost hidden">Undo last grant</button></div>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:14px">
+      <div>
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3.4 2.8-5 5.500-5s4.700 1.600 5.500 5"/><path d="M15.500 5.800a3 3 0 0 1 0 5.400M17 14.300c2 .600 3.100 2.200 3.500 4.700"/></svg><h2>Alt accounts</h2></div>
+        <ul class="strike-list" id="alt-list" style="margin-top:0"></ul>
+        <label for="alt-q" style="margin-top:12px">Link another account</label><input id="alt-q" class="mono" placeholder="PlayFab ID, username or email" autocomplete="off">
+        <div class="actions"><button type="button" id="alt-link" class="ghost">Link as alt</button></div>
+        <div id="alt-hints" class="hidden" style="margin-top:14px"><p class="note" style="margin:0 0 8px">Similar names you've handled before. Only a hint, so check before linking.</p><div class="actions" id="alt-hint-list" style="margin:0"></div></div>
+        <div id="alt-ban-wrap" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <p class="note" id="alt-ban-text" style="margin:0"></p>
+          <div class="actions" style="margin-top:10px"><button type="button" id="alt-ban" class="danger">Hold to ban all</button></div>
+        </div>
+      </div>
+      <div id="appeal" class="hidden">
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6h5L5 7ZM19 7l-2.500 6h5L19 7Z"/></svg><h2>Appeal review</h2></div>
+        <dl class="facts" id="appeal-facts"></dl>
+        <label for="appeal-note">Decision note (optional)</label><input id="appeal-note" autocomplete="off" placeholder="Why you decided this">
+        <label for="appeal-length" style="margin-top:10px">Shorten so it ends</label>
+        <select id="appeal-length"><option value="1">1 day from now</option><option value="3">3 days from now</option><option value="7">7 days from now</option><option value="14">14 days from now</option><option value="30">30 days from now</option></select>
+        <div class="actions"><button type="button" id="appeal-shorten">Hold to shorten</button><button type="button" id="appeal-lift" class="ghost">Hold to lift ban</button><button type="button" id="appeal-deny" class="danger ghost">Deny appeal</button></div>
       </div>
     </div>
 
@@ -409,7 +441,7 @@ a{color:var(--accent)}
     <div class="row">
       <div><label for="hist-q">Search player, detail or admin</label><input id="hist-q" autocomplete="off" placeholder="PlayFab ID, name, reason, item"></div>
       <div><label for="hist-type">Action</label>
-        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option></select></div>
+        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option><option>Ban shortened</option><option>Appeal denied</option></select></div>
       <div><label for="hist-days">Period</label>
         <select id="hist-days"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
     </div>
@@ -423,7 +455,7 @@ a{color:var(--accent)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 14v4M8 20.5h8"/></svg><h2 id="lb-h">Mod leaderboard</h2></div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="lb-days">Period</label>
       <select id="lb-days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></div></div>
-    <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
+    <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th><th>Appeals</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
     <p class="note">Counts actions saved in this browser's history, by the name set under Connect. Mods using other computers have their own separate board.</p>
   </section>
 
@@ -442,7 +474,7 @@ a{color:var(--accent)}
 </div>
 
 <script>
-const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], purchases: [], catalog: [], lastGrant: null, bulkResults: [], entityToken: null, entityTokenExpiry: 0 };
+const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], altBans: {}, purchases: [], catalog: [], lastGrant: null, bulkResults: [], entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -557,7 +589,9 @@ const DISCORD = {
   "Wipe finished": { color: 0x4A4F55, title: "🪦 Account wipe finished" },
   "Cancel wipe":   { color: 0x35E5A4, title: "🛟 Wipe cancellation requested" },
   "Strike":        { color: 0xF5C063, title: "⚠️ Strike added" },
-  "Strike removed": { color: 0x8A9BA8, title: "🧹 Strike removed" }
+  "Strike removed": { color: 0x8A9BA8, title: "🧹 Strike removed" },
+  "Ban shortened": { color: 0x3BA7FF, title: "⚖️ Ban shortened after appeal" },
+  "Appeal denied": { color: 0x8A9BA8, title: "⚖️ Appeal denied" }
 };
 const WEBHOOK_RE = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+\/?$/;
 const PAGE_URL = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
@@ -633,6 +667,7 @@ function actionCard(title, type, pid, name, detail, x = {}) {
     fields.push(field("What happens", "The whole account is deleted from every title in the studio. This can take a while and can't be undone once it finishes.", false));
     if (x.job) fields.push(field("Job receipt", code(x.job), false));
   } else if (detail) fields.push(field("Details", md(detail), false));
+  if (x.until) fields.push(field("Ends", stamp(x.until, "R")));
   if (info && info.Created && (type === "Ban" || type === "Wipe")) fields.push(field("Account created", stamp(new Date(info.Created).getTime(), "R")));
   return {
     title: look.title, color: look.color,
@@ -643,6 +678,15 @@ function actionCard(title, type, pid, name, detail, x = {}) {
     ...(/^https:\/\//.test(ti.AvatarUrl || "") && { thumbnail: { url: ti.AvatarUrl } }),
     ...cardBase(title)
   };
+}
+const banLength = hours => hours > 0 ? (hours % 24 ? plural(hours, "hour") : plural(hours / 24, "day")) : "Permanent";
+function altCard(title, done, failed, { reason, hours, proof }) {
+  const fields = [field("Reason", md(reason), false), field("Length", banLength(hours)), field("Ends", hours > 0 ? stamp(Date.now() + hours * 3600000, "R") : "Never")];
+  if (proof) fields.push(field("Proof", "[Open proof](" + proof.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")"));
+  if (failed.length) fields.push(field("Couldn't ban", failed.map(m => code(m.pid) + " " + md(clip(m.error, 90))).join("\n"), false));
+  return { title: "👥 Alt group banned", color: DISCORD.Ban.color,
+    description: clip("### " + plural(done.length, "account") + "\n" + done.map(m => "• " + (md(clip(m.name, 60)) || "Unnamed player") + " " + code(m.pid)).join("\n"), 3500),
+    fields, ...cardBase(title) };
 }
 function bulkCard(title, action, x) {
   const look = DISCORD[BULK_HISTORY[action] || "Revoke"], done = x.results.length;
@@ -921,14 +965,14 @@ const proofHtml = link => link && cleanLink(link) ? `<a href="${esc(cleanLink(li
 function record(title, type, pid, detail = "", card = {}) {
   const known = S.info && S.info.PlayFabId === pid && S.info.TitleInfo;
   const list = getHistory(title);
-  list.push({ t: Date.now(), type, pid, name: (known && known.DisplayName) || "", detail, by: getAdminName(), ...(card && card.proof && { proof: card.proof }) });
+  list.push({ t: Date.now(), type, pid, name: (known && known.DisplayName) || (card && card.name) || "", detail, by: getAdminName(), ...(card && card.proof && { proof: card.proof }) });
   try { localStorage.setItem(histKey(title), JSON.stringify(list.slice(-HIST_MAX))); }
   catch {
     if (!histWarned) log("Couldn't save to action history: this browser's storage is full or blocked", "bad");
     histWarned = true;
   }
   renderHistory();
-  if (card) {
+  if (card && !card.quiet) {
     const name = (known && known.DisplayName) || (list.findLast(e => e.pid === pid && e.name) || {}).name || "";
     sendToDiscord({ embeds: [actionCard(title, type, pid, name, detail, card)] });
   }
@@ -994,6 +1038,11 @@ makeHoldToConfirm($("hist-clear"), {
 // --- Strikes, per title and player, kept in this browser. They only suggest a ban, never apply one.
 const strikeKey = title => "pfm_strikes_v1:" + title.toUpperCase();
 const getStrikes = title => { try { return JSON.parse(localStorage.getItem(strikeKey(title)) || "{}"); } catch { return {}; } };
+const expiryKey = title => "pfm_strike_days_v1:" + title.toUpperCase();
+const strikeDays = title => Number(localStorage.getItem(expiryKey(title))) || 0;
+const strikeEnd = (s, days) => days ? s.t + days * 86400000 : Infinity;
+// Expired strikes stay on file for reference but no longer count towards anything.
+const activeStrikes = (title, pid) => (getStrikes(title)[pid] || []).filter(s => strikeEnd(s, strikeDays(title)) > Date.now());
 const STRIKE_STEPS = [{ hours: 24, label: "1 day" }, { hours: 168, label: "7 days" }, { hours: 0, label: "Permanent" }];
 const strikeStep = n => STRIKE_STEPS[Math.min(n, STRIKE_STEPS.length) - 1];
 const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
@@ -1005,18 +1054,22 @@ function changeStrikes(change) {
   if (list.length) all[S.pid] = list; else delete all[S.pid];
   try { localStorage.setItem(strikeKey(S.title), JSON.stringify(all)); }
   catch { throw new Error("this browser's storage is full or blocked."); }
-  return { entry, count: list.length };
+  return { entry, count: activeStrikes(S.title, S.pid).length };
 }
 function renderStrikes() {
   if (!S.pid) return;
-  const list = getStrikes(S.title)[S.pid] || [], n = list.length;
+  const all = getStrikes(S.title)[S.pid] || [], days = strikeDays(S.title), n = activeStrikes(S.title, S.pid).length, old = all.length - n;
+  $("strike-expiry").value = String(days);
   $("strike-pips").className = "pips" + (n >= 3 ? " full" : "");
   $("strike-pips").innerHTML = [0, 1, 2].map(i => `<i${i < n ? ' class="on"' : ""}></i>`).join("");
-  $("strike-count").textContent = n ? plural(n, "strike") : "No strikes";
+  $("strike-count").textContent = (n ? plural(n, "strike") : "No strikes") + (old ? ", " + old + " expired" : "");
   $("strike-remove").disabled = !n;
   $("strike-suggest").classList.toggle("hidden", !n);
   if (n) $("strike-suggest-text").textContent = "Suggested ban for " + plural(n, "strike") + ": " + strikeStep(n).label.toLowerCase() + ".";
-  $("strike-list").innerHTML = list.slice(-5).reverse().map(s => `<li>${esc(s.reason)}<span>${esc(new Date(s.t).toLocaleDateString())}${s.by ? " by " + esc(s.by) : ""}</span></li>`).join("");
+  $("strike-list").innerHTML = all.slice(-5).reverse().map(s => {
+    const end = strikeEnd(s, days), gone = end <= Date.now();
+    return `<li${gone ? ' class="expired"' : ""}>${esc(s.reason)}<span>${esc(new Date(s.t).toLocaleDateString())}${s.by ? " by " + esc(s.by) : ""}${days ? (gone ? ", expired " : ", expires ") + esc(new Date(end).toLocaleDateString()) : ""}</span></li>`;
+  }).join("");
 }
 $("strike-add").onclick = () => run("Add strike", async () => {
   const reason = $("strike-reason").value.trim();
@@ -1028,14 +1081,14 @@ $("strike-add").onclick = () => run("Add strike", async () => {
   renderStrikes(); renderRiskFlags();
 });
 $("strike-remove").onclick = () => run("Remove strike", async () => {
-  const done = changeStrikes(list => list.pop());
+  const done = changeStrikes(list => activeStrikes(S.title, S.pid).length ? list.pop() : null);
   if (!done) return;
   log("Removed a strike from " + S.pid + " (" + done.entry.reason + ")", "ok", true);
   record(S.title, "Strike removed", S.pid, done.entry.reason, { reason: done.entry.reason, strikes: done.count });
   renderStrikes(); renderRiskFlags();
 });
 $("strike-use").onclick = () => {
-  const list = getStrikes(S.title)[S.pid] || [];
+  const list = activeStrikes(S.title, S.pid);
   if (!list.length) return;
   $("reason-preset").value = "";
   $("reason").value = clip(plural(list.length, "strike") + ": " + list[list.length - 1].reason, 140);
@@ -1044,8 +1097,173 @@ $("strike-use").onclick = () => {
   $("ban").focus({ preventScroll: true });
 };
 
+$("strike-expiry").onchange = () => {
+  localStorage.setItem(expiryKey(S.title), $("strike-expiry").value);
+  renderStrikes(); renderRiskFlags(); renderAppeal();
+};
+
+// --- Alt accounts: groups of players a mod believes are one person, per title, kept in this browser.
+const altKey = title => "pfm_alts_v1:" + title.toUpperCase();
+const getAlts = title => { try { return JSON.parse(localStorage.getItem(altKey(title)) || "[]"); } catch { return []; } };
+const setAlts = (title, groups) => {
+  try { localStorage.setItem(altKey(title), JSON.stringify(groups.filter(g => g.length > 1))); }
+  catch { throw new Error("this browser's storage is full or blocked."); }
+};
+const altGroup = pid => getAlts(S.title).find(g => g.some(m => m.pid === pid)) || [];
+const altsOf = pid => altGroup(pid).filter(m => m.pid !== pid);
+const nameOf = u => (u.TitleInfo && u.TitleInfo.DisplayName) || u.Username || "";
+
+function linkAlts(a, b) {
+  const groups = getAlts(S.title), hit = groups.filter(g => g.some(m => m.pid === a.pid || m.pid === b.pid));
+  const merged = new Map([...hit.flat(), a, b].map(m => [m.pid, m]));
+  setAlts(S.title, [...groups.filter(g => !hit.includes(g)), [...merged.values()]]);
+}
+// Reduces "N1ght_Owl77" and "nightowl" to the same thing, so look-alike names can be matched.
+function plainName(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/\d{2,}$/, "").replace(/[013457]/g, d => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" }[d]));
+}
+function similarPlayers() {
+  const me = plainName(nameOf(S.info || {}));
+  if (me.length < 4) return [];
+  const skip = new Set([S.pid, ...altsOf(S.pid).map(m => m.pid)]), found = new Map();
+  [...getHistory(S.title), ...(getRecent()[S.title] || []), ...(getWatchlist()[S.title] || [])].forEach(e => {
+    const other = plainName(e.name);
+    if (skip.has(e.pid) || other.length < 4) return;
+    if (other === me || (Math.min(other.length, me.length) >= 5 && (other.includes(me) || me.includes(other)))) found.set(e.pid, e.name);
+  });
+  return [...found].slice(0, 5).map(([pid, name]) => ({ pid, name }));
+}
+function renderAlts() {
+  if (!S.pid) return;
+  const alts = altsOf(S.pid), hints = similarPlayers();
+  $("alt-list").innerHTML = alts.map(m => `<li><div class="alt-row"><button type="button" class="ghost" data-open="${esc(m.pid)}" title="${esc(m.pid)}">${esc(m.name || m.pid)}</button>` +
+    (S.altBans[m.pid] === undefined ? "" : `<span class="status ${S.altBans[m.pid] ? "bad" : "ok"}">${S.altBans[m.pid] ? "Banned" : "Not banned"}</span>`) +
+    `<button type="button" class="ghost drop" data-drop="${esc(m.pid)}">Unlink</button></div></li>`).join("") || "<li>No alts linked to this player.</li>";
+  $("alt-hints").classList.toggle("hidden", !hints.length);
+  $("alt-hint-list").innerHTML = hints.map(m => `<button type="button" class="ghost" data-hint="${esc(m.pid)}" title="${esc(m.pid)}">Link ${esc(m.name)}</button>`).join("");
+  $("alt-ban-wrap").classList.toggle("hidden", !alts.length);
+  $("alt-ban-text").textContent = `Bans all ${alts.length + 1} accounts, including this one, with the reason, length and proof filled in under Ban status.`;
+}
+async function loadAltBans() {
+  const pid = S.pid, title = S.title;
+  for (const m of altsOf(pid)) {
+    let banned;
+    try { banned = activeBans((await api("/Admin/GetUserBans", { PlayFabId: m.pid })).BanData).length > 0; } catch { continue; }
+    if (S.pid !== pid || S.title !== title) return;
+    S.altBans[m.pid] = banned;
+  }
+  if (S.pid === pid) { renderAlts(); renderRiskFlags(); }
+}
+async function linkAlt(q) {
+  if (!q) throw new Error("Enter the other account's PlayFab ID, username or email.");
+  const pid = S.pid, title = S.title, me = { pid, name: nameOf(S.info) }, u = await lookup(q);
+  if (S.pid !== pid || S.title !== title) return;
+  if (u.PlayFabId === pid) throw new Error("That's the player you're already looking at.");
+  linkAlts(me, { pid: u.PlayFabId, name: nameOf(u) });
+  $("alt-q").value = "";
+  log("Linked " + (nameOf(u) || u.PlayFabId) + " as an alt of " + (me.name || pid), "warn");
+  renderAlts(); renderRiskFlags();
+  await loadAltBans();
+}
+$("alt-link").onclick = () => run("Link alt", () => linkAlt($("alt-q").value.trim()));
+$("alt-q").addEventListener("keydown", e => { if (e.key === "Enter") $("alt-link").click(); });
+$("alt-hint-list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-hint]");
+  if (b) run("Link alt", () => linkAlt(b.dataset.hint));
+});
+$("alt-list").addEventListener("click", e => {
+  const open = e.target.closest("button[data-open]"), drop = e.target.closest("button[data-drop]");
+  if (open) { $("q").value = open.dataset.open; $("search").click(); $("player").scrollIntoView(); }
+  if (drop) run("Unlink alt", async () => {
+    setAlts(S.title, getAlts(S.title).map(g => g.filter(m => m.pid !== drop.dataset.drop)));
+    log("Unlinked alt " + drop.dataset.drop, "ok");
+    renderAlts(); renderRiskFlags();
+  });
+});
+makeHoldToConfirm($("alt-ban"), {
+  canStart: () => { const form = readBanForm(), group = altGroup(S.pid); return form && group.length ? { title: S.title, group, form } : null; },
+  onConfirm: ({ title, group, form }) => run("Ban alt group", async () => {
+    const done = [], failed = [];
+    for (const m of group) {
+      if (S.title !== title) break; // disconnected or switched title part way: stop here
+      try {
+        await api("/Admin/BanUsers", { Bans: [{ PlayFabId: m.pid, Reason: form.reason, ...(form.hours > 0 && { DurationInHours: form.hours }) }] });
+        done.push(m);
+        record(title, "Ban", m.pid, "Alt group: " + form.reason + " (" + banLength(form.hours).toLowerCase() + ")", { proof: form.proof, name: m.name, quiet: true });
+      } catch (e) { failed.push({ ...m, error: e.message }); }
+    }
+    log(`Banned ${done.length} of ${group.length} linked accounts: ${form.reason}`, failed.length ? "bad" : "warn", true);
+    if (done.length) sendToDiscord({ embeds: [altCard(title, done, failed, form)] });
+    if (S.title !== title) return;
+    if (!failed.length) $("proof").value = "";
+    await Promise.all([loadBans(), loadAltBans()]);
+    if (failed.length) throw new Error(failed.map(m => (m.name || m.pid) + ": " + m.error).join("\n"));
+  })
+});
+
+// --- Appeal review: everything known about the current ban in one place, plus the three possible decisions.
+function activeBans(list) { return (list || []).filter(b => b.Active && (!b.Expires || new Date(b.Expires) > Date.now())); }
+function renderAppeal() {
+  const active = activeBans(S.bans);
+  $("appeal").classList.toggle("hidden", !S.pid || !active.length);
+  if (!S.pid || !active.length) return;
+  const when = d => new Date(d).toLocaleString(), mine = getHistory(S.title).filter(e => e.pid === S.pid);
+  const lastBan = mine.findLast(e => e.type === "Ban"), appeals = mine.filter(e => e.type === "Appeal denied" || e.type === "Ban shortened");
+  const started = active.map(b => new Date(b.Created).getTime()).filter(t => t > 0), served = started.length ? Math.floor((Date.now() - Math.min(...started)) / 86400000) : null;
+  const facts = [
+    ["Reason", active.map(b => esc(b.Reason || "None given")).join("<br>")],
+    ["Ends", active.some(b => !b.Expires) ? "Never" : esc(when(Math.max(...active.map(b => new Date(b.Expires).getTime()))))],
+    ["Served", served === null ? "Unknown" : served < 1 ? "Less than a day" : plural(served, "day")],
+    ["Banned by", esc((lastBan && lastBan.by) || "Not in this browser's history")],
+    ["Proof", (lastBan && proofHtml(lastBan.proof)) || "None saved"],
+    ["Earlier bans", String(S.bans.length - active.length)],
+    ["Strikes", String(activeStrikes(S.title, S.pid).length)],
+    ["Past appeals", appeals.length ? appeals.slice(-3).map(e => esc(e.type + ", " + new Date(e.t).toLocaleDateString() + (e.detail ? ": " + e.detail : ""))).join("<br>") : "None"]
+  ];
+  $("appeal-facts").innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+}
+const appealNote = () => $("appeal-note").value.trim();
+makeHoldToConfirm($("appeal-shorten"), {
+  canStart: () => {
+    const days = Number($("appeal-length").value), until = Date.now() + days * 86400000;
+    const targets = activeBans(S.bans).filter(b => !b.Expires || new Date(b.Expires).getTime() > until);
+    if (!targets.length) { alert("This ban already ends sooner than that. Pick a shorter time."); return null; }
+    return { pid: S.pid, days, until, targets, note: appealNote() };
+  },
+  onConfirm: ({ pid, days, until, targets, note }) => run("Shorten ban", async () => {
+    const d = await api("/Admin/UpdateBans", { Bans: targets.map(b => ({ BanId: b.BanId, Expires: new Date(until).toISOString(), Permanent: false })) });
+    // Trust what PlayFab says it saved, not what was asked for.
+    const saved = d.BanData || [];
+    if (saved.length < targets.length || saved.some(b => !b.Expires || new Date(b.Expires).getTime() > until + 60000)) {
+      if (S.pid === pid) await loadBans();
+      throw new Error("PlayFab didn't change the end date. The ban is still as shown under Ban status.");
+    }
+    log("Shortened ban for " + pid + " to end in " + plural(days, "day"), "ok", true);
+    record(S.title, "Ban shortened", pid, "Ends in " + plural(days, "day") + (note ? ": " + note : ""), { until });
+    $("appeal-note").value = "";
+    if (S.pid === pid) await loadBans();
+  })
+});
+makeHoldToConfirm($("appeal-lift"), {
+  canStart: () => ({ pid: S.pid, note: appealNote() }),
+  onConfirm: ({ pid, note }) => run("Lift ban", async () => {
+    await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
+    log("Lifted ban for " + pid + " after appeal", "ok", true);
+    record(S.title, "Unban", pid, "Appeal accepted" + (note ? ": " + note : ""));
+    $("appeal-note").value = "";
+    if (S.pid === pid) await loadBans();
+  })
+});
+$("appeal-deny").onclick = () => run("Deny appeal", async () => {
+  const note = appealNote();
+  log("Denied appeal from " + S.pid, "warn", true);
+  record(S.title, "Appeal denied", S.pid, note);
+  $("appeal-note").value = "";
+  renderAppeal();
+});
+
 // --- Mod leaderboard, counted from the action history. "Wipe finished" is automatic, so it isn't anyone's action.
-const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency"], ["Revoke"], ["Wipe"]];
+const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency"], ["Revoke"], ["Wipe"], ["Ban shortened", "Appeal denied"]];
 function renderLeaderboard() {
   if (!S.title) return;
   const days = Number($("lb-days").value), since = days ? Date.now() - days * 86400000 : 0, mods = new Map();
@@ -1059,7 +1277,7 @@ function renderLeaderboard() {
   const list = [...mods.values()].sort((a, b) => b.total - a.total), top = list.length ? list[0].total : 0;
   $("lb-rows").innerHTML = list.map(m => `<tr><td>${1 + list.filter(o => o.total > m.total).length}</td><td>${esc(m.name)}<span class="bar" style="width:${Math.max(3, m.total / top * 100)}%"></span></td><td>${m.total.toLocaleString()}</td>` +
     LB_COLUMNS.map(c => `<td>${c.reduce((n, t) => n + (m.types[t] || 0), 0).toLocaleString()}</td>`).join("") + "</tr>").join("")
-    || `<tr><td colspan="9" style="color:var(--mute)">No actions in this period yet.</td></tr>`;
+    || `<tr><td colspan="10" style="color:var(--mute)">No actions in this period yet.</td></tr>`;
 }
 $("lb-days").addEventListener("input", renderLeaderboard);
 
@@ -1067,6 +1285,7 @@ window.addEventListener("storage", e => {
   if (!S.title) return;
   if (e.key === histKey(S.title)) renderHistory();
   if (e.key === strikeKey(S.title)) { renderStrikes(); renderRiskFlags(); }
+  if (e.key === altKey(S.title)) { renderAlts(); renderRiskFlags(); }
 });
 
 // Drops everything loaded from the current title so nothing carries over into another one.
@@ -1195,7 +1414,7 @@ async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   leaveViewing(); // release whichever player (if any) we were previously holding a presence slot on
-  if (S.pid !== u.PlayFabId) { ["proof", "strike-reason", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); } // never carry these to another player
+  if (S.pid !== u.PlayFabId) { ["proof", "strike-reason", "alt-q", "appeal-note", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); } // never carry these to another player
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
@@ -1277,8 +1496,11 @@ function renderRiskFlags() {
   const hasEmail = !!(u.PrivateInfo && u.PrivateInfo.Email);
   const flags = [];
 
-  const strikes = (getStrikes(S.title)[S.pid] || []).length;
+  const strikes = activeStrikes(S.title, S.pid).length;
   if (strikes) flags.push({ level: strikes >= 3 ? "bad" : "warn", text: plural(strikes, "strike") });
+  const alts = altsOf(S.pid);
+  if (alts.some(a => S.altBans[a.pid])) flags.push({ level: "bad", text: "A linked alt is banned" });
+  else if (alts.length) flags.push({ level: "warn", text: plural(alts.length, "linked alt") });
   if (isWatched(S.pid)) {
     flags.push({ level: "bad", text: "★ On your watchlist" });
   }
@@ -1305,8 +1527,11 @@ function renderRiskFlags() {
 
 async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
+  S.altBans = {};
   S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
   renderRiskFlags();
+  renderAlts();
+  renderAppeal();
   renderStrikes();
   renderPlayerHistory();
   updateWatchButton();
@@ -1349,17 +1574,18 @@ async function renderPlayer() {
   };
   loadNoteForCurrentPlayer();
   updateUndoVisibility();
-  await Promise.all([loadBans(), loadInv(), loadPurchases()]);
+  await Promise.all([loadBans(), loadInv(), loadPurchases(), loadAltBans()]);
 }
 
 async function loadBans() {
   const d = await api("/Admin/GetUserBans", { PlayFabId: S.pid });
   S.bans = d.BanData || [];
   const now = Date.now();
-  const active = S.bans.filter(b => b.Active && (!b.Expires || new Date(b.Expires) > now));
+  const active = activeBans(S.bans);
   $("banstate").innerHTML = active.length
     ? `<span class="status bad">Banned</span> ` + active.map(b => esc(b.Reason || "no reason") + " (" + (b.Expires ? "until " + new Date(b.Expires).toLocaleString() : "permanent") + ")").join("; ")
     : `<span class="status ok">Not banned</span>`;
+  renderAppeal();
   renderRiskFlags();
 }
 
@@ -1412,12 +1638,13 @@ function wireRevokeButtons() {
   });
 }
 
+function readBanForm() {
+  const typed = $("proof").value.trim(), proof = typed ? cleanLink(typed) : "";
+  if (proof === null) { alert("That proof link doesn't look right. Paste a full link starting with https://, or clear the box."); return null; }
+  return { reason: $("reason").value.trim() || "Banned by admin", hours: parseInt($("hours").value, 10) || 0, proof };
+}
 makeHoldToConfirm($("ban"), {
-  canStart: () => {
-    const typed = $("proof").value.trim(), proof = typed ? cleanLink(typed) : "";
-    if (proof === null) { alert("That proof link doesn't look right. Paste a full link starting with https://, or clear the box."); return false; }
-    return { pid: S.pid, reason: $("reason").value.trim() || "Banned by admin", hours: parseInt($("hours").value, 10), proof };
-  },
+  canStart: () => { const form = readBanForm(); return form && { pid: S.pid, ...form }; },
   onConfirm: ({ pid, reason, hours, proof }) => run("Ban", async () => {
     const ban = { PlayFabId: pid, Reason: reason };
     if (hours > 0) ban.DurationInHours = hours;
