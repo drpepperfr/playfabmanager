@@ -70,15 +70,16 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   </div>
 </main>
 <script>
-// The appeal is locked with the mod's public key right here, then posted to ntfy.sh, a free public message
-// relay, where only the mod's own browser can unlock it. If that doesn't work, the player gets a link to
-// send by hand instead. That link keeps the appeal after the #, which browsers never send to a server.
+// The appeal is locked with the mod's public key right here, then posted to free public Nostr relays, where
+// only the mod's own browser can unlock it. If none of them work, the player gets a link to send by hand
+// instead. That link keeps the appeal after the #, which browsers never send to a server.
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const game = (params.get("game") || "").replace(/\s+/g, " ").trim().slice(0, 60);
 const tag = /^[a-z0-9]{8,24}$/.test(params.get("t") || "") ? params.get("t") : "";
 const key = /^[\w-]{80,100}$/.test(params.get("k") || "") ? params.get("k") : "";
-const RELAY = "https://ntfy.sh/", MAX_SENT = 4000; // the relay turns anything over 4,096 bytes into a file
+// Keep this list the same as in index.html.
+const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://nostr.mom", "wss://offchain.pub", "wss://relay.snort.social"], MAX_SENT = 11000;
 const MAX_LINK = 1900; // Discord messages stop at 2,000 characters
 if (game) $("intro").textContent = "For " + game + ". " + $("intro").textContent;
 
@@ -96,17 +97,62 @@ async function lock(data) {
   const iv = crypto.getRandomValues(new Uint8Array(12)), body = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, new TextEncoder().encode(JSON.stringify(data)));
   return "1." + b64(await new Blob([pub, iv, body]).arrayBuffer());
 }
-// true: sent. false: couldn't send, so use the link. "long": too big for the relay.
+// ---- Relays only take signed messages, so each appeal is signed with a throwaway key that is used once and
+// forgotten. This is the standard BIP-340 signature on the secp256k1 curve.
+const P = 2n ** 256n - 2n ** 32n - 977n, ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+const G = [0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n, 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n];
+const mod = (a, m = P) => ((a % m) + m) % m;
+const toHex = bytes => [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+const num = bytes => BigInt("0x" + toHex(bytes));
+const bytes32 = n => Uint8Array.from(n.toString(16).padStart(64, "0").match(/../g), x => parseInt(x, 16));
+const utf8 = s => new TextEncoder().encode(s);
+const sha = async (...parts) => new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(parts).arrayBuffer()));
+const tagged = async (name, ...parts) => { const t = await sha(utf8(name)); return sha(t, t, ...parts); };
+function inverse(a) {
+  let [r0, r1, s0, s1] = [mod(a), P, 1n, 0n];
+  while (r1) { const q = r0 / r1; [r0, r1, s0, s1] = [r1, r0 - q * r1, s1, s0 - q * s1]; }
+  return mod(s0);
+}
+function add(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  if (a[0] === b[0] && a[1] !== b[1]) return null;
+  const slope = a[0] === b[0] ? mod(3n * a[0] * a[0] * inverse(2n * a[1])) : mod((b[1] - a[1]) * inverse(b[0] - a[0]));
+  const x = mod(slope * slope - a[0] - b[0]);
+  return [x, mod(slope * (a[0] - x) - a[1])];
+}
+function times(k) { let sum = null, p = G; for (; k; k >>= 1n) { if (k & 1n) sum = add(sum, p); p = add(p, p); } return sum; }
+const secret = () => mod(num(crypto.getRandomValues(new Uint8Array(32))), ORDER - 1n) + 1n;
+async function signedEvent(content, tags) {
+  let d = secret(); const me = times(d); if (me[1] & 1n) d = ORDER - d;
+  const pubkey = bytes32(me[0]), created_at = Math.floor(Date.now() / 1000), kind = 1059;
+  const idBytes = await sha(utf8(JSON.stringify([0, toHex(pubkey), created_at, kind, tags, content])));
+  let k = secret(); const r = times(k); if (r[1] & 1n) k = ORDER - k;
+  const e = mod(num(await tagged("BIP0340/challenge", bytes32(r[0]), pubkey, idBytes)), ORDER);
+  return { id: toHex(idBytes), pubkey: toHex(pubkey), created_at, kind, tags, content, sig: toHex(bytes32(r[0])) + toHex(bytes32(mod(k + e * d, ORDER))) };
+}
+function post(url, event) {
+  return new Promise(resolve => {
+    let ws, timer;
+    const finish = ok => { clearTimeout(timer); try { ws.close(); } catch {} resolve(ok); };
+    timer = setTimeout(() => finish(false), 10000);
+    try { ws = new WebSocket(url); } catch { return finish(false); }
+    ws.onerror = ws.onclose = () => finish(false);
+    ws.onopen = () => ws.send(JSON.stringify(["EVENT", event]));
+    ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } if (d[0] === "OK" && d[1] === event.id) finish(d[2] === true); };
+  });
+}
+// true: at least one relay has it. false: none do, so use the link. "long": too big.
 async function sendAppeal(data) {
   if (!key || !tag || !window.crypto || !crypto.subtle) return false;
   try {
     const locked = await lock(data);
     if (locked.length > MAX_SENT) return "long";
-    const r = await fetch(RELAY + "pfm-" + tag + "?delay=3d", { method: "POST", body: locked, signal: AbortSignal.timeout(15000) });
-    return r.ok;
+    const address = toHex(await sha(utf8("pfm appeals " + tag))), expires = Math.floor(Date.now() / 1000) + 30 * 86400;
+    const event = await signedEvent(locked, [["p", address], ["expiration", String(expires)]]);
+    return (await Promise.all(RELAYS.map(u => post(u, event)))).includes(true);
   } catch { return false; }
 }
-
 function problem(text, box) {
   $("problem").textContent = text;
   $("problem").hidden = !text;
