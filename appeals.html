@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b5c41">
+<title>Appeal a ban</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a55'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--line:#1b3a2f;--ink:#eefaf5;--mute:#96b0a6;--accent:#35e5a4;--cell:88px;--mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(20px,7vh,80px) 16px 48px;color:var(--ink);font:16px/1.55 'Geist',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:
+  linear-gradient(rgba(120,255,205,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+  linear-gradient(90deg,rgba(120,255,205,.065) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+  radial-gradient(900px 640px at 50% 120px,rgba(14,140,94,.6),rgba(8,84,58,.28) 45%,transparent 75%) no-repeat,#030b08}
+main{max-width:560px;margin:0 auto;padding:clamp(22px,5vw,36px);background:#07140f;border:1px solid var(--line);border-radius:16px}
+h1{margin:0 0 10px;font-size:clamp(32px,7vw,44px);line-height:1.08;font-weight:400;letter-spacing:-.04em}
+p{margin:0 0 14px;color:#c3d8cf;overflow-wrap:anywhere}
+label{display:block;margin:20px 0 6px;font-weight:500}
+input,textarea{width:100%;padding:12px;border:1px solid #2a5545;border-radius:8px;background:#040d0a;color:var(--ink);font:inherit}
+textarea{display:block;resize:vertical}
+input::placeholder{color:#6f8a80}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.mono{font-family:var(--mono)}
+#pid{text-transform:uppercase}
+.small{margin:7px 0 0;font-size:14px;color:var(--mute)}
+button{width:100%;margin-top:22px;padding:15px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#02120c;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer}
+button.ghost{margin-top:10px;background:none;border-color:#2a5545;color:var(--ink);font-weight:500}
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#problem{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
+#code{height:120px;margin-top:4px;font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <form id="form" novalidate>
+    <h1>Appeal a ban</h1>
+    <p id="intro">Be honest and include anything that helps the mods look into it.</p>
+    <p id="problem" role="alert" hidden></p>
+    <label for="pid">Player ID</label>
+    <input id="pid" class="mono" maxlength="16" autocomplete="off" spellcheck="false" placeholder="8A3F21C9D0B4E7A1">
+    <p class="small">14 to 16 characters, using only 0-9 and A-F. If you can't find yours, ask a mod.</p>
+    <label for="player">In-game name</label>
+    <input id="player" maxlength="60" autocomplete="off">
+    <label for="contact">Discord username (optional)</label>
+    <input id="contact" maxlength="60" autocomplete="off">
+    <label for="message">Why should the ban be lifted?</label>
+    <textarea id="message" rows="7" maxlength="900"></textarea>
+    <p class="small">Up to 900 characters. Don't include passwords or personal details like your address.</p>
+    <button>Create my appeal</button>
+  </form>
+  <div id="done" hidden>
+    <h1 tabindex="-1" id="done-title">One last step</h1>
+    <p>Your appeal isn't sent yet. Copy this link and send it to a mod on Discord. They click it to read your appeal.</p>
+    <label for="code">Your appeal link</label>
+    <textarea id="code" class="mono" readonly></textarea>
+    <button type="button" id="copy">Copy appeal link</button>
+    <button type="button" id="back" class="ghost">Change something</button>
+    <p class="small" style="margin-top:14px">Send it privately. Anyone with the link can read what you wrote.</p>
+  </div>
+</main>
+<script>
+// Nothing is uploaded from this page. The appeal is packed into the part of a link after the #,
+// which browsers never send to a server, and the mod's own page unpacks it.
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const game = (params.get("game") || "").replace(/\s+/g, " ").trim().slice(0, 60);
+const tag = /^[a-z0-9]{8,24}$/.test(params.get("t") || "") ? params.get("t") : "";
+const MAX_LINK = 1900; // Discord messages stop at 2,000 characters
+if (game) $("intro").textContent = "For " + game + ". " + $("intro").textContent;
+
+const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
+const id = hex(8);
+const pack = data => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+function problem(text, box) {
+  $("problem").textContent = text;
+  $("problem").hidden = !text;
+  if (box) $(box).focus();
+}
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const pid = $("pid").value.trim().toUpperCase(), player = $("player").value.trim(), contact = $("contact").value.trim(), message = $("message").value.trim();
+  if (!/^[0-9A-F]{14,16}$/.test(pid)) return problem("That player ID doesn't look right. It should be 14 to 16 characters, using only 0-9 and A-F.", "pid");
+  if (!player) return problem("Enter your in-game name.", "player");
+  if (message.length < 20) return problem("Tell us a bit more about what happened (at least 20 characters).", "message");
+  const link = new URL("./", location.href).href.split(/[?#]/)[0] + "#appeal=" + pack([1, id, tag, pid, player, contact, message, Math.floor(Date.now() / 1000)]);
+  if (link.length > MAX_LINK) return problem("Your message is too long to fit in a Discord message. Please shorten it a bit.", "message");
+  problem("");
+  $("code").value = link;
+  $("form").hidden = true; $("done").hidden = false;
+  $("done-title").focus();
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copied. Now send it to a mod"; }
+  catch { $("code").focus(); $("code").select(); $("copy").textContent = "Press Ctrl+C to copy"; }
+  setTimeout(() => { $("copy").textContent = "Copy appeal link"; }, 2500);
+});
+$("back").addEventListener("click", () => { $("done").hidden = true; $("form").hidden = false; $("message").focus(); });
+</script>
+</body>
+</html>
