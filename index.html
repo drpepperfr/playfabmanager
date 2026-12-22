@@ -181,6 +181,22 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
   .danger-zone{padding:16px}
   [style*="span 2"]{grid-column:auto!important}
 }
+#sound-toggle{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent)}
+#sound-toggle[aria-pressed="false"]{color:var(--mute)}
+#sound-toggle[aria-pressed="true"] .snd-off,#sound-toggle[aria-pressed="false"] .snd-on{display:none}
+.menu-list{min-width:0}
+.pips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.pips i{height:12px;border-radius:3px;background:var(--field);border:1px solid var(--line)}
+.pips i.on{background:var(--warn);border-color:var(--warn)}
+.pips.full i.on{background:var(--danger);border-color:var(--danger)}
+.strike-list{list-style:none;margin:14px 0 0;padding:0;font-size:14px}
+.strike-list li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.strike-list span{display:block;color:var(--mute);font-size:13px}
+.lb td:not(:nth-child(2)){font-variant-numeric:tabular-nums}
+.lb td:nth-child(2){min-width:190px;font-weight:500}
+.lb .bar{display:block;height:6px;margin-top:7px;border-radius:3px;background:var(--accent)}
+.lb tr:first-child td:first-child{color:var(--accent);font-weight:600}
+a{color:var(--accent)}
 .hidden{display:none!important}
 </style>
 </head>
@@ -195,8 +211,10 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
     <button type="button" data-go="player">Player</button>
     <button type="button" data-go="activity">Activity</button>
     <button type="button" data-go="history">History</button>
+    <button type="button" data-go="leaderboard">Leaderboard</button>
     <button type="button" data-go="stats">Site stats</button>
   </div>
+  <button type="button" id="sound-toggle" class="ghost" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8.5 8.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div class="live-card"><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
 </nav>
 <main class="wrap">
@@ -304,6 +322,18 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 
     <div class="split">
       <div>
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h13l-3 4 3 4H5"/></svg><h2>Strikes</h2></div>
+        <div class="pips" id="strike-pips"></div>
+        <p id="strike-count" style="margin:0 0 12px"></p>
+        <label for="strike-reason">What happened</label><input id="strike-reason" placeholder="Spamming chat, minor exploit" autocomplete="off">
+        <div class="actions"><button type="button" id="strike-add">Add strike</button><button type="button" id="strike-remove" class="ghost">Remove last</button></div>
+        <div id="strike-suggest" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <p class="note" id="strike-suggest-text" style="margin:0"></p>
+          <div class="actions" style="margin-top:10px"><button type="button" id="strike-use" class="ghost">Fill in this ban</button></div>
+        </div>
+        <ul class="strike-list" id="strike-list"></ul>
+      </div>
+      <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
         <label for="reason-preset">Reason</label>
@@ -318,6 +348,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
         </select>
         <input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
+        <label for="proof" style="margin-top:8px">Proof link (optional)</label><input id="proof" type="url" placeholder="https:// clip, screenshot or message" autocomplete="off">
         <div class="actions"><button id="ban" class="danger">Hold to ban</button><button id="unban" class="danger ghost">Hold to unban</button></div>
       </div>
       <div>
@@ -378,14 +409,22 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
     <div class="row">
       <div><label for="hist-q">Search player, detail or admin</label><input id="hist-q" autocomplete="off" placeholder="PlayFab ID, name, reason, item"></div>
       <div><label for="hist-type">Action</label>
-        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option></select></div>
+        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option></select></div>
       <div><label for="hist-days">Period</label>
         <select id="hist-days"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
     </div>
     <p class="note" id="hist-summary" style="margin-bottom:8px"></p>
-    <div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th>When</th><th>Action</th><th>Player</th><th>Detail</th><th>By</th></tr></thead><tbody id="hist-rows"></tbody></table></div>
+    <div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th>When</th><th>Action</th><th>Player</th><th>Detail</th><th>Proof</th><th>By</th></tr></thead><tbody id="hist-rows"></tbody></table></div>
     <div class="actions"><button type="button" id="hist-more" class="ghost hidden">Show more</button><button type="button" id="hist-csv" class="ghost">Download CSV</button><button type="button" id="hist-clear" class="danger ghost">Hold to clear history</button></div>
     <p class="note">Saved in this browser only, for this title. Keeps the latest 5,000 actions made with this page.</p>
+  </section>
+
+  <section id="leaderboard" class="hidden" aria-labelledby="lb-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 14v4M8 20.5h8"/></svg><h2 id="lb-h">Mod leaderboard</h2></div>
+    <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="lb-days">Period</label>
+      <select id="lb-days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></div></div>
+    <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
+    <p class="note">Counts actions saved in this browser's history, by the name set under Connect. Mods using other computers have their own separate board.</p>
   </section>
 
   <section id="stats" aria-labelledby="stats-h">
@@ -406,6 +445,74 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], purchases: [], catalog: [], lastGrant: null, bulkResults: [], entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// --- Sound effects, generated on the spot with the browser's audio engine (no audio files).
+const Sound = (() => {
+  const KEY = "pfm_sound_v1";
+  let on = true, ctx = null, lastLog = 0;
+  try { on = localStorage.getItem(KEY) !== "off"; } catch {}
+  function audio() {
+    if (!on || !(window.AudioContext || window.webkitAudioContext)) return null;
+    // Browsers only allow sound after a click or key press on the page.
+    if (!ctx) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null; ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function tone(from, to, length, { type = "sine", volume = .07, delay = 0 } = {}) {
+    const a = audio(); if (!a) return null;
+    const t = a.currentTime + delay, osc = a.createOscillator(), gain = a.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    gain.gain.setValueAtTime(.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + .008);
+    gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+    osc.connect(gain).connect(a.destination);
+    osc.start(t); osc.stop(t + length + .02);
+  }
+  const api = {
+    click: () => tone(1500, 900, .04, { volume: .03 }),
+    good: () => { tone(620, 640, .11); tone(930, 960, .2, { delay: .08 }); },
+    warn: () => tone(520, 390, .2, { type: "triangle" }),
+    bad: () => { tone(190, 130, .16, { type: "square", volume: .03 }); tone(150, 95, .24, { type: "square", volume: .03, delay: .13 }); },
+    // Rising hum for the length of a hold. Returns a function that ends it.
+    charge(ms) {
+      const a = audio(); if (!a) return () => {};
+      const t = a.currentTime, end = t + ms / 1000, osc = a.createOscillator(), gain = a.createGain(), soft = a.createBiquadFilter();
+      osc.type = "sawtooth"; soft.type = "lowpass";
+      osc.frequency.setValueAtTime(70, t); osc.frequency.exponentialRampToValueAtTime(330, end);
+      soft.frequency.setValueAtTime(220, t); soft.frequency.exponentialRampToValueAtTime(1900, end);
+      gain.gain.setValueAtTime(.0001, t); gain.gain.exponentialRampToValueAtTime(.06, end);
+      osc.connect(soft).connect(gain).connect(a.destination);
+      osc.start(t); osc.stop(end + .1);
+      return finished => {
+        const now = a.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(.0001, now, .015);
+        try { osc.stop(now + .1); } catch {}
+        if (finished) { tone(150, 42, .35, { volume: .22 }); tone(900, 1400, .12, { volume: .04 }); }
+        else tone(260, 110, .14, { type: "triangle", volume: .05 });
+      };
+    },
+    fromLog(cls) {
+      if (Date.now() - lastLog < 150) return;
+      lastLog = Date.now();
+      ({ ok: api.good, warn: api.warn, bad: api.bad }[cls] || (() => {}))();
+    }
+  };
+  const btn = $("sound-toggle"), show = () => btn.setAttribute("aria-pressed", on);
+  show();
+  btn.addEventListener("click", () => {
+    on = !on; show();
+    try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
+    if (on) api.good();
+  });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && b !== btn && !b.classList.contains("hold-confirm")) api.click();
+  });
+  return api;
+})();
 
 // Title-level entity token, used for the newer Economy v2 endpoints (like transaction history)
 // that authenticate with X-EntityToken instead of X-SecretKey. Cached and refreshed as needed.
@@ -448,7 +555,9 @@ const DISCORD = {
   "Add currency":  { color: 0xFFD54A, title: "🪙 Currency added" },
   "Wipe":          { color: 0xB3122E, title: "☠️ Account wipe queued" },
   "Wipe finished": { color: 0x4A4F55, title: "🪦 Account wipe finished" },
-  "Cancel wipe":   { color: 0x35E5A4, title: "🛟 Wipe cancellation requested" }
+  "Cancel wipe":   { color: 0x35E5A4, title: "🛟 Wipe cancellation requested" },
+  "Strike":        { color: 0xF5C063, title: "⚠️ Strike added" },
+  "Strike removed": { color: 0x8A9BA8, title: "🧹 Strike removed" }
 };
 const WEBHOOK_RE = /^https:\/\/(?:(?:canary|ptb)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+\/[\w-]+\/?$/;
 const PAGE_URL = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
@@ -512,7 +621,12 @@ function actionCard(title, type, pid, name, detail, x = {}) {
     fields.push(field("Reason", md(x.reason), false));
     fields.push(field("Length", x.hours > 0 ? (x.hours % 24 ? x.hours + " hours" : x.hours / 24 + (x.hours === 24 ? " day" : " days")) : "Permanent"));
     fields.push(field("Ends", x.hours > 0 ? stamp(Date.now() + x.hours * 3600000, "R") : "Never"));
+    if (x.proof) fields.push(field("Proof", "[Open proof](" + x.proof.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")"));
     if (x.priorBans !== undefined) fields.push(field("Earlier bans", String(x.priorBans)));
+  } else if (x.strikes !== undefined) {
+    if (x.reason) fields.push(field(type === "Strike" ? "What happened" : "Removed strike", md(x.reason), false));
+    fields.push(field("Strikes now", (x.strikes >= 3 ? "🟥" : "🟨").repeat(Math.min(3, x.strikes)) + "⬛".repeat(Math.max(0, 3 - x.strikes)) + "  " + x.strikes));
+    if (type === "Strike") fields.push(field("Suggested ban", strikeStep(x.strikes).label));
   } else if (x.items) {
     fields.push(field("Items", x.items.map(i => "• " + code(i) + (x.qty > 1 ? " × " + x.qty : "")).join("\n"), false));
   } else if (type === "Wipe") {
@@ -525,6 +639,7 @@ function actionCard(title, type, pid, name, detail, x = {}) {
     ...(PAGE_URL && type !== "Wipe finished" && { url: PAGE_URL + "?pid=" + encodeURIComponent(pid) }),
     description: "### " + (md(clip(name, 100)) || "Unnamed player") + "\n" + code(pid),
     fields,
+    ...(/^https:\/\/[^?#]+\.(png|jpe?g|gif|webp)([?#]|$)/i.test(x.proof || "") && { image: { url: x.proof } }),
     ...(/^https:\/\//.test(ti.AvatarUrl || "") && { thumbnail: { url: ti.AvatarUrl } }),
     ...cardBase(title)
   };
@@ -558,6 +673,7 @@ function log(msg, cls = "", carded = false) {
   li.className = cls;
   li.textContent = line;
   ul.prepend(li);
+  Sound.fromLog(cls);
   if (!carded && getWebhook().all) sendToDiscord({ embeds: [{ description: md(clip(msg, 1500)), color: { ok: 0x35E5A4, warn: 0xF5C063, bad: 0xFF7A76 }[cls] || 0x4A4F55, ...cardBase(S.title) }] });
 }
 
@@ -721,6 +837,7 @@ $("connect").onclick = () => run("Connect", async () => {
   $("find").classList.remove("hidden");
   $("bulk").classList.remove("hidden");
   $("history").classList.remove("hidden");
+  $("leaderboard").classList.remove("hidden");
   histShown = HIST_PAGE;
   renderHistory();
   log("Connected to " + S.title, "ok");
@@ -742,11 +859,12 @@ $("connect").onclick = () => run("Connect", async () => {
 const HOLD_MS = 2000;
 function makeHoldToConfirm(btn, { canStart, onConfirm }) {
   const label = btn.textContent;
-  let holding = false, busy = false, timer = null, hintTimer = null;
+  let holding = false, busy = false, timer = null, hintTimer = null, endCharge = null;
   btn.classList.add("hold-confirm");
   btn.style.setProperty("--hold-dur", HOLD_MS + "ms");
-  function stop(text) {
+  function stop(text, finished = false) {
     holding = false;
+    if (endCharge) { endCharge(finished); endCharge = null; }
     clearTimeout(timer);
     btn.classList.remove("holding");
     btn.textContent = text;
@@ -760,8 +878,9 @@ function makeHoldToConfirm(btn, { canStart, onConfirm }) {
     btn.style.minWidth = btn.offsetWidth + "px";
     btn.textContent = "Keep holding…";
     btn.classList.add("holding");
+    endCharge = Sound.charge(HOLD_MS);
     timer = setTimeout(async () => {
-      stop("Working…");
+      stop("Working…", true);
       busy = true; btn.disabled = true;
       try { await onConfirm(target); }
       finally { busy = false; btn.disabled = false; btn.textContent = label; btn.style.minWidth = ""; }
@@ -791,11 +910,18 @@ let histShown = HIST_PAGE, histWarned = false;
 const histKey = title => HIST_PREFIX + title.toUpperCase();
 const getHistory = title => { try { return JSON.parse(localStorage.getItem(histKey(title)) || "[]"); } catch { return []; } };
 
+// Accepts only normal web links, so a saved proof link can never run code when someone clicks it.
+function cleanLink(text) {
+  try { const u = new URL(text.trim()); return /^https?:$/.test(u.protocol) && u.href.length <= 900 ? u.href : null; }
+  catch { return null; }
+}
+const proofHtml = link => link && cleanLink(link) ? `<a href="${esc(cleanLink(link))}" target="_blank" rel="noopener noreferrer">View proof</a>` : "";
+
 // card: extra details for the Discord card, or null when a bulk run will post one summary instead.
 function record(title, type, pid, detail = "", card = {}) {
   const known = S.info && S.info.PlayFabId === pid && S.info.TitleInfo;
   const list = getHistory(title);
-  list.push({ t: Date.now(), type, pid, name: (known && known.DisplayName) || "", detail, by: getAdminName() });
+  list.push({ t: Date.now(), type, pid, name: (known && known.DisplayName) || "", detail, by: getAdminName(), ...(card && card.proof && { proof: card.proof }) });
   try { localStorage.setItem(histKey(title), JSON.stringify(list.slice(-HIST_MAX))); }
   catch {
     if (!histWarned) log("Couldn't save to action history: this browser's storage is full or blocked", "bad");
@@ -812,7 +938,7 @@ function filteredHistory() {
   const q = $("hist-q").value.trim().toLowerCase(), type = $("hist-type").value, days = Number($("hist-days").value);
   const since = days ? Date.now() - days * 86400000 : 0;
   return getHistory(S.title).filter(e => e.t >= since && (!type || e.type === type) &&
-    (!q || [e.pid, e.name, e.detail, e.by].some(v => String(v || "").toLowerCase().includes(q)))).reverse();
+    (!q || [e.pid, e.name, e.detail, e.by, e.proof].some(v => String(v || "").toLowerCase().includes(q)))).reverse();
 }
 
 function renderHistory() {
@@ -824,10 +950,11 @@ function renderHistory() {
     : "";
   $("hist-rows").innerHTML = list.slice(0, histShown).map(e => `<tr><td>${esc(new Date(e.t).toLocaleString())}</td><td>${esc(e.type)}</td>
     <td><button type="button" class="ghost" data-hist-pid="${esc(e.pid)}" style="padding:4px 8px" title="${esc(e.pid)}">${esc(e.name || e.pid)}</button></td>
-    <td style="white-space:normal;min-width:200px">${esc(e.detail)}</td><td>${esc(e.by || "not set")}</td></tr>`).join("")
-    || `<tr><td colspan="5" style="color:var(--mute)">${getHistory(S.title).length ? "Nothing matches these filters." : "No actions yet. Bans, grants, revokes and wipes will show up here."}</td></tr>`;
+    <td style="white-space:normal;min-width:200px">${esc(e.detail)}</td><td>${proofHtml(e.proof)}</td><td>${esc(e.by || "not set")}</td></tr>`).join("")
+    || `<tr><td colspan="6" style="color:var(--mute)">${getHistory(S.title).length ? "Nothing matches these filters." : "No actions yet. Bans, grants, revokes and wipes will show up here."}</td></tr>`;
   $("hist-more").classList.toggle("hidden", list.length <= histShown);
   renderPlayerHistory();
+  renderLeaderboard();
 }
 
 function renderPlayerHistory() {
@@ -856,15 +983,91 @@ $("player-history").addEventListener("click", e => {
 $("hist-csv").onclick = () => {
   // A leading = + - @ would run as a formula in Excel, and player names are untrusted, so neutralise it.
   const cell = v => '"' + String(v ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
-  const rows = [["When", "Action", "PlayFabId", "DisplayName", "Detail", "By"]]
-    .concat(filteredHistory().map(e => [new Date(e.t).toISOString(), e.type, e.pid, e.name, e.detail, e.by]));
+  const rows = [["When", "Action", "PlayFabId", "DisplayName", "Detail", "By", "Proof"]]
+    .concat(filteredHistory().map(e => [new Date(e.t).toISOString(), e.type, e.pid, e.name, e.detail, e.by, e.proof]));
   save("playfab-" + S.title + "-history.csv", rows.map(r => r.map(cell).join(",")).join("\n"), "text/csv");
 };
 makeHoldToConfirm($("hist-clear"), {
   canStart: () => S.title,
   onConfirm: title => { localStorage.removeItem(histKey(title)); log("Cleared action history for " + title, "warn"); renderHistory(); }
 });
-window.addEventListener("storage", e => { if (S.title && e.key === histKey(S.title)) renderHistory(); });
+// --- Strikes, per title and player, kept in this browser. They only suggest a ban, never apply one.
+const strikeKey = title => "pfm_strikes_v1:" + title.toUpperCase();
+const getStrikes = title => { try { return JSON.parse(localStorage.getItem(strikeKey(title)) || "{}"); } catch { return {}; } };
+const STRIKE_STEPS = [{ hours: 24, label: "1 day" }, { hours: 168, label: "7 days" }, { hours: 0, label: "Permanent" }];
+const strikeStep = n => STRIKE_STEPS[Math.min(n, STRIKE_STEPS.length) - 1];
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+function changeStrikes(change) {
+  const all = getStrikes(S.title), list = all[S.pid] || [];
+  const entry = change(list);
+  if (!entry) return;
+  if (list.length) all[S.pid] = list; else delete all[S.pid];
+  try { localStorage.setItem(strikeKey(S.title), JSON.stringify(all)); }
+  catch { throw new Error("this browser's storage is full or blocked."); }
+  return { entry, count: list.length };
+}
+function renderStrikes() {
+  if (!S.pid) return;
+  const list = getStrikes(S.title)[S.pid] || [], n = list.length;
+  $("strike-pips").className = "pips" + (n >= 3 ? " full" : "");
+  $("strike-pips").innerHTML = [0, 1, 2].map(i => `<i${i < n ? ' class="on"' : ""}></i>`).join("");
+  $("strike-count").textContent = n ? plural(n, "strike") : "No strikes";
+  $("strike-remove").disabled = !n;
+  $("strike-suggest").classList.toggle("hidden", !n);
+  if (n) $("strike-suggest-text").textContent = "Suggested ban for " + plural(n, "strike") + ": " + strikeStep(n).label.toLowerCase() + ".";
+  $("strike-list").innerHTML = list.slice(-5).reverse().map(s => `<li>${esc(s.reason)}<span>${esc(new Date(s.t).toLocaleDateString())}${s.by ? " by " + esc(s.by) : ""}</span></li>`).join("");
+}
+$("strike-add").onclick = () => run("Add strike", async () => {
+  const reason = $("strike-reason").value.trim();
+  if (!reason) throw new Error("Write what happened first, so the next mod knows why.");
+  const { count } = changeStrikes(list => { const s = { t: Date.now(), reason, by: getAdminName() }; list.push(s); return s; });
+  $("strike-reason").value = "";
+  log("Strike " + count + " for " + S.pid + ": " + reason, "warn", true);
+  record(S.title, "Strike", S.pid, "Strike " + count + ": " + reason, { reason, strikes: count });
+  renderStrikes(); renderRiskFlags();
+});
+$("strike-remove").onclick = () => run("Remove strike", async () => {
+  const done = changeStrikes(list => list.pop());
+  if (!done) return;
+  log("Removed a strike from " + S.pid + " (" + done.entry.reason + ")", "ok", true);
+  record(S.title, "Strike removed", S.pid, done.entry.reason, { reason: done.entry.reason, strikes: done.count });
+  renderStrikes(); renderRiskFlags();
+});
+$("strike-use").onclick = () => {
+  const list = getStrikes(S.title)[S.pid] || [];
+  if (!list.length) return;
+  $("reason-preset").value = "";
+  $("reason").value = clip(plural(list.length, "strike") + ": " + list[list.length - 1].reason, 140);
+  $("hours").value = strikeStep(list.length).hours || "";
+  $("ban").scrollIntoView({ block: "center" });
+  $("ban").focus({ preventScroll: true });
+};
+
+// --- Mod leaderboard, counted from the action history. "Wipe finished" is automatic, so it isn't anyone's action.
+const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency"], ["Revoke"], ["Wipe"]];
+function renderLeaderboard() {
+  if (!S.title) return;
+  const days = Number($("lb-days").value), since = days ? Date.now() - days * 86400000 : 0, mods = new Map();
+  getHistory(S.title).forEach(e => {
+    if (e.t < since || !LB_COLUMNS.some(c => c.includes(e.type))) return;
+    const key = (e.by || "").trim().toLowerCase();
+    const m = mods.get(key) || { name: e.by || "No name set", total: 0, types: {} };
+    m.total++; m.types[e.type] = (m.types[e.type] || 0) + 1;
+    mods.set(key, m);
+  });
+  const list = [...mods.values()].sort((a, b) => b.total - a.total), top = list.length ? list[0].total : 0;
+  $("lb-rows").innerHTML = list.map(m => `<tr><td>${1 + list.filter(o => o.total > m.total).length}</td><td>${esc(m.name)}<span class="bar" style="width:${Math.max(3, m.total / top * 100)}%"></span></td><td>${m.total.toLocaleString()}</td>` +
+    LB_COLUMNS.map(c => `<td>${c.reduce((n, t) => n + (m.types[t] || 0), 0).toLocaleString()}</td>`).join("") + "</tr>").join("")
+    || `<tr><td colspan="9" style="color:var(--mute)">No actions in this period yet.</td></tr>`;
+}
+$("lb-days").addEventListener("input", renderLeaderboard);
+
+window.addEventListener("storage", e => {
+  if (!S.title) return;
+  if (e.key === histKey(S.title)) renderHistory();
+  if (e.key === strikeKey(S.title)) { renderStrikes(); renderRiskFlags(); }
+});
 
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
@@ -878,7 +1081,7 @@ function disconnectAll(message) {
   leaveTitle();
   S.title = ""; S.key = "";
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden");
+  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden");
   $("conn-state").textContent = message;
 }
 $("disconnect").onclick = () => {
@@ -992,6 +1195,7 @@ async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   leaveViewing(); // release whichever player (if any) we were previously holding a presence slot on
+  if (S.pid !== u.PlayFabId) { ["proof", "strike-reason", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); } // never carry these to another player
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
@@ -1073,6 +1277,8 @@ function renderRiskFlags() {
   const hasEmail = !!(u.PrivateInfo && u.PrivateInfo.Email);
   const flags = [];
 
+  const strikes = (getStrikes(S.title)[S.pid] || []).length;
+  if (strikes) flags.push({ level: strikes >= 3 ? "bad" : "warn", text: plural(strikes, "strike") });
   if (isWatched(S.pid)) {
     flags.push({ level: "bad", text: "★ On your watchlist" });
   }
@@ -1101,6 +1307,7 @@ async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
   S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
   renderRiskFlags();
+  renderStrikes();
   renderPlayerHistory();
   updateWatchButton();
   $("viewing-badge").innerHTML = "";
@@ -1206,13 +1413,18 @@ function wireRevokeButtons() {
 }
 
 makeHoldToConfirm($("ban"), {
-  canStart: () => ({ pid: S.pid, reason: $("reason").value.trim() || "Banned by admin", hours: parseInt($("hours").value, 10) }),
-  onConfirm: ({ pid, reason, hours }) => run("Ban", async () => {
+  canStart: () => {
+    const typed = $("proof").value.trim(), proof = typed ? cleanLink(typed) : "";
+    if (proof === null) { alert("That proof link doesn't look right. Paste a full link starting with https://, or clear the box."); return false; }
+    return { pid: S.pid, reason: $("reason").value.trim() || "Banned by admin", hours: parseInt($("hours").value, 10), proof };
+  },
+  onConfirm: ({ pid, reason, hours, proof }) => run("Ban", async () => {
     const ban = { PlayFabId: pid, Reason: reason };
     if (hours > 0) ban.DurationInHours = hours;
     await api("/Admin/BanUsers", { Bans: [ban] });
     log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn", true);
-    record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"), { reason, hours, priorBans: S.pid === pid ? S.bans.length : undefined });
+    record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"), { reason, hours, proof, priorBans: S.pid === pid ? S.bans.length : undefined });
+    $("proof").value = "";
     await loadBans();
   })
 });
@@ -1495,7 +1707,7 @@ function leaveActive() {
   // Fire-and-forget using the last value we already know, rather than reading then writing —
   // a single request is far more likely to actually complete during page unload.
   const next = Math.max(0, lastActive - 1);
-  try { fetch(`${CB}/set/${CK}-active?value=${next}`, { keepalive: true }); } catch {}
+  try { fetch(`${CB}/set/${CK}-active?value=${next}`, { keepalive: true }).catch(() => {}); } catch {}
 }
 
 // --- "Is someone else already looking at this player?" — same free counting service, scoped per player.
@@ -1522,7 +1734,7 @@ function leaveViewing() {
   if (!viewingPid) return;
   const pid = viewingPid, next = Math.max(0, lastViewingCount - 1);
   viewingPid = null;
-  try { fetch(`${CB}/set/${CK}-viewing-${pid}?value=${next}`, { keepalive: true }); } catch {}
+  try { fetch(`${CB}/set/${CK}-viewing-${pid}?value=${next}`, { keepalive: true }).catch(() => {}); } catch {}
 }
 
 bumpTotal();
@@ -1578,7 +1790,7 @@ setInterval(refreshActive, 20000);
     $(b.dataset.go).scrollIntoView();
   }));
   const seen = new MutationObserver(sync);
-  ["find", "bulk", "player", "history"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
+  ["find", "bulk", "player", "history", "leaderboard"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
   addEventListener("scroll", spy, { passive: true });
   addEventListener("resize", () => { if (current) place(); });
   if (document.fonts) document.fonts.ready.then(() => { if (current) place(); });
