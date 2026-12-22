@@ -680,11 +680,16 @@ async function deliver(url, payload, file) {
   }
 }
 
-function cardBase(title) {
+// The title ID is never posted to Discord. Whole words only, so a player ID that happens to contain it stays intact.
+function hideTitle(text) {
+  const ids = [S.title, $("title").value.trim()].filter(t => /^\w{3,}$/.test(t));
+  return ids.reduce((s, t) => s.replace(new RegExp("\\b" + t + "\\b", "gi"), "your title"), String(text));
+}
+function cardBase() {
   const by = getAdminName();
   return {
     ...(by && { author: { name: clip(by, 200) } }),
-    footer: { text: clip("PlayFab Manager • Title " + (title || "not connected"), 200) },
+    footer: { text: "PlayFab Manager" },
     timestamp: new Date().toISOString()
   };
 }
@@ -716,7 +721,7 @@ function actionCard(title, type, pid, name, detail, x = {}) {
     fields,
     ...(/^https:\/\/[^?#]+\.(png|jpe?g|gif|webp)([?#]|$)/i.test(x.proof || "") && { image: { url: x.proof } }),
     ...(/^https:\/\//.test(ti.AvatarUrl || "") && { thumbnail: { url: ti.AvatarUrl } }),
-    ...cardBase(title)
+    ...cardBase()
   };
 }
 const banLength = hours => hours > 0 ? (hours % 24 ? plural(hours, "hour") : plural(hours / 24, "day")) : "Permanent";
@@ -726,7 +731,7 @@ function altCard(title, done, failed, { reason, hours, proof }) {
   if (failed.length) fields.push(field("Couldn't ban", failed.map(m => code(m.pid) + " " + md(clip(m.error, 90))).join("\n"), false));
   return { title: "👥 Alt group banned", color: DISCORD.Ban.color,
     description: clip("### " + plural(done.length, "account") + "\n" + done.map(m => "• " + (md(clip(m.name, 60)) || "Unnamed player") + " " + code(m.pid)).join("\n"), 3500),
-    fields, ...cardBase(title) };
+    fields, ...cardBase() };
 }
 function bulkCard(title, action, x) {
   const look = DISCORD[BULK_HISTORY[action] || "Revoke"], done = x.results.length;
@@ -737,7 +742,7 @@ function bulkCard(title, action, x) {
   return {
     title: look.title.split(" ")[0] + " Bulk " + x.label.toLowerCase(), color: x.fail ? 0xF5A742 : look.color,
     description: `### ${done.toLocaleString()} of ${x.total.toLocaleString()} players processed\n${"🟩".repeat(cells)}${"⬛".repeat(10 - cells)}` + (done < x.total ? "\nStopped early." : ""),
-    fields, ...cardBase(title)
+    fields, ...cardBase()
   };
 }
 
@@ -758,7 +763,7 @@ function log(msg, cls = "", carded = false) {
   li.textContent = line;
   ul.prepend(li);
   Sound.fromLog(cls);
-  if (!carded && getWebhook().all) sendToDiscord({ embeds: [{ description: md(clip(msg, 1500)), color: { ok: 0x35E5A4, warn: 0xF5C063, bad: 0xFF7A76 }[cls] || 0x4A4F55, ...cardBase(S.title) }] });
+  if (!carded && getWebhook().all) sendToDiscord({ embeds: [{ description: md(clip(hideTitle(msg), 1500)), color: { ok: 0x35E5A4, warn: 0xF5C063, bad: 0xFF7A76 }[cls] || 0x4A4F55, ...cardBase() }] });
 }
 
 function applyWebhookUI() {
@@ -789,9 +794,9 @@ $("webhook-test").onclick = async () => {
   webhookStatus("Sending…");
   $("webhook-test").disabled = true;
   await sendToDiscord({ embeds: [
-    { title: "✅ Webhook connected", color: 0x35E5A4, description: "Actions taken in PlayFab Manager will show up here. The card below is only an example.", ...cardBase(S.title) },
+    { title: "✅ Webhook connected", color: 0x35E5A4, description: "Actions taken in PlayFab Manager will show up here. The card below is only an example.", ...cardBase() },
     { ...DISCORD.Ban, title: "🔨 Player banned (example)", description: "### ExamplePlayer\n`0000000000000000`",
-      fields: [field("Reason", "Cheating / hacking", false), field("Length", "7 days"), field("Ends", stamp(Date.now() + 604800000, "R")), field("Earlier bans", "1")], ...cardBase(S.title) }
+      fields: [field("Reason", "Cheating / hacking", false), field("Length", "7 days"), field("Ends", stamp(Date.now() + 604800000, "R")), field("Earlier bans", "1")], ...cardBase() }
   ] });
   $("webhook-test").disabled = false;
 };
