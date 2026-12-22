@@ -37,7 +37,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #problem,.bad-note{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
 h2{margin:22px 0 6px;font-size:17px;font-weight:500}
 a{color:var(--accent)}
-#earlier{margin:0 0 14px}
+#earlier,#lookup{margin:0 0 14px}
 .tag{display:inline-block;margin:0 0 14px;padding:5px 11px;border-radius:6px;font-size:14px;font-weight:500;color:var(--mute);background:rgba(168,159,196,.14)}
 .tag.wait{color:#f5c063;background:rgba(245,192,99,.13)}
 .tag.good{color:#6df0be;background:rgba(53,229,164,.13)}
@@ -54,6 +54,7 @@ a{color:var(--accent)}
     <h1>Appeal a ban</h1>
     <p id="intro">Be honest and include anything that helps the mods look into it.</p>
     <p id="earlier" class="small" hidden><a id="earlier-link">Check the status of your last appeal</a></p>
+    <p id="lookup" class="small" hidden><a id="lookup-link">See why you were banned</a></p>
     <p id="problem" role="alert" hidden></p>
     <label for="pid">Player ID</label>
     <input id="pid" class="mono" maxlength="16" autocomplete="off" spellcheck="false" placeholder="8A3F21C9D0B4E7A1">
@@ -214,11 +215,12 @@ async function checkPaused() {
       const m = text.match(/^c1\.([\w-]{10,4000})\.([\w-]{80,100})$/);
       if (!m || !await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, mod, unb64(m[2]), utf8("pfm control v1 " + m[1])).catch(() => false)) continue;
       try {
-        const [version, forTag, on, message, time] = JSON.parse(new TextDecoder().decode(unb64(m[1])));
-        if (version === 1 && forTag === tag && Number.isFinite(time) && (!latest || time > latest.time)) latest = { on: on === 1, message: typeof message === "string" ? message : "", time };
+        const [version, forTag, on, message, time, lookup] = JSON.parse(new TextDecoder().decode(unb64(m[1])));
+        if (version === 1 && forTag === tag && Number.isFinite(time) && (!latest || time > latest.time)) latest = { on: on === 1, message: typeof message === "string" ? message : "", time, lookup: lookup === 1 };
       } catch {}
     }
     paused = !!(latest && latest.on);
+    $("lookup").hidden = !(latest && latest.lookup);
     $("paused-text").textContent = (latest && latest.message) || "The mods aren't taking new appeals right now. Please come back later.";
   } catch {}
 }
@@ -375,6 +377,9 @@ try {
 $("again").addEventListener("click", checkStatus);
 window.addEventListener("hashchange", showView);
 setInterval(() => { if (!document.hidden) checkStatus(); }, 60000);
+$("lookup-link").href = location.pathname.replace(/appeals(\.html)?$/, "bans$1") + location.search;
+const from = location.hash.match(/^#pid=([0-9A-F]{14,16})$/); // sent here by the ban lookup page
+if (from) $("pid").value = from[1];
 showView();
 checkPaused().then(showForm);
 </script>
