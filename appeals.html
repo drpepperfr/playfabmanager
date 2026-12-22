@@ -34,7 +34,7 @@ button.ghost{margin-top:10px;background:none;border-color:#2a5545;color:var(--in
 button:disabled{opacity:.6;cursor:wait}
 button:hover{filter:brightness(1.1)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#problem{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
+#problem,.bad-note{padding:12px 14px;border:1px solid rgba(255,122,118,.5);border-radius:8px;background:#1a0d0c;color:#ffb3b0}
 h2{margin:22px 0 6px;font-size:17px;font-weight:500}
 a{color:var(--accent)}
 #earlier{margin:0 0 14px}
@@ -42,7 +42,8 @@ a{color:var(--accent)}
 .tag.wait{color:#f5c063;background:rgba(245,192,99,.13)}
 .tag.good{color:#6df0be;background:rgba(53,229,164,.13)}
 .tag.no{color:#ff7a76;background:rgba(255,122,118,.13)}
-#status-message{white-space:pre-wrap}
+#status-message,#question-text,#paused-text{white-space:pre-wrap}
+.bad-note{margin:12px 0 0}
 #code{height:120px;margin-top:4px;font-size:13px}
 [hidden]{display:none!important}
 </style>
@@ -66,6 +67,13 @@ a{color:var(--accent)}
     <p class="small">Up to 900 characters. Don't include passwords or personal details like your address.</p>
     <button id="send">Send my appeal</button>
   </form>
+  <div id="paused" hidden>
+    <p class="tag wait">Paused</p>
+    <h1 tabindex="-1">Appeals are paused</h1>
+    <p id="paused-text"></p>
+    <p class="small" id="paused-earlier" hidden><a id="paused-earlier-link">Check the status of your last appeal</a></p>
+    <button type="button" id="paused-again" class="ghost">Check again</button>
+  </div>
   <div id="done" hidden>
     <h1 tabindex="-1" id="done-title">Appeal sent</h1>
     <p id="done-text"></p>
@@ -87,7 +95,17 @@ a{color:var(--accent)}
     <h1 tabindex="-1" id="status-title">Your appeal</h1>
     <p id="status-text" role="status"></p>
     <div id="status-reply" hidden><h2>Message from the mods</h2><p id="status-message"></p></div>
-    <p class="small" id="status-when"></p>
+    <div id="question" hidden>
+      <h2>The mods asked</h2>
+      <p id="question-text"></p>
+      <div id="answer-box">
+        <label for="answer">Your answer</label>
+        <textarea id="answer" rows="4" maxlength="900"></textarea>
+        <p id="answer-problem" class="bad-note" role="alert" hidden></p>
+        <button type="button" id="answer-send">Send answer</button>
+      </div>
+    </div>
+    <p class="small" id="status-when" style="margin-top:14px"></p>
     <button type="button" id="again" class="ghost">Check again</button>
   </div>
 </main>
@@ -181,6 +199,39 @@ function problem(text, box) {
   $("problem").hidden = !text;
   if (box) $(box).focus();
 }
+// The mods can pause appeals. Their browser signs that message with the private half of the key in this link,
+// so nobody else who has the link can open or close appeals. If it can't be checked, the form stays open.
+let paused = false;
+async function checkPaused() {
+  if (!key || !tag || !window.crypto || !crypto.subtle) return;
+  try {
+    const place = toHex(await sha(utf8("pfm control " + tag)));
+    const answers = (await Promise.all(RELAYS.map(u => ask(u, place)))).filter(Boolean);
+    if (!answers.length) return;
+    const mod = await crypto.subtle.importKey("raw", unb64(key), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    let latest = null;
+    for (const text of new Set(answers.flat())) {
+      const m = text.match(/^c1\.([\w-]{10,4000})\.([\w-]{80,100})$/);
+      if (!m || !await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, mod, unb64(m[2]), utf8("pfm control v1 " + m[1])).catch(() => false)) continue;
+      try {
+        const [version, forTag, on, message, time] = JSON.parse(new TextDecoder().decode(unb64(m[1])));
+        if (version === 1 && forTag === tag && Number.isFinite(time) && (!latest || time > latest.time)) latest = { on: on === 1, message: typeof message === "string" ? message : "", time };
+      } catch {}
+    }
+    paused = !!(latest && latest.on);
+    $("paused-text").textContent = (latest && latest.message) || "The mods aren't taking new appeals right now. Please come back later.";
+  } catch {}
+}
+function showForm() {
+  const busy = !$("done").hidden || !$("status").hidden;
+  $("form").hidden = busy || paused;
+  $("paused").hidden = busy || !paused;
+}
+$("paused-again").addEventListener("click", async () => {
+  $("paused-again").disabled = true; $("paused-again").textContent = "Checking…";
+  await checkPaused(); showForm();
+  $("paused-again").disabled = false; $("paused-again").textContent = "Check again";
+});
 let sending = false;
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
@@ -193,6 +244,8 @@ $("form").addEventListener("submit", async e => {
   const data = [1, id, tag, pid, player, contact, message, Math.floor(Date.now() / 1000), back];
   const link = new URL("./", location.href).href.split(/[?#]/)[0] + "#appeal=" + pack(data);
   sending = true; $("send").disabled = true; $("send").textContent = "Sending…";
+  await checkPaused(); // it may have been paused while the player was typing
+  if (paused) { sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal"; return showForm(); }
   const sent = await sendAppeal(data);
   sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal";
   if (sent === "long" || (!sent && link.length > MAX_LINK)) return problem("Your message is too long to send. Please shorten it a bit.", "message");
@@ -217,7 +270,7 @@ function copyButton(button, box, after) {
 }
 copyButton("copy", "code", "Copied. Now send it to a mod");
 copyButton("copy-mine", "mine", "Copied");
-$("back").addEventListener("click", () => { $("done").hidden = true; $("form").hidden = false; $("message").focus(); });
+$("back").addEventListener("click", () => { $("done").hidden = true; showForm(); $("message").focus(); });
 $("open-mine").addEventListener("click", () => { location.hash = "status=" + back; });
 
 // ---- Status page. The part after #status= is a secret that says where to look and unlocks the answer.
@@ -250,10 +303,36 @@ async function unlockStatus(text, secret) {
     if (!/^s1\.[\w-]{40,8000}$/.test(text)) return null;
     const all = unb64(text.slice(3)), base = await crypto.subtle.importKey("raw", unb64(secret), "HKDF", false, ["deriveKey"]);
     const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm status v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    const [version, result, reply, decided, until] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, aes, all.slice(12))));
-    return version === 1 && Object.hasOwn(RESULT, result) && typeof reply === "string" && Number.isFinite(decided) ? { result, reply, decided, until: Number.isFinite(until) ? until : 0 } : null;
+    const [version, result, reply, decided, until, qid] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, aes, all.slice(12))));
+    return version === 1 && (Object.hasOwn(RESULT, result) || (result === "question" && /^[0-9a-f]{16}$/.test(qid || ""))) && typeof reply === "string" && Number.isFinite(decided) ? { result, reply, decided, until: Number.isFinite(until) ? until : 0, qid } : null;
   } catch { return null; }
 }
+const ANSWERED = "pfm_my_answers_v1";
+const answered = qid => { try { return JSON.parse(localStorage.getItem(ANSWERED) || "[]").includes(qid) || justAnswered.has(qid); } catch { return justAnswered.has(qid); } };
+const justAnswered = new Set();
+let question = null;
+function showQuestion(q) {
+  if ((q && q.qid) !== (question && question.qid)) { $("answer").value = ""; $("answer-problem").hidden = true; } // keep half-typed answers between checks
+  question = q || null;
+  $("question").hidden = !q;
+  $("question-text").textContent = q ? q.reply : "";
+  $("answer-box").hidden = !q || answered(q.qid);
+}
+const answerProblem = text => { $("answer-problem").textContent = text; $("answer-problem").hidden = !text; };
+$("answer-send").addEventListener("click", async () => {
+  const match = location.hash.match(LIVE), text = $("answer").value.trim(), q = question;
+  if (!match || !q) return;
+  if (!text) return answerProblem("Write an answer first.");
+  if (!key || !tag) return answerProblem("This link is missing the part needed to reply. Open your full status link, or message a mod on Discord.");
+  answerProblem("");
+  $("answer-send").disabled = true; $("answer-send").textContent = "Sending…";
+  const sent = await sendAppeal([2, match[1], tag, q.qid, text, Math.floor(Date.now() / 1000)]);
+  $("answer-send").disabled = false; $("answer-send").textContent = "Send answer";
+  if (sent !== true) return answerProblem(sent === "long" ? "Your answer is too long. Please shorten it a bit." : "Your answer couldn't be sent. Check your connection and try again.");
+  justAnswered.add(q.qid);
+  try { localStorage.setItem(ANSWERED, JSON.stringify([...JSON.parse(localStorage.getItem(ANSWERED) || "[]"), q.qid].slice(-50))); } catch {}
+  checkStatus();
+});
 let checking = false;
 async function checkStatus() {
   const match = location.hash.match(LIVE);
@@ -262,8 +341,11 @@ async function checkStatus() {
   try {
     const address = toHex(await sha(utf8("pfm status " + match[1]))), answers = (await Promise.all(RELAYS.map(u => ask(u, address)))).filter(Boolean);
     const results = (await Promise.all([...new Set(answers.flat())].map(t => unlockStatus(t, match[1])))).filter(Boolean).sort((a, b) => b.decided - a.decided);
-    const r = results[0], date = s => new Date(s * 1000).toLocaleString();
+    const r = results.find(x => x.result !== "question"), q = r ? null : results[0], date = s => new Date(s * 1000).toLocaleString();
+    showQuestion(q);
     const [tone, tagText, title, text] = r ? RESULT[r.result]
+      : q && answered(q.qid) ? ["wait", "Waiting for review", "Answer sent", "The mods will see your answer next time they check."]
+      : q ? ["wait", "Question for you", "The mods have a question", "Answer below so they can finish your appeal."]
       : answers.length ? ["wait", "Waiting for review", "No decision yet", "The mods haven't decided yet. Check back later."]
       : ["", "Couldn't check", "Couldn't check right now", "Your connection or an ad blocker may be stopping it. Try again in a bit."];
     $("status-tag").textContent = tagText; $("status-tag").className = "tag " + tone;
@@ -278,22 +360,23 @@ async function checkStatus() {
 function showView() {
   const live = LIVE.test(location.hash);
   if (!live && $("status").hidden) return;
-  $("status").hidden = !live; $("form").hidden = live; $("done").hidden = true;
+  $("status").hidden = !live; $("done").hidden = true; showForm();
   document.title = live ? "Appeal status" : "Appeal a ban";
   if (live) {
     $("status-tag").textContent = "Checking"; $("status-tag").className = "tag";
-    $("status-title").textContent = "Your appeal"; $("status-text").textContent = ""; $("status-when").textContent = ""; $("status-reply").hidden = true;
+    $("status-title").textContent = "Your appeal"; $("status-text").textContent = ""; $("status-when").textContent = ""; $("status-reply").hidden = true; showQuestion(null);
     checkStatus();
   }
 }
 try {
   const last = localStorage.getItem(LAST);
-  if (/^[\w-]{22}$/.test(last || "")) { $("earlier").hidden = false; $("earlier-link").href = "#status=" + last; }
+  if (/^[\w-]{22}$/.test(last || "")) { $("earlier").hidden = false; $("earlier-link").href = "#status=" + last; $("paused-earlier").hidden = false; $("paused-earlier-link").href = "#status=" + last; }
 } catch {}
 $("again").addEventListener("click", checkStatus);
 window.addEventListener("hashchange", showView);
 setInterval(() => { if (!document.hidden) checkStatus(); }, 60000);
 showView();
+checkPaused().then(showForm);
 </script>
 </body>
 </html>
