@@ -444,7 +444,7 @@ a{color:var(--accent)}
       </div>
       <div>
         <div class="sec-head"><h2>New appeals</h2></div>
-        <p style="margin:0">Appeals sent through your link show up below on their own. If this site is closed, they wait for you for about 3 days.</p>
+        <p style="margin:0">Appeals sent through your link show up below on their own. If this site is closed, they wait for you, usually for a few weeks.</p>
         <div class="actions"><button type="button" id="aa-refresh" class="ghost">Check now</button></div>
         <p class="note" id="aa-status" role="status"></p>
         <details style="margin-top:14px"><summary>Add an appeal by hand</summary>
@@ -1343,10 +1343,33 @@ function checkAppeal(d) {
     return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open" };
   } catch { return null; }
 }
-// Appeals sent straight from the form pass through ntfy.sh, a free public message relay. The form locks each
-// one with this browser's public key first, so the relay and anyone watching it only ever sees scrambled text.
-// They are posted as "deliver in 3 days" messages, which the relay keeps for that long and still lets us read now.
-const RELAY = "https://ntfy.sh/";
+// Appeals sent straight from the form pass through free public Nostr relays (keep this list the same as in
+// appeals.html). The form locks each one with this browser's public key first, so the relays and anyone watching
+// them only ever see scrambled text. Every appeal goes to all of them, so one being down doesn't matter.
+const RELAYS = ["wss://nos.lol", "wss://relay.primal.net", "wss://nostr.mom", "wss://offchain.pub", "wss://relay.snort.social"];
+async function relayAddress(tag) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pfm appeals " + tag));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+// Asks one relay for every stored appeal. Resolves to a list, or null if the relay didn't answer.
+function askRelay(url, address) {
+  return new Promise(resolve => {
+    const events = [];
+    let ws, timer;
+    const finish = ok => { clearTimeout(timer); try { ws.close(); } catch {} resolve(ok ? events : null); };
+    timer = setTimeout(() => finish(events.length > 0), 10000);
+    try { ws = new WebSocket(url); } catch { return finish(false); }
+    ws.onerror = () => finish(false);
+    ws.onclose = () => finish(false);
+    ws.onopen = () => ws.send(JSON.stringify(["REQ", "appeals", { kinds: [1059], "#p": [address], limit: 500 }]));
+    ws.onmessage = e => {
+      let d; try { d = JSON.parse(e.data); } catch { return; }
+      if (d[0] === "EVENT" && d[2] && typeof d[2].id === "string" && typeof d[2].content === "string" && events.length < 600) events.push(d[2]);
+      if (d[0] === "EOSE") finish(true);
+      if (d[0] === "CLOSED") finish(false);
+    };
+  });
+}
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = text => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 const goneKey = title => "pfm_appeals_gone_v1:" + title.toUpperCase();
@@ -1362,7 +1385,7 @@ async function prepareAppealLink() {
 }
 async function unlockAppeal(text, own) {
   try {
-    if (!/^1\.[\w-]{120,5000}$/.test(text)) return null;
+    if (!/^1\.[\w-]{120,12000}$/.test(text)) return null;
     const all = unb64(text.slice(2)), from = await crypto.subtle.importKey("raw", all.slice(0, 65), CURVE, false, []);
     const mine = await crypto.subtle.importKey("jwk", own.priv, CURVE, false, ["deriveBits"]);
     const base = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: from }, mine, 256), "HKDF", false, ["deriveKey"]);
@@ -1384,17 +1407,17 @@ async function checkForAppeals() {
     renderAppealsTab();
     const own = appealTag();
     if (!own.priv) { $("aa-status").textContent = "This browser can't receive appeals automatically. You can still add them by hand."; return; }
-    let r;
-    try { r = await fetch(RELAY + "pfm-" + own.tag + "/json?poll=1&since=all&sched=1", { cache: "no-store" }); } catch { throw new Error("Couldn't check for new appeals. Your connection or an ad blocker may be stopping it."); }
-    if (!r.ok) throw new Error(r.status === 429 ? "The appeals relay is busy. It will try again in a minute." : "The appeals relay had a problem. It will try again in a minute.");
+    const address = await relayAddress(own.tag), answers = (await Promise.all(RELAYS.map(u => askRelay(u, address)))).filter(Boolean);
+    if (S.title !== title) return;
+    if (!answers.length) throw new Error("Couldn't check for new appeals. Your connection or an ad blocker may be stopping it. It will try again soon.");
     const found = [];
-    for (const line of (await r.text()).split("\n").slice(-600)) {
-      let m; try { m = JSON.parse(line); } catch { continue; }
-      if (m.event !== "message" || typeof m.message !== "string" || relaySeen.has(m.id)) continue;
+    for (const m of answers.flat()) {
+      if (relaySeen.has(m.id)) continue;
       relaySeen.add(m.id);
-      const a = await unlockAppeal(m.message, own);
+      const a = await unlockAppeal(m.content, own);
       if (a) found.push(a);
     }
+    found.sort((a, b) => a.created - b.created);
     if (S.title !== title) { relaySeen.clear(); return; }
     if (found.length) {
       try { reportFiled({ ...fileAppeals(found, true), repeat: 0 }); }
@@ -1407,7 +1430,7 @@ async function checkForAppeals() {
   } finally { relayBusy = false; }
 }
 $("aa-refresh").onclick = checkForAppeals;
-setInterval(() => { if (!document.hidden) checkForAppeals(); }, 60000);
+setInterval(() => { if (!document.hidden) checkForAppeals(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForAppeals(); });
 
 const findAppeals = text => [...String(text).matchAll(/#appeal=([\w-]{20,4000})/g)].map(m => unpackAppeal(m[1])).filter(Boolean);
