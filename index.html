@@ -197,6 +197,13 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 .alt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .alt-row button{padding:8px 11px;font-size:13.5px}
 .alt-row .drop{margin-left:auto}
+.badge-n{display:inline-block;margin-left:7px;padding:0 7px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;line-height:18px}
+.appeal-item{padding:16px 0;border-top:1px solid var(--line)}
+.appeal-item .top-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.appeal-item strong{font-size:17px;font-weight:500;overflow-wrap:anywhere}
+.appeal-msg{margin:10px 0 0;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}
+#appeal-online{margin-bottom:16px;padding:14px;border-radius:8px;background:var(--field);border:1px solid var(--line)}
+#appeal-online .appeal-msg{max-height:220px;overflow:auto}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0 0 16px;font-size:14.5px}
 .facts dt{color:var(--mute)}
 .facts dd{margin:0;overflow-wrap:anywhere}
@@ -217,6 +224,7 @@ a{color:var(--accent)}
     <button type="button" data-go="find">Find player</button>
     <button type="button" data-go="bulk">Bulk actions</button>
     <button type="button" data-go="player">Player</button>
+    <button type="button" data-go="all-appeals">Appeals<span id="appeal-badge" class="badge-n hidden"></span></button>
     <button type="button" data-go="activity">Activity</button>
     <button type="button" data-go="history">History</button>
     <button type="button" data-go="leaderboard">Leaderboard</button>
@@ -246,6 +254,7 @@ a{color:var(--accent)}
     <div class="row" style="margin-top:12px">
       <div><label for="admin-name">Your name or initials (shown in the log & Discord posts)</label><input id="admin-name" placeholder="e.g. Jordan" autocomplete="off"></div>
     </div>
+    <p class="note ok hidden" id="aa-waiting" role="status"></p>
     <p class="note" id="conn-state">Not connected. Find both values in PlayFab Game Manager under Settings, then Title settings, then Secret keys.</p>
     <div id="profiles-wrap" class="hidden" style="margin-top:14px">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4Z"/></svg><h2>Saved on this device</h2></div>
@@ -391,8 +400,10 @@ a{color:var(--accent)}
       </div>
       <div id="appeal" class="hidden">
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6h5L5 7ZM19 7l-2.500 6h5L19 7Z"/></svg><h2>Appeal review</h2></div>
+        <div id="appeal-online" class="hidden"></div>
         <dl class="facts" id="appeal-facts"></dl>
         <label for="appeal-note">Decision note (optional)</label><input id="appeal-note" autocomplete="off" placeholder="Why you decided this">
+        <div id="appeal-reply-wrap" class="hidden"><label for="appeal-reply" style="margin-top:10px">Message to the player (optional)</label><input id="appeal-reply" maxlength="500" autocomplete="off" placeholder="Added to the reply you can copy afterwards"></div>
         <label for="appeal-length" style="margin-top:10px">Shorten so it ends</label>
         <select id="appeal-length"><option value="1">1 day from now</option><option value="3">3 days from now</option><option value="7">7 days from now</option><option value="14">14 days from now</option><option value="30">30 days from now</option></select>
         <div class="actions"><button type="button" id="appeal-shorten">Hold to shorten</button><button type="button" id="appeal-lift" class="ghost">Hold to lift ban</button><button type="button" id="appeal-deny" class="danger ghost">Deny appeal</button></div>
@@ -417,6 +428,28 @@ a{color:var(--accent)}
       </div>
       <p class="note" id="del-status"></p>
     </div>
+  </section>
+
+  <section id="all-appeals" class="hidden" aria-labelledby="aa-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg><h2 id="aa-h">All appeals</h2></div>
+    <div class="split" style="margin-bottom:18px">
+      <div>
+        <div class="sec-head"><h2>Link for players</h2></div>
+        <label for="aa-name">Game name players see (optional)</label><input id="aa-name" maxlength="60" autocomplete="off">
+        <label for="aa-link" style="margin-top:12px">Your appeals link</label><input id="aa-link" class="mono" readonly>
+        <div class="actions"><button type="button" id="aa-copy">Copy link</button></div>
+        <p class="note">Your title ID isn't in this link or on the appeals page.</p>
+      </div>
+      <div>
+        <div class="sec-head"><h2>Add appeals</h2></div>
+        <label for="aa-paste">Paste appeal links from Discord</label><textarea id="aa-paste" class="mono" rows="4" style="resize:vertical"></textarea>
+        <div class="actions"><button type="button" id="aa-add" class="ghost">Add appeals</button></div>
+        <p class="note">Or just click an appeal link and it gets added here. You can paste several at once.</p>
+      </div>
+    </div>
+    <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="aa-filter">Show</label><select id="aa-filter"><option value="open">Waiting for review</option><option value="done">Decided</option></select></div></div>
+    <div id="aa-list" style="margin-top:16px"></div>
+    <p class="note">Saved in this browser only. Anyone can type any player ID, so an appeal doesn't prove who wrote it.</p>
   </section>
 
   <section id="activity" aria-labelledby="l-h">
@@ -882,11 +915,14 @@ $("connect").onclick = () => run("Connect", async () => {
   $("bulk").classList.remove("hidden");
   $("history").classList.remove("hidden");
   $("leaderboard").classList.remove("hidden");
+  $("all-appeals").classList.remove("hidden");
   histShown = HIST_PAGE;
   renderHistory();
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
   renderRecent();
+  renderAppealsTab();
+  emptyInbox();
   renderWatchlist();
   loadCatalog();
   if (pendingSharedPid) {
@@ -1204,6 +1240,7 @@ makeHoldToConfirm($("alt-ban"), {
 // --- Appeal review: everything known about the current ban in one place, plus the three possible decisions.
 function activeBans(list) { return (list || []).filter(b => b.Active && (!b.Expires || new Date(b.Expires) > Date.now())); }
 function renderAppeal() {
+  renderSentAppeal();
   const active = activeBans(S.bans);
   $("appeal").classList.toggle("hidden", !S.pid || !active.length);
   if (!S.pid || !active.length) return;
@@ -1228,9 +1265,9 @@ makeHoldToConfirm($("appeal-shorten"), {
     const days = Number($("appeal-length").value), until = Date.now() + days * 86400000;
     const targets = activeBans(S.bans).filter(b => !b.Expires || new Date(b.Expires).getTime() > until);
     if (!targets.length) { alert("This ban already ends sooner than that. Pick a shorter time."); return null; }
-    return { pid: S.pid, days, until, targets, note: appealNote() };
+    return { pid: S.pid, days, until, targets, note: appealNote(), reply: appealReply() };
   },
-  onConfirm: ({ pid, days, until, targets, note }) => run("Shorten ban", async () => {
+  onConfirm: ({ pid, days, until, targets, note, reply }) => run("Shorten ban", async () => {
     const d = await api("/Admin/UpdateBans", { Bans: targets.map(b => ({ BanId: b.BanId, Expires: new Date(until).toISOString(), Permanent: false })) });
     // Trust what PlayFab says it saved, not what was asked for.
     const saved = d.BanData || [];
@@ -1240,16 +1277,18 @@ makeHoldToConfirm($("appeal-shorten"), {
     }
     log("Shortened ban for " + pid + " to end in " + plural(days, "day"), "ok", true);
     record(S.title, "Ban shortened", pid, "Ends in " + plural(days, "day") + (note ? ": " + note : ""), { until });
+    decideAppeals(a => a.pid === pid, "shortened", reply);
     $("appeal-note").value = "";
     if (S.pid === pid) await loadBans();
   })
 });
 makeHoldToConfirm($("appeal-lift"), {
-  canStart: () => ({ pid: S.pid, note: appealNote() }),
-  onConfirm: ({ pid, note }) => run("Lift ban", async () => {
+  canStart: () => ({ pid: S.pid, note: appealNote(), reply: appealReply() }),
+  onConfirm: ({ pid, note, reply }) => run("Lift ban", async () => {
     await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
     log("Lifted ban for " + pid + " after appeal", "ok", true);
     record(S.title, "Unban", pid, "Appeal accepted" + (note ? ": " + note : ""));
+    decideAppeals(a => a.pid === pid, "accepted", reply);
     $("appeal-note").value = "";
     if (S.pid === pid) await loadBans();
   })
@@ -1258,9 +1297,170 @@ $("appeal-deny").onclick = () => run("Deny appeal", async () => {
   const note = appealNote();
   log("Denied appeal from " + S.pid, "warn", true);
   record(S.title, "Appeal denied", S.pid, note);
+  decideAppeals(a => a.pid === S.pid, "denied", appealReply());
   $("appeal-note").value = "";
   renderAppeal();
 });
+
+// --- All appeals. Players fill in appeals.html, which packs their appeal into a link to this page.
+// Opening or pasting that link files it here. Nothing is uploaded anywhere, and it all stays in this browser.
+const APPEAL_MAX = 500, INBOX_KEY = "pfm_appeal_inbox_v1", TAGS_KEY = "pfm_appeal_tags_v1";
+const appealsKey = title => "pfm_appeals_v1:" + title.toUpperCase();
+const readStore = (key, empty) => { try { return JSON.parse(localStorage.getItem(key) || "null") || empty; } catch { return empty; } };
+function writeStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch { throw new Error("this browser's storage is full or blocked."); }
+}
+const getAppeals = title => readStore(appealsKey(title), []);
+const openAppeals = pid => getAppeals(S.title).filter(a => a.status === "open" && (!pid || a.pid === pid));
+const appealReply = () => $("appeal-reply").value.trim();
+const APPEAL_STATUS = { open: ["warn", "Waiting"], accepted: ["ok", "Accepted"], shortened: ["ok", "Ban shortened"], denied: ["bad", "Denied"], closed: ["", "Closed"] };
+const APPEAL_REPLY = { accepted: "Your ban appeal was accepted and your ban has been lifted.", shortened: "Your ban appeal was reviewed and your ban has been shortened.", denied: "Your ban appeal was reviewed and denied.", closed: "Your ban appeal was reviewed and closed." };
+
+// Appeal links are written by strangers, so check every part before keeping any of it.
+function unpackAppeal(code) {
+  try {
+    const bytes = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    const d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!Array.isArray(d) || d[0] !== 1) return null;
+    const [, id, tag, pid, player, contact, message, sent] = d;
+    if (![id, tag, pid, player, contact, message].every(v => typeof v === "string") || !Number.isFinite(sent)) return null;
+    if (!/^[0-9a-f]{16}$/.test(id) || !/^([a-z0-9]{8,24})?$/.test(tag) || !/^[0-9A-F]{14,16}$/.test(pid) || !player.trim() || !message.trim()) return null;
+    return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open" };
+  } catch { return null; }
+}
+const findAppeals = text => [...String(text).matchAll(/#appeal=([\w-]{20,4000})/g)].map(m => unpackAppeal(m[1])).filter(Boolean);
+
+// The tag is a random code that stands in for the title, so the real title ID never leaves this browser.
+function appealTag() {
+  const tags = readStore(TAGS_KEY, {}), title = S.title.toUpperCase();
+  if (!tags[title]) {
+    tags[title] = { tag: [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, "0")).join(""), name: "" };
+    writeStore(TAGS_KEY, tags);
+  }
+  return tags[title];
+}
+const titleForTag = tag => (Object.entries(readStore(TAGS_KEY, {})).find(([, v]) => v.tag === tag) || [])[0];
+
+function fileAppeals(found) {
+  const mine = S.title.toUpperCase(), list = getAppeals(S.title), have = new Set(list.map(a => a.id)), other = [];
+  let added = 0, repeat = 0;
+  for (const a of found) {
+    const owner = a.tag && titleForTag(a.tag);
+    if (owner && owner !== mine) { other.push(a); continue; }
+    if (have.has(a.id)) { repeat++; continue; }
+    have.add(a.id); list.push(a); added++;
+  }
+  // When the list is full, the oldest decided appeals make room first.
+  while (list.length > APPEAL_MAX) { const old = list.findIndex(a => a.status !== "open"); list.splice(old < 0 ? 0 : old, 1); }
+  if (added) writeStore(appealsKey(S.title), list);
+  return { added, repeat, other };
+}
+function reportFiled({ added, repeat, other }) {
+  if (added) log("Added " + plural(added, "appeal"), "ok");
+  if (repeat) log(plural(repeat, "appeal") + (repeat === 1 ? " was" : " were") + " already in the list");
+  if (other.length) log(plural(other.length, "appeal") + " for a different title. Connect that title to see " + (other.length === 1 ? "it" : "them"), "warn");
+  renderAppealsTab(); renderAppeal();
+}
+function renderWaiting() {
+  const n = readStore(INBOX_KEY, []).length;
+  $("aa-waiting").classList.toggle("hidden", !n || !!S.title);
+  $("aa-waiting").textContent = plural(n, "new appeal") + " waiting. Connect to your title to read " + (n === 1 ? "it" : "them") + ".";
+}
+// Appeals opened before connecting wait in an inbox until the right title is connected.
+function emptyInbox() {
+  const inbox = readStore(INBOX_KEY, []);
+  if (S.title && inbox.length) {
+    try { const result = fileAppeals(inbox); writeStore(INBOX_KEY, result.other); reportFiled(result); }
+    catch (e) { log("Couldn't save appeals: " + e.message, "bad"); }
+  }
+  renderWaiting();
+}
+function takeAppealFromAddress() {
+  if (!location.hash.startsWith("#appeal=")) return;
+  const found = findAppeals(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!found.length) { log("That appeal link is broken or cut off. Ask the player to copy it again", "bad"); return; }
+  try {
+    const inbox = readStore(INBOX_KEY, []);
+    if (!inbox.some(a => a.id === found[0].id)) writeStore(INBOX_KEY, [...inbox, found[0]].slice(-100));
+  } catch (e) { log("Couldn't save the appeal: " + e.message, "bad"); return; }
+  emptyInbox();
+  if (S.title) $("all-appeals").scrollIntoView();
+}
+function renderAppealsTab() {
+  if (!S.title) return;
+  const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done";
+  $("appeal-badge").textContent = open;
+  $("appeal-badge").classList.toggle("hidden", !open);
+  try {
+    const t = appealTag(), page = PAGE_URL ? PAGE_URL + "appeals" : new URL("appeals.html", location.href).href;
+    if (document.activeElement !== $("aa-name")) $("aa-name").value = t.name;
+    $("aa-link").value = page + "?" + new URLSearchParams({ t: t.tag, ...(t.name && { game: t.name }) });
+  } catch (e) { $("aa-link").value = ""; }
+  const list = all.filter(a => (a.status !== "open") === done).sort((a, b) => done ? b.decided - a.decided : a.created - b.created);
+  $("aa-list").innerHTML = list.map(a => `<div class="appeal-item"><div class="top-line"><strong>${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
+    <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
+    <p class="appeal-msg">${esc(a.message)}</p>${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}
+    <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
+    || `<p class="note">${done ? "No decided appeals yet." : "No appeals waiting. Share your link with players to get some."}</p>`;
+}
+function renderSentAppeal() {
+  const mine = S.pid ? openAppeals(S.pid) : [];
+  $("appeal-online").classList.toggle("hidden", !mine.length);
+  $("appeal-reply-wrap").classList.toggle("hidden", !mine.length);
+  $("appeal-online").innerHTML = mine.map(a => `<strong>${esc(a.player)} wrote</strong><p class="note" style="margin-top:2px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p><p class="appeal-msg">${esc(a.message)}</p>`).join("");
+}
+function decideAppeals(match, status, reply = "") {
+  const list = getAppeals(S.title), hit = list.filter(a => a.status === "open" && match(a));
+  if (!hit.length) return;
+  hit.forEach(a => Object.assign(a, { status, reply, decided: Date.now() }));
+  try { writeStore(appealsKey(S.title), list); }
+  catch (e) { log("The decision went through, but the appeals list couldn't be saved: " + e.message, "bad"); }
+  $("appeal-reply").value = "";
+  log("Appeal moved to Decided. You can copy a reply for the player there", "ok");
+  renderAppealsTab(); renderSentAppeal();
+}
+$("aa-name").addEventListener("input", () => {
+  const tags = readStore(TAGS_KEY, {}), t = tags[S.title.toUpperCase()];
+  if (!t) return;
+  t.name = $("aa-name").value.trim();
+  writeStore(TAGS_KEY, tags);
+  renderAppealsTab();
+});
+const copyFrom = (btn, text) => {
+  const label = btn.textContent;
+  navigator.clipboard.writeText(text).then(() => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = label; }, 1200); }, () => prompt("Copy this:", text));
+};
+$("aa-copy").onclick = () => {
+  if (S.title.length > 3 && $("aa-name").value.toUpperCase().includes(S.title.toUpperCase())) { alert("The game name has your title ID in it, so players would see it. Change the name first."); return; }
+  copyFrom($("aa-copy"), $("aa-link").value);
+};
+$("aa-add").onclick = () => run("Add appeals", async () => {
+  const found = findAppeals($("aa-paste").value);
+  if (!found.length) throw new Error("No appeal links found. They look like your site's address with #appeal= in them.");
+  const result = fileAppeals(found);
+  if (result.other.length) writeStore(INBOX_KEY, [...readStore(INBOX_KEY, []), ...result.other].slice(-100));
+  $("aa-paste").value = "";
+  reportFiled(result);
+});
+$("aa-filter").onchange = renderAppealsTab;
+$("aa-list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const { review, close, reply, delete: del } = b.dataset;
+  if (review) run("Lookup", async () => {
+    await performLookup(review);
+    const banned = activeBans(S.bans).length > 0;
+    $(banned ? "appeal" : "player").scrollIntoView({ block: banned ? "center" : "start" });
+    if (!banned) log("This player isn't banned right now, so there's nothing to review. You can close the appeal", "warn");
+  });
+  if (close && confirm("Close this appeal without changing any ban?")) decideAppeals(a => a.id === close, "closed");
+  if (reply) { const a = getAppeals(S.title).find(x => x.id === reply); if (a) copyFrom(b, APPEAL_REPLY[a.status] + (a.reply ? "\n\n" + a.reply : "")); }
+  if (del && confirm("Delete this appeal from your list?")) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); renderAppealsTab(); renderAppeal(); });
+});
+window.addEventListener("hashchange", takeAppealFromAddress);
+window.addEventListener("storage", e => { if (e.key === INBOX_KEY && S.title) emptyInbox(); if (S.title && e.key === appealsKey(S.title)) { renderAppealsTab(); renderSentAppeal(); } });
+localStorage.removeItem("pfm_appeals_server_v1"); // left over from an earlier version that used a separate server
 
 // --- Mod leaderboard, counted from the action history. "Wipe finished" is automatic, so it isn't anyone's action.
 const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency"], ["Revoke"], ["Wipe"], ["Ban shortened", "Appeal denied"]];
@@ -1290,6 +1490,7 @@ window.addEventListener("storage", e => {
 
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
+  $("appeal-badge").classList.add("hidden");
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -1300,7 +1501,7 @@ function disconnectAll(message) {
   leaveTitle();
   S.title = ""; S.key = "";
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden");
+  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden"); $("all-appeals").classList.add("hidden");
   $("conn-state").textContent = message;
 }
 $("disconnect").onclick = () => {
@@ -1414,7 +1615,7 @@ async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   leaveViewing(); // release whichever player (if any) we were previously holding a presence slot on
-  if (S.pid !== u.PlayFabId) { ["proof", "strike-reason", "alt-q", "appeal-note", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); } // never carry these to another player
+  if (S.pid !== u.PlayFabId) { ["proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); } // never carry these to another player
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
@@ -1980,6 +2181,9 @@ window.addEventListener("pagehide", () => { leaveActive(); leaveViewing(); });
 window.addEventListener("beforeunload", () => { leaveActive(); leaveViewing(); });
 setInterval(refreshActive, 20000);
 
+renderWaiting();
+takeAppealFromAddress();
+
 // --- Side menu: display only. It watches which sections are visible and never touches the tools themselves.
 (() => {
   const list = $("menu-list"), items = [...list.querySelectorAll("button[data-go]")];
@@ -2017,7 +2221,7 @@ setInterval(refreshActive, 20000);
     $(b.dataset.go).scrollIntoView();
   }));
   const seen = new MutationObserver(sync);
-  ["find", "bulk", "player", "history", "leaderboard"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
+  ["find", "bulk", "player", "history", "leaderboard", "all-appeals"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
   addEventListener("scroll", spy, { passive: true });
   addEventListener("resize", () => { if (current) place(); });
   if (document.fonts) document.fonts.ready.then(() => { if (current) place(); });
