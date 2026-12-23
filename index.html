@@ -181,6 +181,18 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
   .danger-zone{padding:16px}
   [style*="span 2"]{grid-column:auto!important}
 }
+#cmd-open{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent);margin-right:-10px}
+#cmd{width:min(640px,calc(100vw - 24px));margin:12vh auto auto;padding:16px;box-sizing:border-box;max-height:76vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+#cmd::backdrop{background:rgba(4,2,10,.72)}
+#cmd-in{font-size:17px;padding:14px}
+#cmd-list button{display:flex;gap:14px;align-items:baseline;width:100%;padding:9px 12px;margin-top:4px;border:0;background:none;color:var(--ink);text-align:left;font-weight:400}
+#cmd-list button[aria-selected="true"],#cmd-list button:hover{background:rgba(160,110,255,.2)}
+#cmd-list .mono{flex:none;min-width:190px;overflow-wrap:anywhere}
+#cmd-list small{color:var(--mute);font-size:13.5px}
+#cmd-note{white-space:pre-wrap}#cmd-note:empty{display:none}
+#cmd-plan{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#cmd-title{display:block;font-weight:500;font-size:18px;margin-bottom:10px}
+@media(max-width:560px){#cmd-list button{display:block}#cmd-list small{display:block}}
 #sound-toggle{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent)}
 #sound-toggle[aria-pressed="false"]{color:var(--mute)}
 #sound-toggle[aria-pressed="true"] .snd-off,#sound-toggle[aria-pressed="false"] .snd-on{display:none}
@@ -246,9 +258,16 @@ a{color:var(--accent)}
     <button type="button" data-go="leaderboard">Leaderboard</button>
     <button type="button" data-go="stats">Site stats</button>
   </div>
+  <button type="button" id="cmd-open" class="ghost" aria-label="Command bar" title="Command bar (Ctrl K)"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg></button>
   <button type="button" id="sound-toggle" class="ghost" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8.5 8.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div class="live-card"><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
 </nav>
+<dialog id="cmd" aria-label="Command bar">
+  <input id="cmd-in" class="mono" role="combobox" aria-expanded="false" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Type a command" autocomplete="off" spellcheck="false" placeholder="ban NightOwl 7d speed hacks">
+  <div id="cmd-list" role="listbox" aria-label="Suggestions"></div>
+  <p class="note" id="cmd-note" role="status"></p>
+  <div id="cmd-plan" class="hidden"><strong id="cmd-title"></strong><dl class="facts" id="cmd-facts"></dl><button type="button" id="cmd-go">Hold to confirm</button></div>
+</dialog>
 <main class="wrap">
   <div class="top">
   <header class="hero">
@@ -365,6 +384,7 @@ a{color:var(--accent)}
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
+    <div id="evasion" class="card hidden" style="margin-top:14px"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
     <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button><button type="button" id="cf-open" class="ghost">Make case file</button></div>
     <div class="card hidden" id="case-file" style="margin-top:14px">
@@ -517,7 +537,7 @@ a{color:var(--accent)}
     <div class="split" style="margin-bottom:18px">
       <div>
         <div class="sec-head"><h2>Check names</h2></div>
-        <p style="margin:0">Looks for bad words in display names, even with tricks like numbers for letters. Nothing changes until you reset a name.</p>
+        <p style="margin:0">Looks for bad words in display names, even with tricks like numbers for letters. Nothing changes until you reset a name. It also looks for names like the players you've banned.</p>
         <div class="actions"><button type="button" id="nc-all">Check every player</button><button type="button" id="nc-known" class="ghost">Check players I've handled</button><button type="button" id="nc-stop" class="ghost hidden">Stop</button></div>
         <p class="note" id="nc-status" role="status"></p>
         <div id="nc-links" class="actions"></div>
@@ -542,6 +562,12 @@ a{color:var(--accent)}
       <div class="actions" style="margin:0 0 6px;align-items:center"><strong id="nc-count" style="font-weight:500"></strong><button type="button" id="nc-reset-all" class="danger ghost">Hold to reset all</button></div>
       <div id="nc-results"></div>
       <div class="actions hidden" id="nc-pages" style="align-items:center"><button type="button" id="nc-prev" class="ghost">Previous</button><span class="note" id="nc-page" style="margin:0"></span><button type="button" id="nc-next" class="ghost">Next</button></div>
+    </div>
+    <div id="ev-found" class="hidden" style="margin-top:22px">
+      <strong id="ev-count" style="font-weight:500"></strong>
+      <p class="note" style="margin-top:4px">Only a guess from the name. Check the player before you do anything.</p>
+      <div id="ev-results"></div>
+      <div class="actions hidden" id="ev-pages" style="align-items:center"><button type="button" id="ev-prev" class="ghost">Previous</button><span class="note" id="ev-page" style="margin:0"></span><button type="button" id="ev-next" class="ghost">Next</button></div>
     </div>
   </section>
 
@@ -1078,6 +1104,7 @@ $("connect").onclick = () => run("Connect", async () => {
   checkForAppeals();
   renderWatchlist();
   renderTagged();
+  fillEvaderNames();
   renderBackup();
   renderBundles();
   renderNameSettings();
@@ -1165,6 +1192,7 @@ function record(title, type, pid, detail = "", card = {}) {
     histWarned = true;
   }
   renderHistory();
+  if (type === "Ban" || type === "Unban") noteEvader(title, { ...list[list.length - 1], reason: card && card.reason });
   if (["Ban", "Unban", "Ban shortened"].includes(type)) queueBans(title, [pid]);
   if (card && !card.quiet) {
     const name = (known && known.DisplayName) || (list.findLast(e => e.pid === pid && e.name) || {}).name || "";
@@ -2069,7 +2097,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  closeAsk(); clearCopy(); closeBundle(); closeCase(); resetNameCheck();
+  closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); resetNameCheck();
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -2364,23 +2392,24 @@ function renderBundles() {
   }).join("") || `<p class="note" style="margin:0">Save a set of items once, then give the whole thing to any player.</p>`;
   $("bundle-list").querySelectorAll("[data-give]").forEach(btn => makeHoldToConfirm(btn, {
     canStart: () => { const b = getBundles().find(x => x.id === btn.dataset.give); return b && S.pid && !givingBundle ? { title: S.title, pid: S.pid, b, name: nameOf(S.info) } : null; },
-    onConfirm: ({ title, pid, b, name }) => run("Give bundle", async () => {
-      if (givingBundle || S.title !== title) return;
+    onConfirm: x => run("Give bundle", () => giveTo(x))
+  }));
+}
+async function giveTo({ title, pid, b, name }) {
+      if (givingBundle || S.title !== title) throw new Error("Something else is still being given. Try again in a moment.");
       givingBundle = true;
       try {
         // Items already owned may just get more uses added. Undo must never take those away.
         const before = new Set(((await api("/Server/GetUserInventory", { PlayFabId: pid })).Inventory || []).map(i => i.ItemInstanceId));
         const got = await giveBundle(title, pid, b), fresh = got.ids.filter(id => !before.has(id));
         if (got.given.length) {
-          if (fresh.length) S.lastGrant = { pid, instanceIds: [...new Set(fresh)], summary: "bundle " + b.name };
+          if (fresh.length) S.lastGrant = { pid, instanceIds: [...new Set(fresh)], summary: (b.loose ? "" : "bundle ") + b.name };
           log("Gave " + b.name + " to " + (name || pid), got.stopped ? "warn" : "ok", true);
-          record(title, "Grant", pid, "Bundle " + b.name + ": " + got.given.join(", "), { items: got.given, name });
+          record(title, b.loose && !b.items.length ? "Add currency" : "Grant", pid, (b.loose ? "" : "Bundle " + b.name + ": ") + got.given.join(", "), b.loose && !b.items.length ? { name } : { items: got.given, name });
         }
         if (S.pid === pid && S.title === title) { updateUndoVisibility(); await loadInv(); }
         if (got.stopped) throw new Error(got.stopped + "\n\n" + (got.given.length ? "Already given: " + got.given.join(", ") : "Nothing was given."));
       } finally { givingBundle = false; }
-    })
-  }));
 }
 // Gives everything in a bundle and reports exactly what arrived, even if PlayFab stops part way.
 async function giveBundle(title, pid, b) {
@@ -2389,7 +2418,7 @@ async function giveBundle(title, pid, b) {
   try {
     for (let i = 0; i < all.length; i += 25) {
       if (S.title !== title) throw new Error("The title was disconnected.");
-      const part = all.slice(i, i + 25), r = await api("/Server/GrantItemsToUser", { PlayFabId: pid, ItemIds: part, Annotation: "Bundle via PlayFab Manager: " + b.name, ...(b.cat && { CatalogVersion: b.cat }) });
+      const part = all.slice(i, i + 25), r = await api("/Server/GrantItemsToUser", { PlayFabId: pid, ItemIds: part, Annotation: (b.loose ? "Granted via PlayFab Manager" : "Bundle via PlayFab Manager: " + b.name), ...(b.cat && { CatalogVersion: b.cat }) });
       const got = (r.ItemGrantResults || []).filter(g => g.Result !== false && g.ItemInstanceId);
       const left = [...part];
       got.forEach(g => { const at = left.indexOf(g.ItemId); if (at < 0) return; left.splice(at, 1); count[g.ItemId] = (count[g.ItemId] || 0) + 1; }); // PlayFab may also list what was inside a catalog bundle
@@ -2539,23 +2568,24 @@ $("nc-try-list").addEventListener("click", e => {
   $("q").value = b.dataset.pid; $("search").click(); $("player").scrollIntoView();
 });
 const NAMES_PER_PAGE = 5;
-const nameScan = { players: [], found: [], page: 0, busy: false, stop: false };
+const nameScan = { players: [], found: [], page: 0, alike: [], alikePage: 0, busy: false, stop: false };
 const nameStatus = (text, cls = "") => { $("nc-status").textContent = text; $("nc-status").className = "note " + cls; };
 function resetNameCheck() {
-  nameScan.stop = true; nameScan.players = []; nameScan.found = []; nameScan.page = 0; nameRules = null;
+  nameScan.stop = true; nameScan.players = []; nameScan.found = []; nameScan.page = 0; nameScan.alike = []; nameScan.alikePage = 0; nameRules = null;
   nameStatus(""); $("nc-try").value = ""; $("nc-links").innerHTML = ""; $("nc-ids").value = ""; $("nc-file").value = "";
   renderNames();
 }
 function recheckNames() {
   const done = new Map(nameScan.found.filter(p => p.was).map(p => [p.pid, p]));
   nameScan.found = nameScan.players.map(p => done.get(p.pid) || { ...p, word: badNameWord(p.name) }).filter(p => p.word);
+  findAlike();
   renderNames();
 }
 function renderNames() {
   const { found } = nameScan, open = found.filter(p => !p.was).length, pages = Math.max(1, Math.ceil(found.length / NAMES_PER_PAGE));
   nameScan.page = Math.min(nameScan.page, pages - 1);
   const from = nameScan.page * NAMES_PER_PAGE, shown = found.slice(from, from + NAMES_PER_PAGE);
-  renderTry();
+  renderTry(); renderAlike();
   $("nc-found").classList.toggle("hidden", !found.length);
   $("nc-count").textContent = open ? plural(open, "name") + " to look at" : "All done";
   $("nc-reset-all").classList.toggle("hidden", open < 2);
@@ -2697,7 +2727,7 @@ async function scanNames(title, players) {
   if (S.title !== title) return;
   recheckNames();
 const named = done.filter(p => p.name).length;
-  nameStatus(`${halted ? "Stopped. " : ""}Checked ${plural(named, "name")}${done.length > named ? " (" + plural(done.length - named, "player") + " had no name)" : ""}. ${nameScan.found.length ? "" : "No bad names found."}${failed.length ? " Couldn't look up " + plural(failed.length, "player") + "." : ""}`.trim(), nameScan.found.length || failed.length ? "warn" : "ok");
+  nameStatus(`${halted ? "Stopped. " : ""}Checked ${plural(named, "name")}${done.length > named ? " (" + plural(done.length - named, "player") + " had no name)" : ""}. ${nameScan.found.length ? "" : "No bad names found."}${nameScan.alike.length ? " " + plural(nameScan.alike.length, "name") + " like a banned player." : ""}${failed.length ? " Couldn't look up " + plural(failed.length, "player") + "." : ""}`.trim(), nameScan.found.length || failed.length ? "warn" : "ok");
 }
 const nameJob = job => run("Check names", async () => {
   if (nameScan.busy) return;
@@ -2912,7 +2942,7 @@ $("cf-copy").onclick = async () => {
 };
 
 // --- Backup and restore. Only the things listed here ever go in the file, so secret keys and webhooks can't.
-const BACKUP_KEYS = /^pfm_(?:(?:history|strikes|strike_days|alts|appeals|appeals_gone|banpage|tags|bundles|names)_v1:\w{1,40}|(?:appeal_tags|appeal_inbox|recent|notes|watchlist|admin_name|sound)_v1)$/;
+const BACKUP_KEYS = /^pfm_(?:(?:history|strikes|strike_days|alts|appeals|appeals_gone|banpage|tags|bundles|names|evasion)_v1:\w{1,40}|(?:appeal_tags|appeal_inbox|recent|notes|watchlist|admin_name|sound)_v1)$/;
 const BACKUP_TEXT = /^pfm_(?:strike_days_v1:|admin_name_v1$|sound_v1$)/, BACKUP_LISTS = /^pfm_(?:history|alts|appeals|appeals_gone|bundles)_v1:|^pfm_appeal_inbox_v1$/;
 const LAST_BACKUP = "pfm_last_backup_v1";
 const backupKeys = () => Object.keys(localStorage).filter(k => BACKUP_KEYS.test(k));
@@ -2986,6 +3016,365 @@ $("bk-undo").onclick = () => run("Undo load", async () => {
   afterSwap("Put back what was here before.");
 });
 renderBackup();
+
+// --- Ban evasion watch: remembers the names of banned players and points out accounts with a name like theirs.
+const evasionKey = title => "pfm_evasion_v1:" + title.toUpperCase();
+const EVADERS_MAX = 2000;
+// Older entries only say the length in words, like "(48h)" or "(7 days)".
+function banEnd(e) {
+  const m = /(\d+)\s?(h|hour|day)s?\)?$/.exec(e.detail || "");
+  return m ? e.t + m[1] * (m[2] === "day" ? 24 : 1) * 3600000 : 0;
+}
+const banWhy = e => (e.reason || (/^(?:Bulk: )?reason "([\s\S]*)", [^"]*$/.exec(e.detail || "") || [])[1] || (e.detail || "").replace(/^(Alt group|Bulk): /, "").replace(/ \([^()]*\)$/, "")).slice(0, 200);
+function getEvasion(title) {
+  const saved = readStore(evasionKey(title), null);
+  if (saved) return { banned: {}, ok: [], ...saved };
+  const x = { banned: {}, ok: [] }; // first time: start from the bans already in this browser's history
+  for (const e of getHistory(title)) {
+    if (e.type === "Ban") x.banned[e.pid] = { names: e.name ? [e.name] : [], t: e.t, until: banEnd(e), why: banWhy(e) };
+    if (e.type === "Unban") delete x.banned[e.pid];
+  }
+  return x;
+}
+let evasionList = null; // worked out names, rebuilt after any change
+function saveEvasion(title, x) {
+  const all = Object.entries(x.banned);
+  if (all.length > EVADERS_MAX) x.banned = Object.fromEntries(all.sort((a, b) => b[1].t - a[1].t).slice(0, EVADERS_MAX));
+  evasionList = null;
+  try { writeStore(evasionKey(title), x); } catch (e) { log("Couldn't save the ban evasion list: " + e.message, "bad"); }
+}
+const addName = (names, name) => name && !names.includes(name) ? [name, ...names].slice(0, 5) : names;
+function noteEvader(title, e) {
+  const x = getEvasion(title), old = x.banned[e.pid];
+  if (e.type === "Unban") delete x.banned[e.pid];
+  else x.banned[e.pid] = { names: addName(old ? old.names : [], e.name), t: e.t, until: banEnd(e), why: banWhy(e) };
+  saveEvasion(title, x);
+}
+// PlayFab's ban list is the truth, so every lookup puts the saved entry right.
+function syncEvader(title, pid, bans) {
+  const x = getEvasion(title), old = x.banned[pid], active = activeBans(bans);
+  if (!active.length) { if (old) { delete x.banned[pid]; saveEvasion(title, x); } return; }
+  const last = active.reduce((a, b) => new Date(b.Created) > new Date(a.Created) ? b : a);
+  const next = { names: addName(old ? old.names : [], S.pid === pid ? nameOf(S.info) : ""), t: new Date(last.Created).getTime() || Date.now(), until: active.some(b => !b.Expires) ? 0 : Math.max(...active.map(b => new Date(b.Expires).getTime())), why: (last.Reason || "").slice(0, 200) };
+  if (JSON.stringify(next) !== JSON.stringify(old)) { x.banned[pid] = next; saveEvasion(title, x); }
+}
+let fillingNames = false;
+async function fillEvaderNames() { // bulk bans only have an ID, so fetch those names once
+  const title = S.title;
+  if (fillingNames) return;
+  fillingNames = true;
+  try {
+    for (const pid of Object.entries(getEvasion(title).banned).filter(([, b]) => !b.names.length && !b.noName).map(([p]) => p).slice(0, 100)) {
+      if (S.title !== title) return;
+      let name = "", failed = false;
+      try { name = nameOf((await api("/Admin/GetUserAccountInfo", { PlayFabId: pid })).UserInfo); } catch { failed = true; }
+      const x = getEvasion(title), b = x.banned[pid];
+      if (b && !failed) { b.names = addName(b.names, name); if (!name) b.noName = true; saveEvasion(title, x); }
+      await new Promise(r => setTimeout(r, 250));
+    }
+  } finally { fillingNames = false; }
+}
+// Boils a name down to its core: "xX_N1ghtOwl2_Xx" and "NightOwl" come out the same.
+const coreLetters = s => plainLetters(s).replace(/[^\p{L}\p{N}]/gu, "").replace(/l/g, "i").replace(/(.)\1+/gu, "$1");
+const EXTRA_START = ["x", "the", "its", "im", "mr", "not", "real"].map(coreLetters), EXTRA_END = ["x", "alt", "alts", "new", "real", "yt", "ttv", "vr", "two", "second", "is", "back", "again", "main", "backup"].map(coreLetters);
+const PLAIN_NAMES = new Set(["player", "guest", "user", "gorilla", "monkey", "unknown", "null", "none", "noname", "test", "admin", "username"].map(coreLetters));
+function nameCore(name) {
+  let s = coreLetters(String(name).replace(/<[^<>]*>/g, "").replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").replace(/\p{N}+(?=[^\p{L}\p{N}]*x+$)/iu, ""));
+  for (let again = true; again;) {
+    again = false;
+    for (const e of EXTRA_START) if (s.startsWith(e) && s.length - e.length >= 4) { s = s.slice(e.length); again = true; }
+    for (const e of EXTRA_END) if (s.endsWith(e) && s.length - e.length >= 4) { s = s.slice(0, -e.length); again = true; }
+    const n = s.replace(/\d+$/, ""); if (n !== s && n.length >= 4) { s = n; again = true; }
+  }
+  return s;
+}
+const letterMask = s => { let m = 0; for (let i = 0; i < s.length; i++) m |= 1 << (s.charCodeAt(i) & 31); return m; };
+const bitsIn = n => { let c = 0; while (n) { n &= n - 1; c++; } return c; };
+function within(a, b, most) { // are two words at most this many typos apart?
+  if (Math.abs(a.length - b.length) > most) return false;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) { next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (next[j] < low) low = next[j]; }
+    if (low > most) return false;
+    row = next;
+  }
+  return row[b.length] <= most;
+}
+function evaders() {
+  if (evasionList && evasionList.title === S.title) return evasionList;
+  const x = getEvasion(S.title), prefix = coreLetters(getNameSettings().prefix), exact = new Map(), core = new Map(), put = (m, k, v) => m.set(k, [...(m.get(k) || []), v]);
+  for (const [pid, b] of Object.entries(x.banned)) for (const name of b.names) {
+    const one = { pid, name, ...b }, k = nameCore(name);
+    if (PLAIN_NAMES.has(k) || k === prefix) continue; // "Player48213" says nothing about who someone is
+    put(exact, name.trim().toLowerCase(), one);
+    if (k.length >= 4) put(core, k, one);
+  }
+  return evasionList = { title: S.title, banned: x.banned, ok: new Set(x.ok), exact, core, cores: [...core].map(([c, list]) => ({ c, list, mask: letterMask(c) })) };
+}
+function evadersLike(name, pid) {
+  if (!name || !S.title) return [];
+  const { exact, core, cores, ok, banned } = evaders(), hits = new Map(), now = Date.now(), linked = new Set(altsOf(pid).map(a => a.pid));
+  if (banned[pid] && (!banned[pid].until || banned[pid].until > now)) return [];
+  const add = (list, how) => (list || []).forEach(b => { if (b.pid !== pid && !hits.has(b.pid) && !linked.has(b.pid) && !ok.has(pid + "|" + b.pid) && (!b.until || b.until > now)) hits.set(b.pid, { ...b, how }); });
+  add(exact.get(name.trim().toLowerCase()), "Same name");
+  const k = nameCore(name);
+  if (k.length >= 4) {
+    add(core.get(k), "Almost the same name");
+    const mask = letterMask(k);
+    for (const { c, list, mask: m } of cores) {
+      if (c === k) continue;
+      const short = Math.min(c.length, k.length), most = short >= 10 ? 2 : 1;
+      if ((c.length >= 7 && k.length > c.length && (k.startsWith(c) || k.endsWith(c))) || (short >= 6 && Math.abs(c.length - k.length) <= most && bitsIn(m ^ mask) <= most * 2 && within(c, k, most))) add(list, "Similar name");
+    }
+  }
+  return [...hits.values()];
+}
+const evaderLine = b => `${esc(b.how)} as <strong style="font-weight:500">${esc(b.name)}</strong>, banned ${esc(new Date(b.t).toLocaleDateString([], { dateStyle: "medium" }))}${b.why ? " for: " + esc(b.why) : ""}.`;
+function notSame(pid, banned) {
+  const x = getEvasion(S.title); x.ok = [...new Set([...x.ok, pid + "|" + banned])].slice(-3000);
+  saveEvasion(S.title, x);
+  findAlike(); renderAlike();
+  if (S.info) renderRiskFlags();
+}
+function renderEvasion() {
+  const list = S.info && !activeBans(S.bans).length ? evadersLike(nameOf(S.info), S.pid) : [], made = S.info && S.info.Created ? new Date(S.info.Created).getTime() : 0;
+  $("evasion").classList.toggle("hidden", !list.length);
+  $("evasion").innerHTML = !list.length ? "" : `<div class="sec-head"><h2>Could be a banned player coming back</h2></div><p class="note" style="margin:0">Only a guess from the name. Check before you ban.</p>`
+    + list.slice(0, 5).map(b => `<div class="appeal-item"><p style="margin:0;overflow-wrap:anywhere">${evaderLine(b)}${made > b.t ? ` <span class="warn">This account was made after that ban.</span>` : ""}</p>
+      <div class="actions"><button type="button" class="ghost" data-ev-open="${esc(b.pid)}">Open ${esc(clip(b.name, 30))}</button><button type="button" class="ghost" data-ev-link="${esc(b.pid)}">Link as alt</button><button type="button" class="ghost" data-ev-ok="${esc(b.pid)}">Not the same person</button></div></div>`).join("");
+}
+$("evasion").addEventListener("click", e => {
+  const b = e.target.closest("button"), { evOpen, evLink, evOk } = b ? b.dataset : {};
+  if (evOpen) { $("q").value = evOpen; $("search").click(); }
+  if (evOk) notSame(S.pid, evOk);
+  if (evLink) run("Link alt", async () => { await linkAlt(evLink); renderRiskFlags(); });
+});
+function findAlike() {
+  nameScan.alike = S.title ? nameScan.players.map(p => ({ ...p, like: p.name ? evadersLike(p.name, p.pid) : [] })).filter(p => p.like.length) : [];
+}
+function renderAlike() {
+  const list = nameScan.alike, pages = Math.max(1, Math.ceil(list.length / NAMES_PER_PAGE));
+  nameScan.alikePage = Math.min(nameScan.alikePage, pages - 1);
+  const from = nameScan.alikePage * NAMES_PER_PAGE, shown = list.slice(from, from + NAMES_PER_PAGE);
+  $("ev-found").classList.toggle("hidden", !list.length);
+  $("ev-count").textContent = plural(list.length, "name") + " like a banned player";
+  $("ev-pages").classList.toggle("hidden", pages < 2);
+  $("ev-page").textContent = `${from + 1} to ${from + shown.length} of ${list.length}`;
+  $("ev-prev").disabled = !nameScan.alikePage; $("ev-next").disabled = nameScan.alikePage >= pages - 1;
+  $("ev-results").innerHTML = shown.map(p => `<div class="appeal-item"><div class="top-line"><strong>${esc(p.name)}</strong><span class="mono">${esc(p.pid)}</span></div><p class="note" style="margin-top:4px;overflow-wrap:anywhere">${evaderLine(p.like[0])}${p.like.length > 1 ? ` And ${p.like.length - 1} more.` : ""}</p>
+    <div class="actions"><button type="button" class="ghost" data-open="${esc(p.pid)}">Open player</button><button type="button" class="ghost" data-same="${esc(p.pid)}">Not the same person</button></div></div>`).join("");
+}
+$("ev-prev").onclick = () => { nameScan.alikePage--; renderAlike(); };
+$("ev-next").onclick = () => { nameScan.alikePage++; renderAlike(); };
+$("ev-results").addEventListener("click", e => {
+  const b = e.target.closest("button"), { open, same } = b ? b.dataset : {}, p = nameScan.alike.find(x => x.pid === (open || same));
+  if (!p) return;
+  if (open) { $("q").value = open; $("search").click(); $("player").scrollIntoView(); }
+  if (same) p.like.forEach(l => notSame(p.pid, l.pid));
+});
+
+// --- Command bar. Anything that changes a player is looked up and shown first, then held to confirm.
+const COMMANDS = [
+  ["ban", "ban NightOwl 7d speed hacks", "Leave out the length for a permanent ban"],
+  ["unban", "unban NightOwl", "Lift every ban"],
+  ["strike", "strike NightOwl spamming", "Add a strike"],
+  ["give", "give NightOwl sword x5", "Give an item or a bundle"],
+  ["money", "money NightOwl 500 GM", "Add currency"],
+  ["tag", "tag NightOwl Tester", "Add a tag"],
+  ["find", "find NightOwl", "Open a player"],
+  ["case", "case NightOwl", "Make a case file"],
+  ["go", "go appeals", "Jump to a section"]
+];
+const SECTIONS = Object.fromEntries([...document.querySelectorAll("#menu-list [data-go]")].map(b => [b.firstChild.textContent.trim().toLowerCase(), b]));
+const HOURS = { h: 1, d: 24, w: 168, m: 720, y: 8760 };
+const LENGTH = /^(\d{1,5})\s*(h|hrs?|hours?|d|days?|w|wks?|weeks?|mo|months?|y|yrs?|years?)(?=\s|$)/i, FOREVER = /^(perm|perma|permanent|permanently|forever)(?=\s|$)/i;
+let cmdPlan = null, cmdTurn = 0, cmdPick = -1, cmdBusy = false;
+const cmdIds = new Map(); // names chosen from the list, so the right account is used even if two share a name
+const cmdSay = (text, cls = "") => { $("cmd-note").textContent = text; $("cmd-note").className = "note " + cls; };
+function clearPlan() { cmdTurn++; cmdPlan = null; $("cmd-plan").classList.add("hidden"); }
+function closeCmd() { if (cmdBusy) return; clearPlan(); if ($("cmd").open) $("cmd").close(); }
+function openCmd() {
+  if ($("cmd").open) return $("cmd-in").select();
+  clearPlan(); $("cmd-in").value = ""; cmdSay(S.title ? "" : "Connect to your title first to use most commands.");
+  cmdIds.clear(); $("cmd").showModal(); suggest(); $("cmd-in").focus();
+}
+$("cmd-open").onclick = openCmd;
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+});
+$("cmd").addEventListener("click", e => { if (e.target === $("cmd")) closeCmd(); }); // the dark area around it
+$("cmd").addEventListener("cancel", e => { if (cmdBusy) e.preventDefault(); });
+$("cmd").addEventListener("close", () => { if (!cmdBusy) clearPlan(); });
+function seenPlayers() {
+  const t = S.title, map = new Map();
+  if (!t) return [];
+  [...(getRecent()[t] || []), ...(getWatchlist()[t] || []), ...getHistory(t).slice().reverse(), ...Object.entries(getPlayerTags()).map(([pid, p]) => ({ pid, name: p.name }))].forEach(p => { if (p.pid && p.name && !map.has(p.pid)) map.set(p.pid, p.name); });
+  return [...map].map(([pid, name]) => ({ pid, name }));
+}
+function suggest() {
+  const text = $("cmd-in").value, [, word, gap] = text.match(/^\s*(\S*)(\s*)/), cmd = word.toLowerCase(), rest = text.replace(/^\s*\S*\s*/, "");
+  let list = [];
+  if (!gap) list = COMMANDS.filter(c => c[0].startsWith(cmd)).map(([name, example, hint]) => ({ show: example, hint, put: name + " " }));
+  else if (cmd === "go") list = Object.entries(SECTIONS).filter(([n, b]) => n.includes(rest.toLowerCase()) && !b.disabled).map(([n]) => ({ show: n, hint: "", put: "go " + n }));
+  else if (COMMANDS.some(c => c[0] === cmd)) {
+    const typing = /^"([^"]*)$|^([^"\s]*)$/.exec(rest);
+    if (typing) {
+      const q = (typing[1] || typing[2] || "").toLowerCase();
+      if (S.pid && "this".startsWith(q)) list.push({ show: "this", hint: nameOf(S.info) || S.pid, put: cmd + " this " });
+      seenPlayers().filter(p => p.name.toLowerCase().includes(q)).slice(0, 6).forEach(p => list.push({ show: p.name, hint: p.pid, put: cmd + " " + (p.name.includes('"') ? p.pid : /\s/.test(p.name) ? `"${p.name}"` : p.name) + " ", pick: p }));
+    } else if (cmd === "give") {
+      const [, who, what] = rest.match(/^("[^"]*"|\S+)\s+(.*)$/) || [];
+      if (who) getBundles().filter(b => b.name.toLowerCase().includes(what.toLowerCase()) && b.name !== what).slice(0, 6).forEach(b => list.push({ show: b.name, hint: bundleText(b), put: cmd + " " + who + " " + b.name }));
+    }
+  }
+  cmdPick = -1;
+  suggest.list = list;
+  $("cmd-in").setAttribute("aria-expanded", String(!!list.length)); $("cmd-in").removeAttribute("aria-activedescendant");
+  $("cmd-list").innerHTML = list.map((x, i) => `<button type="button" role="option" tabindex="-1" id="cmd-o${i}" aria-selected="false" data-i="${i}"><span class="mono">${esc(x.show)}</span><small>${esc(clip(x.hint, 80))}</small></button>`).join("");
+}
+function pickSuggestion(i) {
+  const x = suggest.list[i]; if (!x) return;
+  if (x.pick) cmdIds.set(x.pick.name.toLowerCase(), x.pick.pid);
+  $("cmd-in").value = x.put; $("cmd-in").focus();
+  clearPlan(); cmdSay(""); suggest();
+}
+$("cmd-list").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) pickSuggestion(Number(b.dataset.i)); });
+$("cmd-in").addEventListener("input", () => { clearPlan(); cmdSay(""); suggest(); });
+$("cmd-in").addEventListener("keydown", e => {
+  const n = suggest.list.length;
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) {
+    e.preventDefault();
+    cmdPick = e.key === "ArrowDown" ? (cmdPick + 1) % n : (cmdPick <= 0 ? n : cmdPick) - 1;
+    [...$("cmd-list").children].forEach((b, i) => b.setAttribute("aria-selected", i === cmdPick));
+    $("cmd-in").setAttribute("aria-activedescendant", "cmd-o" + cmdPick);
+    $("cmd-list").children[cmdPick].scrollIntoView({ block: "nearest" });
+  }
+  if (e.key === "Tab" && !e.shiftKey && n && $("cmd-in").value.trim()) { e.preventDefault(); pickSuggestion(Math.max(0, cmdPick)); }
+  if (e.key === "Enter") { e.preventDefault(); if (e.repeat || cmdBusy) return; if (cmdPick >= 0) pickSuggestion(cmdPick); else checkCommand(); }
+});
+// Works out what a command means. Throws a plain explanation when it isn't clear, and never guesses.
+function readCommand(text) {
+  const [, word = "", rest = ""] = text.trim().match(/^(\S+)\s*([\s\S]*)$/) || [], cmd = word.toLowerCase(), known = COMMANDS.find(c => c[0] === cmd);
+  if (!word) throw new Error("Type a command, like " + COMMANDS[0][1]);
+  if (!known) throw new Error("There's no command called " + word + ". Try " + COMMANDS.map(c => c[0]).join(", ") + ".");
+  if (cmd === "go") return { cmd, where: rest.trim().toLowerCase() };
+  if (!S.title) throw new Error("Connect to your title first.");
+  const m = rest.match(/^"([^"]+)"\s*([\s\S]*)$/) || rest.match(/^([^"\s]\S*)\s*([\s\S]*)$/);
+  if (!m) throw new Error("Say which player, like " + known[1]);
+  const who = m[1].trim(); let left = m[2].trim();
+  const out = { cmd, who, pid: who.toLowerCase() === "this" ? S.pid : cmdIds.get(who.toLowerCase()) };
+  if (who.toLowerCase() === "this" && !S.pid) throw new Error("No player is open right now.");
+  if (cmd === "ban") {
+    const len = left.match(LENGTH), forever = left.match(FOREVER);
+    out.hours = 0;
+    if (len) { out.hours = Number(len[1]) * HOURS[len[2][0].toLowerCase()]; left = left.slice(len[0].length).trim(); if (!out.hours || out.hours > 876000) throw new Error("That ban length doesn't work. Try 12h, 7d, 2w or perm."); }
+    else if (forever) left = left.slice(forever[0].length).trim();
+    else if (/^\d+\s*(m|mins?|minutes?|s|secs?)(\s|$)/i.test(left)) throw new Error("Bans have to be at least 1 hour. Try 1h.");
+    else {
+      const late = left.split(/\s+/).find((w, i, all) => LENGTH.test(all.slice(i).join(" ")) || FOREVER.test(w));
+      if (late) throw new Error('Put the length right after the player, like ban ' + (/\s/.test(who) ? `"${who}"` : who) + ' 7d speed hacks. If the name has spaces, put it in "quotes".');
+    }
+    const link = left.match(/(?:^|\s)(https?:\/\/\S+)$/i);
+    if (link) { out.proof = cleanLink(link[1]); if (!out.proof) throw new Error("That proof link doesn't look right."); left = left.slice(0, link.index).trim(); }
+    out.reason = left || "Banned by admin";
+  } else if (cmd === "strike") {
+    if (!left) throw new Error("Say what happened, like " + known[1]);
+    out.reason = left;
+  } else if (cmd === "money") {
+    const a = left.match(/^\+?([\d,]+)\s+([A-Za-z0-9]{2})$/) || (left.match(/^([A-Za-z]{2})\s+\+?([\d,]+)$/) || []).map((x, i, all) => i ? all[3 - i] : x);
+    const n = a && a[1] ? Number(a[1].replace(/,/g, "")) : 0;
+    if (!n || n > 2147483647) throw new Error("Write the amount and the currency code, like " + known[1]);
+    out.b = { loose: true, name: "+" + n.toLocaleString() + " " + a[2].toUpperCase(), items: [], coins: [[a[2].toUpperCase(), n]], cat: "" };
+  } else if (cmd === "give") {
+    if (!left) throw new Error("Say what to give, like " + known[1]);
+    const bundle = getBundles().find(b => b.name.toLowerCase() === left.toLowerCase());
+    if (bundle) out.b = bundle;
+    else {
+      const [, what, n = "1"] = left.match(/^(.*?)(?:\s+[x×*]\s*(\d+))?$/i), low = what.toLowerCase(), hits = S.catalog.filter(c => c.ItemId.toLowerCase() === low || (c.DisplayName || "").toLowerCase() === low), item = hits.find(c => c.ItemId === what) || hits[0];
+      if (new Set(hits.map(c => c.ItemId)).size > 1 && !hits.some(c => c.ItemId === what)) throw new Error("More than one item is called " + what + ". Use its item ID: " + [...new Set(hits.map(c => c.ItemId))].slice(0, 5).join(", "));
+      if (S.catalog.length && !item) throw new Error("There's no bundle or item called " + what + ".");
+      if (!item && /\s/.test(what)) throw new Error("Use the item's ID, or the exact name of a bundle.");
+      if (!(Number(n) >= 1 && Number(n) <= 100)) throw new Error("Use an amount from 1 to 100.");
+      const id = item ? item.ItemId : what;
+      out.b = { loose: true, name: id + (n > 1 ? " ×" + Number(n) : ""), items: [[id, Number(n)]], coins: [], cat: $("cat").value.trim() };
+    }
+  } else if (cmd === "tag") {
+    if (!left) throw new Error("Say which tag, like " + known[1]);
+    if (left.length > 24) throw new Error("Tags can be up to 24 letters.");
+    out.tag = left;
+  } else if (left) throw new Error('That has something extra after the player. If the name has spaces, put it in "quotes".');
+  return out;
+}
+async function openFor(title, pid) {
+  if (S.title !== title) throw new Error("The title was disconnected.");
+  await performLookup(pid);
+  if (S.pid !== pid || S.title !== title) throw new Error("Another player was opened, so nothing was done. Try again.");
+}
+async function checkCommand() {
+  clearPlan(); const turn = cmdTurn, title = S.title;
+  try {
+    const c = readCommand($("cmd-in").value);
+    if (c.cmd === "go") {
+      const hit = Object.entries(SECTIONS).filter(([n]) => n === c.where)[0] || Object.entries(SECTIONS).filter(([n]) => c.where && n.includes(c.where))[0];
+      if (!hit) throw new Error("Pick a section: " + Object.keys(SECTIONS).join(", ") + ".");
+      if (hit[1].disabled) throw new Error(S.title ? "Open a player first." : "Connect to your title first.");
+      closeCmd(); hit[1].click(); return;
+    }
+    cmdSay("Finding the player…"); $("cmd-list").innerHTML = ""; suggest.list = [];
+    let u;
+    try { u = await lookup(c.pid || c.who); }
+    catch (e) { throw new Error(/not found/i.test(e.message) ? `Couldn't find a player called ${c.who}. If the name has spaces, put it in "quotes".` : e.message); }
+    if (turn !== cmdTurn || S.title !== title) return;
+    const pid = u.PlayFabId, name = nameOf(u), called = name || pid;
+    if (["find", "case", "tag"].includes(c.cmd)) {
+      await openFor(title, pid);
+      if (c.cmd === "tag") { $("tag-new").value = c.tag; await $("tag-add").onclick(); $("tag-new").value = ""; }
+      closeCmd(); $("player").scrollIntoView();
+      if (c.cmd === "case") { await $("cf-open").onclick(); $("case-file").scrollIntoView({ block: "center" }); }
+      return;
+    }
+    const active = activeBans((await api("/Admin/GetUserBans", { PlayFabId: pid })).BanData);
+    if (turn !== cmdTurn || S.title !== title) return;
+    if (c.cmd === "unban" && !active.length) throw new Error(called + " isn't banned.");
+    const user = u.Username && u.Username !== name ? `, username ${esc(u.Username)}` : "", facts = [["Player", `${esc(name || "No display name")}${user} <span class="mono">${esc(pid)}</span>`]];
+    if (active.length) facts.push([c.cmd === "unban" ? "Banned for" : "Right now", c.cmd === "unban" ? esc(active.map(b => b.Reason || "no reason").join("; ")) : `<span class="bad">Already banned</span>`]);
+    if (c.cmd === "ban") {
+      facts.push(["Length", c.hours ? esc(banLength(c.hours)) : `<span class="bad">Permanent</span>`]);
+      if (c.hours) facts.push(["Ends", esc(new Date(Date.now() + c.hours * 3600000).toLocaleString())]);
+      facts.push(["Reason", esc(c.reason)]); if (c.proof) facts.push(["Proof", esc(c.proof)]);
+    }
+    if (c.cmd === "strike") facts.push(["What happened", esc(c.reason)], ["Strikes after", String(activeStrikes(title, pid).length + 1)]);
+    if (c.b) facts.push([c.b.loose ? "Give" : "Bundle", esc(c.b.loose ? bundleText(c.b) : c.b.name + ": " + bundleText(c.b))]);
+    cmdPlan = { ...c, title, pid, name };
+    $("cmd-title").textContent = { ban: "Ban ", unban: "Unban ", strike: "Give a strike to ", give: "Give items to ", money: "Give currency to " }[c.cmd] + called;
+    $("cmd-facts").innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    $("cmd-plan").classList.remove("hidden"); cmdSay(""); $("cmd-go").focus();
+  } catch (e) { if (turn === cmdTurn) cmdSay(e.message, "bad"); }
+}
+makeHoldToConfirm($("cmd-go"), {
+  canStart: () => cmdBusy ? null : cmdPlan,
+  onConfirm: async p => {
+    if (cmdPlan !== p) return; // the text was changed or the bar was closed
+    cmdBusy = true; $("cmd-in").disabled = true;
+    const called = p.name || p.pid; let done = "", bad = "";
+    try {
+      await openFor(p.title, p.pid);
+      if (p.cmd === "ban") { await banPlayer({ pid: p.pid, reason: p.reason, hours: p.hours, proof: p.proof || "" }); done = "Banned " + called + (p.hours ? " for " + banLength(p.hours).toLowerCase() : " permanently") + "."; }
+      if (p.cmd === "unban") { await unbanPlayer(p.pid); done = "Unbanned " + called + "."; }
+      if (p.cmd === "strike") {
+        const before = (getStrikes(p.title)[p.pid] || []).length;
+        $("strike-reason").value = p.reason; await $("strike-add").onclick();
+        if ((getStrikes(p.title)[p.pid] || []).length <= before) throw new Error("The strike wasn't saved.");
+        done = "Gave " + called + " a strike.";
+      }
+      if (p.b) { await giveTo({ title: p.title, pid: p.pid, b: p.b, name: p.name }); done = "Gave " + p.b.name + " to " + called + "."; }
+    } catch (e) { bad = e.message; log("Command failed: " + e.message, "bad"); }
+    cmdBusy = false; $("cmd-in").disabled = false; clearPlan();
+    if (bad) cmdSay(bad, "bad"); else { $("cmd-in").value = ""; cmdSay(done, "ok"); }
+    suggest(); if ($("cmd").open) $("cmd-in").focus();
+  }
+});
 
 // --- Copy inventory: gives another account the same items. Checked first, so nothing is sent until the numbers are on screen.
 let copyPlan = null, copying = false;
@@ -3085,7 +3474,7 @@ makeHoldToConfirm($("ci-go"), {
 // beyond pattern-matching account age, ban history, and linked accounts. Signals, not verdicts.
 function renderRiskFlags() {
   const u = S.info;
-  if (!u) { $("risk-flags").innerHTML = ""; return; }
+  if (!u) { $("risk-flags").innerHTML = ""; $("evasion").classList.add("hidden"); return; }
   const now = Date.now();
   const ageDays = u.Created ? (now - new Date(u.Created).getTime()) / 86400000 : null;
   const bans = S.bans || [];
@@ -3118,10 +3507,12 @@ function renderRiskFlags() {
   }
   const badWord = badNameWord(nameOf(u));
   if (badWord) flags.push({ level: "bad", text: "Bad word in name" });
+  if (evadersLike(nameOf(u), S.pid).length && !activeBan) flags.push({ level: "warn", text: "Name looks like a banned player" });
   if (!flags.length && ageDays !== null && ageDays > 90) {
     flags.push({ level: "ok", text: "Established account, no ban history" });
   }
 
+  renderEvasion();
   $("risk-flags").innerHTML = flags.map(f => `<span class="status ${f.level}">${esc(f.text)}</span>`).join("");
 }
 
@@ -3182,6 +3573,7 @@ async function loadBans() {
   const pid = S.pid, title = S.title, d = await api("/Admin/GetUserBans", { PlayFabId: pid });
   noteBans(title, pid, d.BanData);
   S.bans = d.BanData || [];
+  syncEvader(title, pid, S.bans);
   const now = Date.now();
   const active = activeBans(S.bans);
   $("banstate").innerHTML = active.length
@@ -3247,25 +3639,26 @@ function readBanForm() {
 }
 makeHoldToConfirm($("ban"), {
   canStart: () => { const form = readBanForm(); return form && { pid: S.pid, ...form }; },
-  onConfirm: ({ pid, reason, hours, proof }) => run("Ban", async () => {
-    const ban = { PlayFabId: pid, Reason: reason };
-    if (hours > 0) ban.DurationInHours = hours;
-    await api("/Admin/BanUsers", { Bans: [ban] });
-    log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn", true);
-    record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"), { reason, hours, proof, priorBans: S.pid === pid ? S.bans.length : undefined });
-    $("proof").value = "";
-    await loadBans();
-  })
+  onConfirm: x => run("Ban", async () => { await banPlayer(x); $("proof").value = ""; })
 });
+async function banPlayer({ pid, reason, hours, proof }) {
+  const ban = { PlayFabId: pid, Reason: reason };
+  if (hours > 0) ban.DurationInHours = hours;
+  await api("/Admin/BanUsers", { Bans: [ban] });
+  log("Banned " + pid + (hours > 0 ? " for " + hours + "h" : " permanently") + ": " + reason, "warn", true);
+  record(S.title, "Ban", pid, reason + (hours > 0 ? " (" + hours + "h)" : " (permanent)"), { reason, hours, proof, priorBans: S.pid === pid ? S.bans.length : undefined });
+  await loadBans();
+}
+async function unbanPlayer(pid) {
+  await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
+  log("Unbanned " + pid, "ok", true);
+  record(S.title, "Unban", pid);
+  await loadBans();
+}
 
 makeHoldToConfirm($("unban"), {
   canStart: () => S.pid,
-  onConfirm: pid => run("Unban", async () => {
-    await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
-    log("Unbanned " + pid, "ok", true);
-    record(S.title, "Unban", pid);
-    await loadBans();
-  })
+  onConfirm: pid => run("Unban", () => unbanPlayer(pid))
 });
 
 function updateUndoVisibility() {
