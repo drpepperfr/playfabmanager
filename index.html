@@ -490,6 +490,9 @@ a{color:var(--accent)}
         <div class="actions"><button type="button" id="nc-all">Check every player</button><button type="button" id="nc-known" class="ghost">Check players I've handled</button><button type="button" id="nc-stop" class="ghost hidden">Stop</button></div>
         <p class="note" id="nc-status" role="status"></p>
         <div id="nc-links" class="actions"></div>
+        <label for="nc-try" style="margin-top:16px">Try a name, or search the names you checked</label><input id="nc-try" maxlength="60" autocomplete="off">
+        <p class="note" id="nc-try-note" role="status"></p>
+        <div id="nc-try-list" class="actions" style="margin-top:8px"></div>
         <details style="margin-top:14px" id="nc-own"><summary>Use my own list</summary>
           <label for="nc-ids" style="margin-top:12px">PlayFab IDs, one per line</label><textarea id="nc-ids" class="mono" rows="3" style="resize:vertical"></textarea>
           <label for="nc-file" style="margin-top:12px">Or player list files</label><input id="nc-file" type="file" multiple>
@@ -2412,9 +2415,16 @@ $("bundle-list").addEventListener("click", e => {
 
 // --- Name checker. The built-in words are scrambled (ROT13) so this file isn't full of slurs.
 const unscramble = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)).split(" ");
-const BAD_ANYWHERE = unscramble("shpx fuvg ovgpu phag avttre avttn snttbg juber fyhg cravf intvan chffl nffubyr qvyqb uvgyre encvfg ergneq cbea wvmm oybjwbo unaqwbo znfgheong genaal jrgonpx"), BAD_ALONE = unscramble("nff nefr pbpx qvpx phz snt sntf gvg gvgf gvggvrf nany nahf anmv xxx encr encre frk pbba xvxr puvax fcvp cnxv ubr qlxr xlf obbo obbof jnax jnaxre gjng onfgneq urvy tbbx ornare arteb"), FINE_WORDS = unscramble("gurencvfg fuvgnxr fuvvgnxr zvfuvg fphagubecr cravfgbar zngfhfuvgn chfflpng ergneqnag");
-const LOOKALIKE = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", "$": "s", "!": "i", "|": "i", "€": "e", "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "к": "k" };
-const plainLetters = (s, one = "i") => [...String(s).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()].map(c => c === "1" ? one : LOOKALIKE[c] || c).join("");
+const BAD_ANYWHERE = unscramble("shpx sphx cuhpx cuhx shx spx fuvg ovgpu ovngpu ogpu phag avtt avtterff avoon avtyrg attn snttbg sntbg juber fyhg cravf crahf intvan chffl chffv nffubyr nefrubyr qvyqb uvgyre encvfg ergneq cbea wvmm oybjwbo unaqwbo evzwbo sbbgwbo znfgheong znfgreong genaal furznyr jrgonpx crqbcuvy cnrqb rcfgrva qvqqyre uragnv ahgfnpx onyyfnpx qrrmahg grfgvpyr fpebghz pyvgbevf pbbpuvr arbanmv fvrturvy xvyylbhefrys xvyyhefrys xvyywrj wrjfqvr tnfpunzore baylsnaf kivqrbf kakk obyybpx wrexbss wnpxbss fxnax betnfz rwnphyng cebfgvghg vaprfg orfgvnyvgl zbyrfg arpebcuvy tnatonat pernzcvr qrrcguebng qbttlfglyr dhrrs qbhpur fzrtzn wvtnobb gbjryurnq enturnq zbgureshp phzfubg phzfyhg ohggcyht ohggfrk obbovrf gvggvrf gvggl qvpxurnq pbpxfhpx ubeal"), BAD_ALONE = unscramble("nff nmm nefr pbpx qvpx qvx phz phzzvat snt gvg nany nahf anmv xxx encr encrq encre encvat frk frkl frkk pbba xvxr puvax fcvp cnxv ubr qlxr xlf obbo jnax jnaxre gjng onfgneq urvy tbbx ornare arteb avt avtn avtun shd fug fulg stg crqb tbba tbbare tbbavat zvys gubg pyvg pbbpu nqbys nhgvfg fcnfgvp fgsh cevpx pevccyr gneq obare ubbxre abapr yrfob chor int cvff cvffrq jgs pbpxf qvpxf"), FINE_WORDS = unscramble("gurencvfg fuvgnxr fuvvgnxr zvfuvg fphagubecr cravfgbar zngfhfuvgn chfflpng ergneqnag ergneqngvba ergneqnapr shxhbxn shxhfuvzn shxhqn favttre avttyr avttyvat avttneq qvpxraf nffnffva nffnvy nffhz nffhe yntbba furvyn enccre enccvat enccrq enccry enccrr ynff ynffv cvmmn yhfgshy yvfgshy fnygjngre zrygjngre fnintre fnyintre phzhyhf phzoebhf phzva phzzvaf fphz fnaqfubr fpbbpu fnff fhffrk rffrk qvpxfba nfcvp unjgubeal fnencr ngvyg cbbearff nfrkhny nfugba fubr gvyg fgvyg gubeal fhfcvpvba fcyvpre fcvpvre fcrrqb fanmm gvghf gvgna phzzvatf qvpxvafba cbbeavzn fjnax juvggyre anmyv avtrevn enattn nxfuvgn rfuvgn qvyqben hshx shxbzlf mhavtn");
+// Short bad words are only caught alone or joined to one of these, so "bigdick" is found and "Dickens" isn't.
+const JOINERS = "big bigg small tiny huge long my your ur his her suck sucker sucking sucks suckin lick licker licking eat eater eating head rider riding ride lover love loves lord king queen god boy boyz girl man men guy face hole fat dumb smart jack bad black white wet hard soft kill killer now member neo hail the a i u me you and s z er xx x xd lol yt ttv vr pro master daddy mommy mom dad kid baby bro bruh gorilla monkey mc no nice free hot in is im on only touch toucher grabber hunter destroyer slayer slap slapper smell smelly sniffer giver taker".split(" ");
+const LOOKALIKE = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "6": "g", "7": "t", "8": "b", "9": "g", "@": "a", "$": "s", "!": "i", "|": "i", "€": "e", "£": "l", "¡": "i", "ß": "ss", "ø": "o", "ł": "l", "đ": "d", "ı": "i", "æ": "ae" };
+// Letters from other alphabets and fancy fonts that look like normal ones
+const addLetters = (from, to) => [...from].forEach((c, i) => { LOOKALIKE[c] = to[i]; });
+addLetters("авеікмнорстухѕј", "abeikmhopctyxsj"); addLetters("αεικνορτυχ", "aeikvoptux");
+addLetters("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ", "abcdefghijklmnopqrstuvwyz");
+[0x1F130, 0x1F150, 0x1F170].forEach(at => { for (let n = 0; n < 26; n++) LOOKALIKE[String.fromCodePoint(at + n)] = String.fromCharCode(97 + n); });
+const plainLetters = (s, one = "i") => [...String(s).normalize("NFKD").replace(/[\p{M}\p{Cf}]/gu, "").toLowerCase()].map(c => c === "1" ? one : LOOKALIKE[c] || c).join("");
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Matches stretched words too (fuuun), but a double letter has to stay double.
 const stretchy = word => (word.match(/(.)\1*/gu) || []).map(run => { const c = [...run]; return escapeRe(c[0]) + (c.length > 1 ? `{${c.length},}` : "+"); }).join("");
@@ -2423,32 +2433,49 @@ const getNameSettings = () => ({ builtin: true, block: "", allow: "", prefix: "P
 const wordLines = text => text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
 let nameRules = null;
 function buildNameRules() {
-  const s = getNameSettings(), clean = w => plainLetters(w).replace(/[^\p{L}\p{N}]/gu, ""), rule = (word, alone) => ({ word, re: new RegExp(alone ? "^" + stretchy(clean(word)) + "$" : stretchy(clean(word)), "u") });
+  const s = getNameSettings(), clean = w => plainLetters(w).replace(/[^\p{L}\p{N}]/gu, ""), extra = `(?:${JOINERS.map(stretchy).join("|")})*`;
   const own = wordLines(s.block).filter(w => clean(w)), allow = wordLines(s.allow);
+  const make = (words, alone) => {
+    const body = list => list.map(w => stretchy(clean(w))).join("|"), re = list => new RegExp(alone ? `^${extra}(?:${body(list)})${extra}$` : body(list), "u");
+    return { any: words.length ? re(words) : null, each: words.map(word => ({ word, re: re([word]) })) };
+  };
   nameRules = {
     names: new Set(allow.map(a => a.toLowerCase())),
-    fine: [...FINE_WORDS, ...allow.map(clean).filter(w => w.length > 2)],
-    rules: [...own.map(w => rule(w, clean(w).length < 4)), ...(s.builtin ? [...BAD_ANYWHERE.map(w => rule(w, false)), ...BAD_ALONE.map(w => rule(w, true))] : [])]
+    fine: [...new Set([...FINE_WORDS, ...allow.map(clean).filter(w => w.length > 2)].flatMap(w => [w, w.replace(/l/g, "i"), w.replace(/z/g, "s"), w.replace(/q/g, "g")]))],
+    sets: [make(own.filter(w => clean(w).length > 3), false), make(own.filter(w => clean(w).length < 4), true), ...(s.builtin ? [make(BAD_ANYWHERE, false), make(BAD_ALONE, true)] : [])]
   };
+}
+// Every way a name could be read: numbers as letters, swapped look-alikes, spaced out letters, words joined together.
+function nameReadings(name) {
+  const parts = new Set(), cut = s => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean), noTags = name.replace(/<[^<>]*>/g, "");
+  const swaps = [["i", s => s], ["l", s => s], ["i", s => s.replace(/l/g, "i")], ["i", s => s.replace(/q/g, "g")], ["i", s => s.replace(/z/g, "s")], ["i", s => s.replace(/vv/g, "w").replace(/ph/g, "f")]];
+  const texts = new Set([name, noTags]);
+  if (/\p{L}\*{1,2}\p{L}/u.test(name)) for (const v of "aeiou") texts.add(name.replace(/\*+/g, v)); // f*ck
+  for (const text of texts) {
+    const words = text.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2");
+    for (const [one, swap] of swaps) {
+      const read = s => swap(plainLetters(s, one)), chunks = cut(read(text));
+      chunks.forEach(c => parts.add(c));
+      let joined = "";
+      [...chunks, "  "].forEach(c => { if (c.length === 1 || (joined && joined.length < 3 && c !== "  ")) joined += c; else { if (joined.length > 1) parts.add(joined); joined = ""; } });
+      // "BigWord", "word123" and "word4word" as separate words
+      cut(words).forEach(c => { parts.add(read(c)); parts.add(read(c.replace(/^\p{N}+|\p{N}+$/gu, ""))); });
+      cut(text).forEach(c => { parts.add(read(c.replace(/^\p{N}+|\p{N}+$/gu, ""))); if (/\p{N}/u.test(c)) c.split(/\p{N}+/u).forEach(x => { if (x.length > 2) parts.add(read(x)); }); });
+    }
+  }
+  parts.delete("");
+  return parts;
 }
 function badNameWord(name) {
   if (!name) return "";
   if (!nameRules) buildNameRules();
-  const { names, fine, rules } = nameRules;
+  const { names, fine, sets } = nameRules;
   if (names.has(name.trim().toLowerCase())) return "";
-  const parts = new Set(), cut = s => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  for (const one of ["i", "l"]) {
-    const chunks = cut(plainLetters(name, one));
-    chunks.forEach(c => parts.add(c));
-    let joined = ""; // letters spaced out one by one
-    [...chunks, "  "].forEach(c => { if (c.length === 1 || (joined && joined.length < 3 && c !== "  ")) joined += c; else { if (joined.length > 1) parts.add(joined); joined = ""; } });
-    // "BigWord" and "word123" as separate words
-    cut(name.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")).forEach(c => { parts.add(plainLetters(c, one)); parts.add(plainLetters(c.replace(/^\d+|\d+$/g, ""), one)); });
-  }
-  for (const part of parts) {
+  for (const part of nameReadings(name)) {
+    if (!sets.some(s => s.any && s.any.test(part))) continue;
     const left = fine.reduce((s, w) => s.split(w).join(" "), part).trim();
-    const hit = left && rules.find(r => r.re.test(left));
-    if (hit) return hit.word;
+    if (!left) continue;
+    for (const s of sets) if (s.any && s.any.test(left)) return s.each.find(r => r.re.test(left)).word;
   }
   return "";
 }
@@ -2462,17 +2489,29 @@ function saveNameSettings() {
   try { writeStore(nameSettingsKey(S.title), { builtin: $("nc-builtin").checked, block: $("nc-block").value, allow: $("nc-allow").value, prefix: $("nc-prefix").value.trim() || "Player" }); }
   catch (e) { log("Couldn't save the word list: " + e.message, "bad"); }
   nameRules = null;
-  if (nameScan.players.length) recheckNames();
+  if (nameScan.players.length) recheckNames(); else renderTry();
   renderRiskFlags();
 }
 ["nc-builtin", "nc-block", "nc-allow", "nc-prefix"].forEach(id => $(id).addEventListener("change", saveNameSettings));
 
+function renderTry() {
+  const q = $("nc-try").value.trim(), word = badNameWord(q);
+  $("nc-try-note").className = "note " + (word ? "bad" : "");
+  $("nc-try-note").textContent = !q ? "" : word ? "Caught: " + word : "Not caught. To catch it, add the bad word under Also block these.";
+  const hits = q.length < 2 ? [] : nameScan.players.filter(p => p.name && p.name.toLowerCase().includes(q.toLowerCase()));
+  $("nc-try-list").innerHTML = hits.slice(0, 8).map(p => `<button type="button" class="ghost" data-pid="${esc(p.pid)}">${esc(p.name)}</button>`).join("") + (hits.length > 8 ? `<span class="note">and ${hits.length - 8} more</span>` : "");
+}
+$("nc-try").addEventListener("input", renderTry);
+$("nc-try-list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pid]"); if (!b) return;
+  $("q").value = b.dataset.pid; $("search").click(); $("player").scrollIntoView();
+});
 const NAMES_PER_PAGE = 5;
 const nameScan = { players: [], found: [], page: 0, busy: false, stop: false };
 const nameStatus = (text, cls = "") => { $("nc-status").textContent = text; $("nc-status").className = "note " + cls; };
 function resetNameCheck() {
   nameScan.stop = true; nameScan.players = []; nameScan.found = []; nameScan.page = 0; nameRules = null;
-  nameStatus(""); $("nc-links").innerHTML = ""; $("nc-ids").value = ""; $("nc-file").value = "";
+  nameStatus(""); $("nc-try").value = ""; $("nc-links").innerHTML = ""; $("nc-ids").value = ""; $("nc-file").value = "";
   renderNames();
 }
 function recheckNames() {
@@ -2484,6 +2523,7 @@ function renderNames() {
   const { found } = nameScan, open = found.filter(p => !p.was).length, pages = Math.max(1, Math.ceil(found.length / NAMES_PER_PAGE));
   nameScan.page = Math.min(nameScan.page, pages - 1);
   const from = nameScan.page * NAMES_PER_PAGE, shown = found.slice(from, from + NAMES_PER_PAGE);
+  renderTry();
   $("nc-found").classList.toggle("hidden", !found.length);
   $("nc-count").textContent = open ? plural(open, "name") + " to look at" : "All done";
   $("nc-reset-all").classList.toggle("hidden", open < 2);
@@ -2584,12 +2624,20 @@ function knownPlayers() {
 function readPlayerList(text) {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()), links = lines.map(l => l.trim()).filter(l => /^https:\/\/\S+$/.test(l));
   if (links.length && links.length === lines.length) return { links, players: [] };
-  const tab = (lines[0] || "").includes("\t"), cells = l => tab ? l.split("\t").map(c => c.trim().replace(/^"(.*)"$/, "$1").replace(/""/g, '"')) : [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m => m[1].trim().replace(/^"([\s\S]*)"$/, "$1").replace(/""/g, '"'));
-  const head = cells(lines[0] || "").map(c => c.replace(/[^a-z]/gi, "").toLowerCase()), idAt = head.findIndex(c => ["playerid", "playfabid"].includes(c)), nameAt = head.indexOf("displayname");
-  const players = [];
+  const tab = (lines[0] || "").includes("\t"), unquote = c => c.trim().replace(/^"([\s\S]*)"$/, "$1").replace(/""/g, '"');
+  const cells = l => tab ? l.split("\t").map(unquote) : [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m => unquote(m[1]));
+  const isId = c => /^[0-9A-F]{12,16}$/i.test(c || ""), players = [];
+  const head = cells(lines[0] || "").map(c => c.replace(/[^a-z]/gi, "").toLowerCase()), find = ends => head.findIndex(c => ends.some(e => c.endsWith(e)));
+  const idAt = find(["playerid", "playfabid"]), nameAt = find(["displayname"]);
   for (const l of idAt >= 0 ? lines.slice(1) : lines) {
-    const row = cells(l), pid = (idAt >= 0 ? row[idAt] || "" : row.find(c => /^[0-9A-F]{14,16}$/i.test(c)) || "").toUpperCase();
-    if (/^[0-9A-F]{14,16}$/.test(pid)) players.push({ pid, name: idAt >= 0 && nameAt >= 0 ? row[nameAt] || "" : null });
+    const inside = l.replace(/""/g, '"').match(/"(?:PlayerId|PlayFabId)"\s*:\s*"([0-9A-F]{12,16})"/i); // a whole profile saved as JSON
+    if (inside) {
+      const n = l.replace(/""/g, '"').match(/"DisplayName"\s*:\s*("(?:[^"\\]|\\.)*")/i);
+      let name = null; try { if (n) name = JSON.parse(n[1]); } catch {}
+      players.push({ pid: inside[1].toUpperCase(), name }); continue;
+    }
+    const row = cells(l), pid = (idAt >= 0 ? row[idAt] : row.find(isId)) || "";
+    if (isId(pid)) players.push({ pid: pid.toUpperCase(), name: idAt >= 0 && nameAt >= 0 ? row[nameAt] || "" : null });
   }
   return { links: [], players };
 }
@@ -2601,6 +2649,7 @@ const stillScanning = title => { if (S.title !== title) throw new Error("gone");
 async function scanNames(title, players) {
   const list = [...new Map(players.map(p => [p.pid, p])).values()], done = [], failed = [];
   if (!list.length) throw new Error("There were no player IDs to check.");
+  if (!list.some(p => p.name)) list.forEach(p => { p.name = null; }); // a list with no names in it at all: ask PlayFab for each one
   nameScan.players = done; nameScan.found = []; nameScan.page = 0; renderNames();
   let halted = false;
   for (const p of list) {
@@ -2615,7 +2664,8 @@ async function scanNames(title, players) {
   }
   if (S.title !== title) return;
   recheckNames();
-  nameStatus(`${halted ? "Stopped. " : ""}Checked ${plural(done.length, "player")}. ${nameScan.found.length ? "" : "No bad names found."}${failed.length ? " Couldn't look up " + plural(failed.length, "player") + "." : ""}`.trim(), nameScan.found.length || failed.length ? "warn" : "ok");
+const named = done.filter(p => p.name).length;
+  nameStatus(`${halted ? "Stopped. " : ""}Checked ${plural(named, "name")}${done.length > named ? " (" + plural(done.length - named, "player") + " had no name)" : ""}. ${nameScan.found.length ? "" : "No bad names found."}${failed.length ? " Couldn't look up " + plural(failed.length, "player") + "." : ""}`.trim(), nameScan.found.length || failed.length ? "warn" : "ok");
 }
 const nameJob = job => run("Check names", async () => {
   if (nameScan.busy) return;
@@ -3329,4 +3379,5 @@ takeAppealFromAddress();
 })();
 </script>
 </body>
+</html>
 </html>
