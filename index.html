@@ -206,6 +206,8 @@ summary:hover{color:var(--ink)}
 .tag-row button{padding:10px 14px}
 .tag-row .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:6px;background:rgba(160,110,255,.2);color:var(--ink);font-size:14px;font-weight:500;overflow-wrap:anywhere}
 .tag-row .chip button{padding:6px 8px;border:0;background:none;color:var(--ink);font-size:15px}
+.cf-opts{display:flex;flex-wrap:wrap;gap:0 22px}
+#cf-preview{display:block;width:100%;max-width:760px;margin-top:16px;border:1px solid var(--line);border-radius:12px}
 .tick{display:flex;align-items:center;gap:9px;margin:12px 0 0;color:var(--ink);cursor:pointer}
 .appeal-item{padding:16px 0;border-top:1px solid var(--line)}
 .appeal-item .top-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
@@ -274,6 +276,20 @@ a{color:var(--accent)}
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4Z"/></svg><h2>Saved on this device</h2></div>
       <div id="profiles" class="actions" style="margin-top:10px"></div>
       <p class="note">Stored only in this browser's local storage, in plain text, never in the repo or anywhere online. Anyone else who uses this browser profile can see and use them, so don't tick "remember" on a shared or public computer. Use "Forget" to remove one.</p>
+    </div>
+    <div class="card" id="backup" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
+      <p style="margin:0;max-width:72ch">Saves your strikes, history, notes, tags, bundles, word lists, appeals and player links to one file. Load it here if your browser gets cleared, or to move to another PC.</p>
+      <div class="actions"><button type="button" id="bk-save">Download backup</button><button type="button" id="bk-pick" class="ghost">Load a backup</button><input type="file" id="bk-file" accept=".json,application/json" class="hidden" aria-label="Backup file"></div>
+      <p class="note" id="bk-last"></p>
+      <div id="bk-plan" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <dl class="facts" id="bk-facts"></dl>
+        <p class="note" style="margin:0">Loading this replaces what this browser has for the same things. Anything newer than the backup is lost.</p>
+        <div class="actions"><button type="button" id="bk-load">Hold to load</button><button type="button" id="bk-cancel" class="ghost">Cancel</button></div>
+      </div>
+      <p class="note" id="bk-status" role="status"></p>
+      <div class="actions hidden" id="bk-undo-wrap" style="margin-top:8px"><button type="button" id="bk-undo" class="ghost">Undo load</button></div>
+      <p class="note">Keep the file private. It can open your appeals. Your PlayFab secret keys and Discord webhook are never in it.</p>
     </div>
   </section>
   </div>
@@ -350,7 +366,22 @@ a{color:var(--accent)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
-    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button></div>
+    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button><button type="button" id="cf-open" class="ghost">Make case file</button></div>
+    <div class="card hidden" id="case-file" style="margin-top:14px">
+      <div class="sec-head"><h2>Case file</h2></div>
+      <p class="note" style="margin:0">Check it before you share it.</p>
+      <div class="cf-opts">
+        <label class="tick"><input type="checkbox" data-cf="proof" checked>Proof links</label>
+        <label class="tick"><input type="checkbox" data-cf="messages" checked>Appeal messages</label>
+        <label class="tick"><input type="checkbox" data-cf="mods">Mod names</label>
+        <label class="tick"><input type="checkbox" data-cf="grants">Items and currency</label>
+        <label class="tick"><input type="checkbox" data-cf="alts">Linked alts</label>
+        <label class="tick"><input type="checkbox" data-cf="notes">Private notes</label>
+      </div>
+      <div class="actions"><button type="button" id="cf-image">Save as image</button><button type="button" id="cf-copy" class="ghost">Copy image</button><button type="button" id="cf-page" class="ghost">Save as page</button><button type="button" id="cf-close" class="ghost">Close</button></div>
+      <p class="note" id="cf-note" role="status"></p>
+      <img id="cf-preview" alt="Preview of the case file">
+    </div>
     <div class="tag-row"><div id="tag-list"></div><input id="tag-new" maxlength="24" list="tag-known" autocomplete="off" aria-label="New tag" placeholder="Add a tag"><datalist id="tag-known"></datalist><button type="button" id="tag-add" class="ghost">Add tag</button></div>
     <p class="note" id="player-history" style="margin:10px 0 14px"></p>
     <div class="who" id="who"></div>
@@ -1047,6 +1078,7 @@ $("connect").onclick = () => run("Connect", async () => {
   checkForAppeals();
   renderWatchlist();
   renderTagged();
+  renderBackup();
   renderBundles();
   renderNameSettings();
   loadCatalog();
@@ -2037,7 +2069,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  closeAsk(); clearCopy(); closeBundle(); resetNameCheck();
+  closeAsk(); clearCopy(); closeBundle(); closeCase(); resetNameCheck();
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -2165,7 +2197,7 @@ async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   leaveViewing(); // release whichever player (if any) we were previously holding a presence slot on
-  if (S.pid !== u.PlayFabId) { ["tag-new", "ci-to", "proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); clearCopy(); $("ci-status").textContent = ""; $("ci-money").checked = false; } // never carry these to another player
+  if (S.pid !== u.PlayFabId) { ["tag-new", "ci-to", "proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); clearCopy(); closeCase(); $("ci-status").textContent = ""; $("ci-money").checked = false; } // never carry these to another player
   S.pid = u.PlayFabId; S.info = u;
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
@@ -2725,6 +2757,235 @@ $("nc-all").onclick = () => nameJob(async title => {
   if (!players.length) { nameStatus("PlayFab's list had no players in it.", "warn"); return; }
   await scanNames(title, players);
 });
+
+// --- Case file: one player's story on one page, to share. Built only from what's already on this page.
+const caseOpts = () => Object.fromEntries([...document.querySelectorAll("[data-cf]")].map(b => [b.dataset.cf, b.checked]));
+function buildCase(o) {
+  const title = S.title, pid = S.pid, near = (a, b, mins) => Math.abs(a - b) < mins * 60000, when = t => new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  const mine = getHistory(title).filter(e => e.pid === pid), appeals = getAppeals(title).filter(a => a.pid === pid), used = new Set(), events = [];
+  const add = (t, tone, label, lines, e) => events.push({ t, tone, label, lines: lines.filter(Boolean).map(l => hideTitle(l)), by: o.mods && e && e.by ? e.by : "", proof: o.proof && e && e.proof && cleanLink(e.proof) || "" });
+  // PlayFab's own ban list is the truth. History adds who did it and the proof.
+  for (const b of S.bans) {
+    const t = new Date(b.Created).getTime() || 0, e = mine.filter(x => x.type === "Ban" && !used.has(x) && near(x.t, t, 10)).sort((x, y) => Math.abs(x.t - t) - Math.abs(y.t - t))[0];
+    if (e) used.add(e);
+    add(t, "red", b.Expires ? "Banned until " + when(b.Expires) : "Banned permanently", [b.Reason || "No reason given"], e);
+  }
+  for (const e of mine) {
+    if (used.has(e)) continue;
+    // Anything after the first colon on these is a private decision note.
+    const note = /: ([\s\S]+)$/.exec(e.detail || ""), secret = o.notes && note ? "Mod note: " + note[1] : "", decided = appeals.some(a => a.decided && near(a.decided, e.t, 1));
+    if (e.type === "Ban") add(e.t, "red", "Banned", [e.detail], e);
+    if (e.type === "Unban") add(e.t, "green", "Unbanned", [/^Appeal accepted/.test(e.detail) ? "Appeal accepted" : "", /^Appeal accepted/.test(e.detail) ? secret : ""], e);
+    if (e.type === "Ban shortened") add(e.t, "green", "Ban shortened", [e.detail.split(": ")[0], secret], e);
+    if (e.type === "Appeal denied" && (!decided || (o.notes && e.detail))) add(e.t, "purple", decided ? "Mod note on the appeal" : "Appeal denied", [o.notes ? e.detail : ""], e);
+    if (e.type === "Strike") add(e.t, "yellow", "Strike", [e.detail.replace(/^Strike \d+: /, "")], e);
+    if (e.type === "Strike removed") add(e.t, "green", "Strike removed", [e.detail], e);
+    if (e.type === "Name reset") add(e.t, "yellow", /^Put back: /.test(e.detail) ? "Name put back" : "Name reset", [/^Put back: /.test(e.detail) ? "" : "New name: " + e.detail.split(" to ").pop()], e);
+    if (/^Wipe/.test(e.type)) add(e.t, "red", e.type === "Wipe" ? "Account wipe started" : "Account wiped", [], e);
+    if (e.type === "Cancel wipe") add(e.t, "green", "Account wipe cancelled", [], e);
+    if (o.grants && ["Grant", "Undo grant", "Revoke", "Add currency", "Copy inventory"].includes(e.type)) add(e.t, "gray", e.type, [e.type === "Copy inventory" ? e.detail.split(" from ")[0] : e.detail], e);
+  }
+  for (const a of appeals) {
+    add(a.created, "purple", "Appeal sent", o.messages ? ["Player said: " + a.message, ...(a.thread || []).flatMap(m => ["Mods asked: " + m.q, m.a ? "Player said: " + m.a : ""])] : []);
+    if (a.status !== "open") add(a.decided, a.status === "accepted" || a.status === "shortened" ? "green" : "purple", { accepted: "Appeal accepted", shortened: "Ban shortened after appeal", denied: "Appeal denied", closed: "Appeal closed" }[a.status] || "Appeal closed", [o.messages && a.reply ? "Mods said: " + a.reply : ""]);
+  }
+  events.sort((a, b) => a.t - b.t);
+  let n = 0; events.forEach(e => { if (e.proof) e.proofNo = ++n; });
+  const active = activeBans(S.bans), alts = altsOf(pid), note = ((getNotes()[title] || {})[pid] || "").trim();
+  return {
+    name: hideTitle(nameOf(S.info) || "No display name"), pid, events, when,
+    banned: active.length > 0,
+    facts: [
+      ["Ban ends", !active.length ? "Not banned" : active.some(b => !b.Expires) ? "Never" : when(Math.max(...active.map(b => new Date(b.Expires).getTime())))],
+      ["Strikes now", String(activeStrikes(title, pid).length)],
+      ["Bans", String(events.filter(e => e.tone === "red" && /^Banned/.test(e.label)).length)],
+      ["Account made", S.info.Created ? new Date(S.info.Created).toLocaleDateString([], { dateStyle: "medium" }) : "Unknown"]
+    ],
+    alts: o.alts ? alts.map(a => hideTitle(a.name || a.pid) + (S.altBans[a.pid] ? " (banned)" : "")) : [],
+    note: o.notes ? hideTitle(note) : "",
+    made: "Made " + new Date().toLocaleDateString([], { dateStyle: "medium" }) + " with PlayFab Manager"
+  };
+}
+const CASE_TONE = { red: ["#35151f", "#ff9a96"], yellow: ["#33281a", "#f5c063"], green: ["#12332a", "#6df0be"], purple: ["#2f1d5c", "#d3c2ff"], gray: ["#241c38", "#d3c9ea"] };
+const CASE_SHOWN = 40; // a longer picture gets too tall for browsers and Discord
+async function drawCase(c) {
+  await Promise.all(["400 16px Geist", "500 16px Geist", "400 15px 'Geist Mono'"].map(f => document.fonts.load(f).catch(() => {})));
+  const W = 900, PAD = 44, canvas = document.createElement("canvas"), sans = "Geist, system-ui, sans-serif", mono = "'Geist Mono', monospace";
+  const shown = c.events.slice(-CASE_SHOWN), hidden = c.events.length - shown.length;
+  let g = canvas.getContext("2d");
+  const wrap = (text, width, most = 12) => {
+    const out = [];
+    for (const para of String(text).split(/\r?\n/)) {
+      let line = "";
+      for (const word of para.split(/(\s+)/)) {
+        if (g.measureText(line + word).width <= width) { line += word; continue; }
+        if (line.trim()) out.push(line.trimEnd());
+        line = "";
+        for (const ch of word.trimStart()) { if (g.measureText(line + ch).width > width) { out.push(line); line = ""; } line += ch; } // words too long for one line
+      }
+      out.push(line.trimEnd());
+    }
+    return out.length > most ? [...out.slice(0, most - 1), out[most - 1] + " …"] : out;
+  };
+  const paint = real => {
+    let y = PAD;
+    const text = (s, x, size, color, font = sans, weight = 400) => { g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; if (real) g.fillText(s, x, y); };
+    const block = (s, x, size, color, width, most, font, weight) => { g.font = `${weight || 400} ${size}px ${font || sans}`; wrap(s, width, most).forEach(l => { y += size * 1.42; text(l, x, size, color, font, weight); }); };
+    const rule = () => { if (real) { g.fillStyle = "#30234f"; g.fillRect(PAD, y, W - PAD * 2, 1); } };
+    const pill = (s, x, tone) => { g.font = `500 15px ${sans}`; const w = g.measureText(s).width + 22; if (real) { g.fillStyle = CASE_TONE[tone][0]; g.beginPath(); g.roundRect(x, y - 20, w, 29, 6); g.fill(); g.fillStyle = CASE_TONE[tone][1]; g.fillText(s, x + 11, y); } return w; };
+    y += 16; text("Case file", PAD, 16, "#a89fc4");
+    g.font = `500 15px ${sans}`; const state = c.banned ? "Banned" : "Not banned"; pill(state, W - PAD - g.measureText(state).width - 22, c.banned ? "red" : "green");
+    y += 6; block(c.name, PAD, 38, "#f5f1ff", W - PAD * 2, 2, sans, 500);
+    y += 4; block(c.pid, PAD, 16, "#a89fc4", W, 1, mono);
+    y += 24; rule(); y += 32;
+    const col = (W - PAD * 2) / c.facts.length, top = y; let low = y;
+    c.facts.forEach(([k, v], i) => { y = top; text(k, PAD + col * i, 15, "#a89fc4"); block(v, PAD + col * i, 18, "#f5f1ff", col - 14, 3); low = Math.max(low, y); });
+    y = low + 22; rule();
+    if (c.alts.length) { y += 32; text("Linked alts", PAD, 15, "#a89fc4"); block(c.alts.join(", "), PAD, 17, "#f5f1ff", W - PAD * 2, 6); y += 20; rule(); }
+    if (c.note) { y += 32; text("Private note", PAD, 15, "#a89fc4"); block(c.note, PAD, 17, "#f5f1ff", W - PAD * 2, 12); y += 20; rule(); }
+    y += 42; text("What happened", PAD, 22, "#f5f1ff", sans, 500); y += 10;
+    if (hidden) { block(hidden + " older entries aren't shown here. Save as page to see all of them.", PAD, 15, "#a89fc4", W - PAD * 2, 2); y += 8; }
+    if (!shown.length) block("Nothing on record.", PAD, 17, "#a89fc4", W, 1);
+    shown.forEach((e, i) => {
+      if (i) { y += 18; rule(); }
+      y += 38;
+      const left = PAD + 190, width = W - PAD - left;
+      text(c.when(e.t), PAD, 14, "#a89fc4"); pill(e.label, left, e.tone); y += 12;
+      e.lines.forEach(l => block(l, left, 17, "#f5f1ff", width, 12));
+      if (e.by) block("By " + e.by, left, 15, "#a89fc4", width, 1);
+      if (e.proof) block("Proof " + e.proofNo + ": " + e.proof, left, 14, "#b18aff", width, 2, mono);
+    });
+    y += 30; rule(); y += 32; text(c.made, PAD, 14, "#a89fc4");
+    return y + PAD - 10;
+  };
+  canvas.width = W; canvas.height = 10;
+  const H = Math.ceil(paint(false)), scale = H > 7500 ? 1 : 2;
+  canvas.width = W * scale; canvas.height = Math.min(H, 16000) * scale;
+  g = canvas.getContext("2d"); g.scale(scale, scale);
+  g.fillStyle = "#0f0a1c"; g.fillRect(0, 0, W, H);
+  paint(true);
+  return new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error("This browser couldn't make the image. Try Save as page.")), "image/png"));
+}
+function casePage(c) {
+  const pill = (s, tone) => `<span class="pill" style="background:${CASE_TONE[tone][0]};color:${CASE_TONE[tone][1]}">${esc(s)}</span>`;
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${esc("Case file: " + c.name)}</title>
+<style>body{margin:0;background:#07040f;color:#f5f1ff;font:16px/1.55 system-ui,sans-serif}main{max-width:820px;margin:32px auto;padding:32px;background:#0f0a1c;border:1px solid #30234f;border-radius:14px;box-sizing:border-box}
+h1{font-size:34px;line-height:1.15;font-weight:500;margin:4px 0;overflow-wrap:anywhere}h2{font-size:21px;font-weight:500;margin:26px 0 4px}p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.m{color:#a89fc4;font-size:14px}.mono{font-family:monospace}
+.pill{display:inline-block;padding:3px 11px;border-radius:6px;font-size:14px;font-weight:500}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;padding:18px 0;margin-top:18px;border:solid #30234f;border-width:1px 0}
+.r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:15px 0;border-bottom:1px solid #30234f}a{color:#b18aff}@media(max-width:620px){main{margin:0;border:0;border-radius:0;padding:20px}.r{grid-template-columns:1fr;gap:6px}}</style></head>
+<body><main><p class="m">Case file</p><h1>${esc(c.name)}</h1><p class="m mono">${esc(c.pid)}</p><p>${pill(c.banned ? "Banned" : "Not banned", c.banned ? "red" : "green")}</p>
+<div class="g">${c.facts.map(([k, v]) => `<div><div class="m">${esc(k)}</div>${esc(v)}</div>`).join("")}</div>
+${c.alts.length ? `<h2>Linked alts</h2><p>${esc(c.alts.join(", "))}</p>` : ""}${c.note ? `<h2>Private note</h2><p>${esc(c.note)}</p>` : ""}
+<h2>What happened</h2>
+${c.events.map(e => `<div class="r"><div class="m">${esc(c.when(e.t))}</div><div>${pill(e.label, e.tone)}${e.lines.map(l => `<p>${esc(l)}</p>`).join("")}${e.by ? `<p class="m">By ${esc(e.by)}</p>` : ""}${e.proof ? `<p><a href="${esc(e.proof)}" target="_blank" rel="noopener noreferrer">Proof ${e.proofNo}</a></p>` : ""}</div></div>`).join("\n") || `<p class="m">Nothing on record.</p>`}
+<p class="m" style="margin-top:22px">${esc(c.made)}</p></main></body></html>`;
+}
+let caseNow = null, caseTurn = 0;
+function closeCase() {
+  caseTurn++;
+  if (caseNow && caseNow.url) URL.revokeObjectURL(caseNow.url);
+  caseNow = null; $("case-file").classList.add("hidden"); $("cf-preview").removeAttribute("src"); $("cf-note").textContent = "";
+}
+async function refreshCase() {
+  const turn = ++caseTurn, data = buildCase(caseOpts()), blob = await drawCase(data);
+  if (turn !== caseTurn) return; // another player or option was picked meanwhile
+  if (caseNow && caseNow.url) URL.revokeObjectURL(caseNow.url);
+  caseNow = { data, blob, url: URL.createObjectURL(blob), file: "case-file-" + (data.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40) || data.pid) };
+  $("cf-preview").src = caseNow.url;
+}
+$("cf-open").onclick = () => run("Make case file", async () => {
+  document.querySelectorAll("[data-cf]").forEach(b => { b.checked = b.defaultChecked; }); // private things always start off
+  $("case-file").classList.remove("hidden"); $("cf-note").textContent = "";
+  await loadBans();
+  await refreshCase();
+});
+document.querySelectorAll("[data-cf]").forEach(b => b.addEventListener("change", () => run("Case file", refreshCase)));
+$("cf-close").onclick = closeCase;
+$("cf-image").onclick = () => { if (caseNow) save(caseNow.file + ".png", caseNow.blob, "image/png"); };
+$("cf-page").onclick = () => { if (caseNow) save(caseNow.file + ".html", casePage(caseNow.data), "text/html"); };
+$("cf-copy").onclick = async () => {
+  if (!caseNow) return;
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": caseNow.blob })]); $("cf-note").textContent = "Copied. Paste it into Discord."; }
+  catch { $("cf-note").textContent = "This browser wouldn't copy the image. Use Save as image instead."; }
+};
+
+// --- Backup and restore. Only the things listed here ever go in the file, so secret keys and webhooks can't.
+const BACKUP_KEYS = /^pfm_(?:(?:history|strikes|strike_days|alts|appeals|appeals_gone|banpage|tags|bundles|names)_v1:\w{1,40}|(?:appeal_tags|appeal_inbox|recent|notes|watchlist|admin_name|sound)_v1)$/;
+const BACKUP_TEXT = /^pfm_(?:strike_days_v1:|admin_name_v1$|sound_v1$)/, BACKUP_LISTS = /^pfm_(?:history|alts|appeals|appeals_gone|bundles)_v1:|^pfm_appeal_inbox_v1$/;
+const LAST_BACKUP = "pfm_last_backup_v1";
+const backupKeys = () => Object.keys(localStorage).filter(k => BACKUP_KEYS.test(k));
+function renderBackup() {
+  const last = Number(localStorage.getItem(LAST_BACKUP)) || 0, old = Date.now() - last > 14 * 86400000, any = backupKeys().some(k => /^pfm_(history|strikes|appeals)_v1:/.test(k));
+  $("bk-last").textContent = last ? "Last backup: " + new Date(last).toLocaleString() + (old && any ? ". Time for a new one." : "") : any ? "You haven't made a backup yet." : "";
+  $("bk-last").className = "note" + (any && old ? " warn" : "");
+}
+$("bk-save").onclick = () => run("Backup", async () => {
+  const data = Object.fromEntries(backupKeys().map(k => [k, localStorage.getItem(k)]));
+  if (!Object.keys(data).length) throw new Error("There's nothing to back up yet.");
+  const d = new Date(), two = n => String(n).padStart(2, "0");
+  save(`playfab-manager-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify({ app: "playfab-manager", version: 1, made: d.getTime(), data }), "application/json");
+  localStorage.setItem(LAST_BACKUP, String(d.getTime()));
+  log("Downloaded a backup", "ok"); renderBackup();
+});
+function readBackup(text) {
+  let b; try { b = JSON.parse(text); } catch { throw new Error("That file isn't a PlayFab Manager backup."); }
+  if (!b || b.app !== "playfab-manager" || !b.data || typeof b.data !== "object") throw new Error("That file isn't a PlayFab Manager backup.");
+  if (b.version !== 1) throw new Error("That backup is from a newer version of this site. Update the site first.");
+  const data = {};
+  for (const [k, v] of Object.entries(b.data)) {
+    if (!BACKUP_KEYS.test(k) || typeof v !== "string") continue;
+    if (!BACKUP_TEXT.test(k)) {
+      let x; try { x = JSON.parse(v); } catch { throw new Error("That backup is damaged, so nothing was changed."); }
+      if (!x || typeof x !== "object" || Array.isArray(x) !== BACKUP_LISTS.test(k)) throw new Error("That backup is damaged, so nothing was changed.");
+    }
+    data[k] = v;
+  }
+  if (!Object.keys(data).length) throw new Error("That backup is empty.");
+  return { made: Number(b.made) || 0, data };
+}
+function swapStore(data) { // all or nothing
+  const old = Object.fromEntries(Object.keys(data).map(k => [k, localStorage.getItem(k)])), put = all => Object.entries(all).forEach(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
+  try { Object.keys(data).forEach(k => localStorage.removeItem(k)); put(data); }
+  catch { Object.keys(data).forEach(k => localStorage.removeItem(k)); put(old); throw new Error("This browser doesn't have room for that backup, so nothing was changed."); }
+  return old;
+}
+let backupPlan = null, backupUndo = null;
+function closeBackup() { backupPlan = null; $("bk-plan").classList.add("hidden"); $("bk-file").value = ""; }
+$("bk-pick").onclick = () => $("bk-file").click();
+$("bk-cancel").onclick = closeBackup;
+$("bk-file").addEventListener("change", () => run("Load backup", async () => {
+  const f = $("bk-file").files[0]; if (!f) return;
+  closeBackup(); $("bk-status").textContent = "";
+  const b = readBackup(await f.text()), sum = (part, count) => Object.entries(b.data).filter(([k]) => k.startsWith("pfm_" + part + "_v1")).reduce((n, [, v]) => n + count(JSON.parse(v)), 0), size = x => Array.isArray(x) ? x.length : Object.keys(x).length;
+  const titles = [...new Set(Object.keys(b.data).filter(k => k.includes(":")).map(k => k.split(":")[1]))];
+  $("bk-facts").innerHTML = [["Made", b.made ? new Date(b.made).toLocaleString() : "Unknown"], ["Titles", titles.join(", ") || "None"], ["Actions in history", sum("history", size)], ["Players with strikes", sum("strikes", size)], ["Appeals", sum("appeals", size)], ["Tagged players", sum("tags", size)], ["Bundles", sum("bundles", size)]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString() : v)}</dd>`).join("");
+  backupPlan = b; $("bk-plan").classList.remove("hidden");
+}));
+function afterSwap(text) {
+  const wasOn = !!S.title;
+  if (wasOn) disconnectAll("Connect again to see your loaded data.");
+  $("admin-name").value = getAdminName();
+  closeBackup(); renderBackup(); renderWaiting();
+  $("bk-undo-wrap").classList.toggle("hidden", !backupUndo);
+  $("bk-status").textContent = text + (wasOn ? " Connect to your title again to see it." : "");
+}
+makeHoldToConfirm($("bk-load"), {
+  canStart: () => backupPlan,
+  onConfirm: b => run("Load backup", async () => {
+    backupUndo = swapStore(b.data);
+    log("Loaded a backup from " + new Date(b.made).toLocaleString(), "ok");
+    afterSwap("Backup loaded.");
+  })
+});
+$("bk-undo").onclick = () => run("Undo load", async () => {
+  if (!backupUndo) return;
+  swapStore(backupUndo); backupUndo = null;
+  log("Put back what was here before the backup", "warn");
+  afterSwap("Put back what was here before.");
+});
+renderBackup();
 
 // --- Copy inventory: gives another account the same items. Checked first, so nothing is sent until the numbers are on screen.
 let copyPlan = null, copying = false;
@@ -3379,5 +3640,4 @@ takeAppealFromAddress();
 })();
 </script>
 </body>
-</html>
 </html>
