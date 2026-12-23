@@ -237,6 +237,7 @@ a{color:var(--accent)}
     <button type="button" data-go="find">Find player</button>
     <button type="button" data-go="bulk">Bulk actions</button>
     <button type="button" data-go="player">Player</button>
+    <button type="button" data-go="names">Names</button>
     <button type="button" data-go="all-appeals">Appeals<span id="appeal-badge" class="badge-n hidden"></span></button>
     <button type="button" data-go="activity">Activity</button>
     <button type="button" data-go="history">History</button>
@@ -311,6 +312,7 @@ a{color:var(--accent)}
           <option value="ban">Ban</option>
           <option value="unban">Unban</option>
           <option value="grant">Grant items</option>
+          <option value="bundle">Give a bundle</option>
           <option value="revoke">Revoke items</option>
           <option value="currency">Add virtual currency</option>
         </select>
@@ -324,6 +326,9 @@ a{color:var(--accent)}
       <div><label for="bulk-items">Item IDs, comma separated</label><input id="bulk-items" class="mono" placeholder="sword_01, potion_small"></div>
       <div><label for="bulk-qty">Copies of each</label><input id="bulk-qty" type="number" min="1" max="50" value="1"></div>
       <div><label for="bulk-cat">Catalog version (optional)</label><input id="bulk-cat" placeholder="Main"></div>
+    </div>
+    <div id="bulk-bundle-fields" class="row hidden" style="margin-top:8px">
+      <div><label for="bulk-bundle">Bundle</label><select id="bulk-bundle"></select></div>
     </div>
     <div id="bulk-revoke-fields" class="row hidden" style="margin-top:8px">
       <div><label for="bulk-revoke-ids">Item IDs, comma separated (optional)</label><input id="bulk-revoke-ids" class="mono" placeholder="cosmetic_hat_01, cosmetic_cape_02"></div>
@@ -345,7 +350,7 @@ a{color:var(--accent)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
-    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button></div>
+    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button></div>
     <div class="tag-row"><div id="tag-list"></div><input id="tag-new" maxlength="24" list="tag-known" autocomplete="off" aria-label="New tag" placeholder="Add a tag"><datalist id="tag-known"></datalist><button type="button" id="tag-add" class="ghost">Add tag</button></div>
     <p class="note" id="player-history" style="margin:10px 0 14px"></p>
     <div class="who" id="who"></div>
@@ -429,6 +434,20 @@ a{color:var(--accent)}
       </div>
     </div>
 
+    <div class="card" id="bundles" style="margin-top:14px">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 5.500h18V9H3zM12 5.500V20"/><path d="M12 5.500C9 5.500 7.500 4.500 7.500 3.200c0-2 3.500-1.700 4.500 2.300 1-4 4.500-4.300 4.500-2.300 0 1.300-1.500 2.300-4.500 2.300Z"/></svg><h2>Item bundles</h2></div>
+      <div id="bundle-list"></div>
+      <div class="actions" style="margin-top:12px"><button type="button" id="bundle-new" class="ghost">New bundle</button></div>
+      <div id="bundle-edit" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="row"><div><label for="bundle-name">Bundle name</label><input id="bundle-name" maxlength="40" autocomplete="off" placeholder="Starter pack"></div>
+        <div><label for="bundle-cat">Catalog version (optional)</label><input id="bundle-cat" autocomplete="off" placeholder="Main"></div></div>
+        <div class="row" style="margin-top:12px;align-items:start"><div><label for="bundle-items">Items, one per line</label><textarea id="bundle-items" class="mono" rows="4" style="resize:vertical" placeholder="sword_01&#10;potion_small x5"></textarea></div>
+        <div><label for="bundle-coins">Currency, one per line (optional)</label><textarea id="bundle-coins" class="mono" rows="4" style="resize:vertical" placeholder="GM 500"></textarea></div></div>
+        <label for="bundle-picker" style="margin-top:12px">Add an item from your catalog</label><select id="bundle-picker"></select>
+        <div class="actions"><button type="button" id="bundle-save">Save bundle</button><button type="button" id="bundle-cancel" class="ghost">Cancel</button></div>
+      </div>
+    </div>
+
     <div class="sec-head" style="margin-top:22px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><h2>Inventory</h2></div>
     <p id="vc" class="note" style="margin:0 0 8px"></p>
     <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
@@ -459,6 +478,36 @@ a{color:var(--accent)}
         <div class="actions" style="margin:0"><button id="wipe" class="danger">Hold to wipe</button><button id="abort-delete" class="ghost">Cancel pending wipe</button></div>
       </div>
       <p class="note" id="del-status"></p>
+    </div>
+  </section>
+
+  <section id="names" class="hidden" aria-labelledby="n-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h7"/><path d="M15 17l2.500 2.500L22 14"/></svg><h2 id="n-h">Name checker</h2></div>
+    <div class="split" style="margin-bottom:18px">
+      <div>
+        <div class="sec-head"><h2>Check names</h2></div>
+        <p style="margin:0">Looks for bad words in display names, even with tricks like numbers for letters. Nothing changes until you reset a name.</p>
+        <div class="actions"><button type="button" id="nc-all">Check every player</button><button type="button" id="nc-known" class="ghost">Check players I've handled</button><button type="button" id="nc-stop" class="ghost hidden">Stop</button></div>
+        <p class="note" id="nc-status" role="status"></p>
+        <div id="nc-links" class="actions"></div>
+        <details style="margin-top:14px" id="nc-own"><summary>Use my own list</summary>
+          <label for="nc-ids" style="margin-top:12px">PlayFab IDs, one per line</label><textarea id="nc-ids" class="mono" rows="3" style="resize:vertical"></textarea>
+          <label for="nc-file" style="margin-top:12px">Or player list files</label><input id="nc-file" type="file" multiple>
+          <div class="actions"><button type="button" id="nc-list" class="ghost">Check this list</button></div>
+        </details>
+      </div>
+      <div>
+        <div class="sec-head"><h2>Words</h2></div>
+        <label class="tick" style="margin-top:0"><input type="checkbox" id="nc-builtin">Use the built-in bad word list</label>
+        <label for="nc-block" style="margin-top:14px">Also block these, one per line</label><textarea id="nc-block" rows="3" style="resize:vertical"></textarea>
+        <label for="nc-allow" style="margin-top:12px">Always allow these, one per line</label><textarea id="nc-allow" rows="3" style="resize:vertical"></textarea>
+        <label for="nc-prefix" style="margin-top:12px">Reset names to this plus random numbers</label><input id="nc-prefix" maxlength="18" autocomplete="off">
+      </div>
+    </div>
+    <div id="nc-found" class="hidden">
+      <div class="actions" style="margin:0 0 6px;align-items:center"><strong id="nc-count" style="font-weight:500"></strong><button type="button" id="nc-reset-all" class="danger ghost">Hold to reset all</button></div>
+      <div id="nc-results"></div>
+      <div class="actions hidden" id="nc-pages" style="align-items:center"><button type="button" id="nc-prev" class="ghost">Previous</button><span class="note" id="nc-page" style="margin:0"></span><button type="button" id="nc-next" class="ghost">Next</button></div>
     </div>
   </section>
 
@@ -531,7 +580,7 @@ a{color:var(--accent)}
     <div class="row">
       <div><label for="hist-q">Search player, detail or admin</label><input id="hist-q" autocomplete="off" placeholder="PlayFab ID, name, reason, item"></div>
       <div><label for="hist-type">Action</label>
-        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Copy inventory</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option><option>Ban shortened</option><option>Appeal denied</option></select></div>
+        <select id="hist-type"><option value="">All actions</option><option>Ban</option><option>Unban</option><option>Grant</option><option>Copy inventory</option><option>Name reset</option><option>Undo grant</option><option>Revoke</option><option>Add currency</option><option>Wipe</option><option>Wipe finished</option><option>Cancel wipe</option><option>Strike</option><option>Strike removed</option><option>Ban shortened</option><option>Appeal denied</option></select></div>
       <div><label for="hist-days">Period</label>
         <select id="hist-days"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
     </div>
@@ -673,6 +722,7 @@ const DISCORD = {
   "Unban":         { color: 0x35E5A4, title: "🕊️ Player unbanned" },
   "Grant":         { color: 0x3BA7FF, title: "🎁 Items granted" },
   "Copy inventory": { color: 0x3BA7FF, title: "📦 Inventory copied" },
+  "Name reset":    { color: 0xF5C063, title: "✏️ Name reset" },
   "Undo grant":    { color: 0x8A9BA8, title: "↩️ Grant undone" },
   "Revoke":        { color: 0xF5A742, title: "📤 Item revoked" },
   "Add currency":  { color: 0xFFD54A, title: "🪙 Currency added" },
@@ -759,6 +809,8 @@ function actionCard(title, type, pid, name, detail, x = {}) {
     if (type === "Strike") fields.push(field("Suggested ban", strikeStep(x.strikes).label));
   } else if (x.items) {
     fields.push(field("Items", x.items.map(i => "• " + code(i) + (x.qty > 1 ? " × " + x.qty : "")).join("\n"), false));
+  } else if (type === "Name reset") {
+    fields.push(field("Old name", "||" + (md(x.oldName) || "None") + "||")); // hidden until clicked in Discord
   } else if (type === "Wipe") {
     fields.push(field("What happens", "The whole account is deleted from every title in the studio. This can take a while and can't be undone once it finishes.", false));
     if (x.job) fields.push(field("Job receipt", code(x.job), false));
@@ -979,6 +1031,7 @@ $("connect").onclick = () => run("Connect", async () => {
   $("history").classList.remove("hidden");
   $("leaderboard").classList.remove("hidden");
   $("all-appeals").classList.remove("hidden");
+  $("names").classList.remove("hidden");
   histShown = HIST_PAGE;
   renderHistory();
   log("Connected to " + S.title, "ok");
@@ -991,6 +1044,8 @@ $("connect").onclick = () => run("Connect", async () => {
   checkForAppeals();
   renderWatchlist();
   renderTagged();
+  renderBundles();
+  renderNameSettings();
   loadCatalog();
   if (pendingSharedPid) {
     const toLookup = pendingSharedPid;
@@ -1951,7 +2006,7 @@ window.addEventListener("storage", e => { if (e.key === INBOX_KEY && S.title) em
 localStorage.removeItem("pfm_appeals_server_v1"); // left over from an earlier version that used a separate server
 
 // --- Mod leaderboard, counted from the action history. "Wipe finished" is automatic, so it isn't anyone's action.
-const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency", "Copy inventory"], ["Revoke"], ["Wipe"], ["Ban shortened", "Appeal denied"]];
+const LB_COLUMNS = [["Ban"], ["Unban"], ["Strike"], ["Grant", "Add currency", "Copy inventory"], ["Revoke"], ["Wipe"], ["Ban shortened", "Appeal denied"], ["Name reset"]];
 function renderLeaderboard() {
   if (!S.title) return;
   const days = Number($("lb-days").value), since = days ? Date.now() - days * 86400000 : 0, mods = new Map();
@@ -1979,7 +2034,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  closeAsk(); clearCopy();
+  closeAsk(); clearCopy(); closeBundle(); resetNameCheck();
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -1990,7 +2045,7 @@ function disconnectAll(message) {
   leaveTitle();
   S.title = ""; S.key = "";
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden"); $("all-appeals").classList.add("hidden");
+  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden"); $("all-appeals").classList.add("hidden"); $("names").classList.add("hidden");
   $("conn-state").textContent = message;
 }
 $("disconnect").onclick = () => {
@@ -2069,6 +2124,8 @@ function renderCatalogPicker() {
   const placeholder = S.catalog.length ? "— pick an item to add it below —" : "No catalog items found for this version";
   $("item-picker").innerHTML = `<option value="">${placeholder}</option>` +
     S.catalog.map(c => `<option value="${esc(c.ItemId)}">${esc(c.DisplayName || c.ItemId)} (${esc(c.ItemId)})</option>`).join("");
+  $("bundle-picker").innerHTML = $("item-picker").innerHTML;
+  renderBundles();
 }
 async function loadCatalog() {
   const cv = $("cat").value.trim();
@@ -2079,6 +2136,7 @@ async function loadCatalog() {
   } catch (e) {
     S.catalog = [];
     $("item-picker").innerHTML = `<option value="">Couldn't load catalog: ${esc(e.message)}</option>`;
+    $("bundle-picker").innerHTML = $("item-picker").innerHTML;
   }
 }
 $("item-picker").addEventListener("change", () => {
@@ -2242,6 +2300,382 @@ $("tagged-bulk").onclick = () => {
   $("bulk").scrollIntoView();
 };
 
+// --- Item bundles: saved sets of items and currency, kept in this browser per title ---
+const bundleKey = title => "pfm_bundles_v1:" + title.toUpperCase();
+const getBundles = () => S.title ? readStore(bundleKey(S.title), []) : [];
+const bundleParts = b => [...b.items.map(([id, n]) => id + (n > 1 ? " ×" + n : "")), ...b.coins.map(([c, n]) => "+" + n.toLocaleString() + " " + c)];
+const bundleText = b => bundleParts(b).join(", ");
+let editingBundle = null, givingBundle = false;
+function closeBundle() { editingBundle = null; $("bundle-edit").classList.add("hidden"); ["bundle-name", "bundle-cat", "bundle-items", "bundle-coins"].forEach(id => { $(id).value = ""; }); }
+function openBundle(b) {
+  closeBundle();
+  editingBundle = b ? b.id : "";
+  if (b) {
+    $("bundle-name").value = b.name; $("bundle-cat").value = b.cat;
+    $("bundle-items").value = b.items.map(([id, n]) => id + (n > 1 ? " x" + n : "")).join("\n");
+    $("bundle-coins").value = b.coins.map(([c, n]) => c + " " + n).join("\n");
+  }
+  $("bundle-edit").classList.remove("hidden");
+  $("bundle-name").focus();
+}
+function renderBundles() {
+  const list = getBundles(), keep = $("bulk-bundle").value;
+  $("bulk-bundle").innerHTML = list.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("") || `<option value="">No bundles yet</option>`;
+  if (list.some(b => b.id === keep)) $("bulk-bundle").value = keep;
+  $("bundle-list").innerHTML = list.map(b => {
+    const missing = !b.cat && !$("cat").value.trim() && S.catalog.length ? b.items.map(([id]) => id).filter(id => !S.catalog.some(c => c.ItemId === id)) : [];
+    return `<div class="appeal-item"><div class="top-line"><strong>${esc(b.name)}</strong></div><p class="note" style="margin-top:4px;overflow-wrap:anywhere">${esc(bundleText(b))}</p>${missing.length ? `<p class="note warn">Not in your catalog: ${esc(missing.join(", "))}</p>` : ""}
+      <div class="actions"><button type="button" data-give="${esc(b.id)}">Hold to give</button><button type="button" class="ghost" data-edit="${esc(b.id)}">Edit</button><button type="button" class="danger ghost" data-drop="${esc(b.id)}">Delete</button></div></div>`;
+  }).join("") || `<p class="note" style="margin:0">Save a set of items once, then give the whole thing to any player.</p>`;
+  $("bundle-list").querySelectorAll("[data-give]").forEach(btn => makeHoldToConfirm(btn, {
+    canStart: () => { const b = getBundles().find(x => x.id === btn.dataset.give); return b && S.pid && !givingBundle ? { title: S.title, pid: S.pid, b, name: nameOf(S.info) } : null; },
+    onConfirm: ({ title, pid, b, name }) => run("Give bundle", async () => {
+      if (givingBundle || S.title !== title) return;
+      givingBundle = true;
+      try {
+        // Items already owned may just get more uses added. Undo must never take those away.
+        const before = new Set(((await api("/Server/GetUserInventory", { PlayFabId: pid })).Inventory || []).map(i => i.ItemInstanceId));
+        const got = await giveBundle(title, pid, b), fresh = got.ids.filter(id => !before.has(id));
+        if (got.given.length) {
+          if (fresh.length) S.lastGrant = { pid, instanceIds: [...new Set(fresh)], summary: "bundle " + b.name };
+          log("Gave " + b.name + " to " + (name || pid), got.stopped ? "warn" : "ok", true);
+          record(title, "Grant", pid, "Bundle " + b.name + ": " + got.given.join(", "), { items: got.given, name });
+        }
+        if (S.pid === pid && S.title === title) { updateUndoVisibility(); await loadInv(); }
+        if (got.stopped) throw new Error(got.stopped + "\n\n" + (got.given.length ? "Already given: " + got.given.join(", ") : "Nothing was given."));
+      } finally { givingBundle = false; }
+    })
+  }));
+}
+// Gives everything in a bundle and reports exactly what arrived, even if PlayFab stops part way.
+async function giveBundle(title, pid, b) {
+  const all = b.items.flatMap(([id, n]) => Array(n).fill(id)), count = {}, ids = [], coins = [];
+  let stopped = "";
+  try {
+    for (let i = 0; i < all.length; i += 25) {
+      if (S.title !== title) throw new Error("The title was disconnected.");
+      const part = all.slice(i, i + 25), r = await api("/Server/GrantItemsToUser", { PlayFabId: pid, ItemIds: part, Annotation: "Bundle via PlayFab Manager: " + b.name, ...(b.cat && { CatalogVersion: b.cat }) });
+      const got = (r.ItemGrantResults || []).filter(g => g.Result !== false && g.ItemInstanceId);
+      const left = [...part];
+      got.forEach(g => { const at = left.indexOf(g.ItemId); if (at < 0) return; left.splice(at, 1); count[g.ItemId] = (count[g.ItemId] || 0) + 1; }); // PlayFab may also list what was inside a catalog bundle
+      got.forEach(g => ids.push(g.ItemInstanceId));
+      if (left.length) throw new Error("PlayFab didn't accept: " + [...new Set(left)].join(", "));
+    }
+    for (const [code, n] of b.coins) {
+      if (S.title !== title) throw new Error("The title was disconnected.");
+      await api("/Server/AddUserVirtualCurrency", { PlayFabId: pid, VirtualCurrency: code, Amount: n });
+      coins.push([code, n]);
+    }
+  } catch (e) { stopped = e.message; }
+  return { given: bundleParts({ items: Object.entries(count), coins }), ids, stopped };
+}
+$("bundle-new").onclick = () => openBundle(null);
+$("bundle-cancel").onclick = closeBundle;
+$("bundle-picker").onchange = () => {
+  const id = $("bundle-picker").value, box = $("bundle-items");
+  if (id) box.value = (box.value.trim() ? box.value.trimEnd() + "\n" : "") + id;
+  $("bundle-picker").value = "";
+};
+$("bundle-save").onclick = () => run("Save bundle", async () => {
+  const name = $("bundle-name").value.trim(), lines = id => $(id).value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean), items = {}, coins = {};
+  if (!name) throw new Error("Give the bundle a name.");
+  for (const line of lines("bundle-items")) {
+    const [, id, n = "1"] = line.match(/^(.*?)(?:\s+[x×*]\s*(\d+))?$/i);
+    items[id] = (items[id] || 0) + Number(n);
+    if (!(items[id] >= 1 && items[id] <= 100)) throw new Error("Use 1 to 100 of " + id + ".");
+  }
+  for (const line of lines("bundle-coins")) {
+    const m = line.match(/^([A-Za-z0-9]{2})\s+(\d{1,9})$/);
+    if (!m || !Number(m[2])) throw new Error("This currency line doesn't look right: " + line + "\nWrite it like GM 500.");
+    coins[m[1].toUpperCase()] = Number(m[2]);
+  }
+  if (!Object.keys(items).length && !Object.keys(coins).length) throw new Error("Add at least one item or currency.");
+  const list = getBundles(), id = editingBundle || Date.now().toString(36);
+  if (list.some(b => b.id !== id && b.name.toLowerCase() === name.toLowerCase())) throw new Error("You already have a bundle with that name.");
+  const b = { id, name, cat: $("bundle-cat").value.trim(), items: Object.entries(items), coins: Object.entries(coins) }, at = list.findIndex(x => x.id === id);
+  if (at < 0) list.push(b); else list[at] = b;
+  writeStore(bundleKey(S.title), list);
+  log("Saved bundle " + name, "ok");
+  closeBundle(); renderBundles();
+});
+$("bundle-list").addEventListener("click", e => {
+  const b = e.target.closest("button"), { edit, drop } = b ? b.dataset : {};
+  const hit = getBundles().find(x => x.id === (edit || drop));
+  if (!hit) return;
+  if (edit) openBundle(hit);
+  if (drop && confirm("Delete the bundle " + hit.name + "? Players keep what they already got.")) run("Delete bundle", async () => {
+    writeStore(bundleKey(S.title), getBundles().filter(x => x.id !== drop));
+    if (editingBundle === drop) closeBundle();
+    log("Deleted bundle " + hit.name); renderBundles();
+  });
+});
+
+// --- Name checker. The built-in words are scrambled (ROT13) so this file isn't full of slurs.
+const unscramble = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)).split(" ");
+const BAD_ANYWHERE = unscramble("shpx fuvg ovgpu phag avttre avttn snttbg juber fyhg cravf intvan chffl nffubyr qvyqb uvgyre encvfg ergneq cbea wvmm oybjwbo unaqwbo znfgheong genaal jrgonpx"), BAD_ALONE = unscramble("nff nefr pbpx qvpx phz snt sntf gvg gvgf gvggvrf nany nahf anmv xxx encr encre frk pbba xvxr puvax fcvp cnxv ubr qlxr xlf obbo obbof jnax jnaxre gjng onfgneq urvy tbbx ornare arteb"), FINE_WORDS = unscramble("gurencvfg fuvgnxr fuvvgnxr zvfuvg fphagubecr cravfgbar zngfhfuvgn chfflpng ergneqnag");
+const LOOKALIKE = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", "@": "a", "$": "s", "!": "i", "|": "i", "€": "e", "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "к": "k" };
+const plainLetters = (s, one = "i") => [...String(s).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()].map(c => c === "1" ? one : LOOKALIKE[c] || c).join("");
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Matches stretched words too (fuuun), but a double letter has to stay double.
+const stretchy = word => (word.match(/(.)\1*/gu) || []).map(run => { const c = [...run]; return escapeRe(c[0]) + (c.length > 1 ? `{${c.length},}` : "+"); }).join("");
+const nameSettingsKey = title => "pfm_names_v1:" + title.toUpperCase();
+const getNameSettings = () => ({ builtin: true, block: "", allow: "", prefix: "Player", ...(S.title ? readStore(nameSettingsKey(S.title), {}) : {}) });
+const wordLines = text => text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+let nameRules = null;
+function buildNameRules() {
+  const s = getNameSettings(), clean = w => plainLetters(w).replace(/[^\p{L}\p{N}]/gu, ""), rule = (word, alone) => ({ word, re: new RegExp(alone ? "^" + stretchy(clean(word)) + "$" : stretchy(clean(word)), "u") });
+  const own = wordLines(s.block).filter(w => clean(w)), allow = wordLines(s.allow);
+  nameRules = {
+    names: new Set(allow.map(a => a.toLowerCase())),
+    fine: [...FINE_WORDS, ...allow.map(clean).filter(w => w.length > 2)],
+    rules: [...own.map(w => rule(w, clean(w).length < 4)), ...(s.builtin ? [...BAD_ANYWHERE.map(w => rule(w, false)), ...BAD_ALONE.map(w => rule(w, true))] : [])]
+  };
+}
+function badNameWord(name) {
+  if (!name) return "";
+  if (!nameRules) buildNameRules();
+  const { names, fine, rules } = nameRules;
+  if (names.has(name.trim().toLowerCase())) return "";
+  const parts = new Set(), cut = s => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  for (const one of ["i", "l"]) {
+    const chunks = cut(plainLetters(name, one));
+    chunks.forEach(c => parts.add(c));
+    let joined = ""; // letters spaced out one by one
+    [...chunks, "  "].forEach(c => { if (c.length === 1 || (joined && joined.length < 3 && c !== "  ")) joined += c; else { if (joined.length > 1) parts.add(joined); joined = ""; } });
+    // "BigWord" and "word123" as separate words
+    cut(name.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")).forEach(c => { parts.add(plainLetters(c, one)); parts.add(plainLetters(c.replace(/^\d+|\d+$/g, ""), one)); });
+  }
+  for (const part of parts) {
+    const left = fine.reduce((s, w) => s.split(w).join(" "), part).trim();
+    const hit = left && rules.find(r => r.re.test(left));
+    if (hit) return hit.word;
+  }
+  return "";
+}
+function renderNameSettings() {
+  nameRules = null;
+  const s = getNameSettings();
+  $("nc-builtin").checked = s.builtin; $("nc-block").value = s.block; $("nc-allow").value = s.allow; $("nc-prefix").value = s.prefix;
+}
+function saveNameSettings() {
+  if (!S.title) return;
+  try { writeStore(nameSettingsKey(S.title), { builtin: $("nc-builtin").checked, block: $("nc-block").value, allow: $("nc-allow").value, prefix: $("nc-prefix").value.trim() || "Player" }); }
+  catch (e) { log("Couldn't save the word list: " + e.message, "bad"); }
+  nameRules = null;
+  if (nameScan.players.length) recheckNames();
+  renderRiskFlags();
+}
+["nc-builtin", "nc-block", "nc-allow", "nc-prefix"].forEach(id => $(id).addEventListener("change", saveNameSettings));
+
+const NAMES_PER_PAGE = 5;
+const nameScan = { players: [], found: [], page: 0, busy: false, stop: false };
+const nameStatus = (text, cls = "") => { $("nc-status").textContent = text; $("nc-status").className = "note " + cls; };
+function resetNameCheck() {
+  nameScan.stop = true; nameScan.players = []; nameScan.found = []; nameScan.page = 0; nameRules = null;
+  nameStatus(""); $("nc-links").innerHTML = ""; $("nc-ids").value = ""; $("nc-file").value = "";
+  renderNames();
+}
+function recheckNames() {
+  const done = new Map(nameScan.found.filter(p => p.was).map(p => [p.pid, p]));
+  nameScan.found = nameScan.players.map(p => done.get(p.pid) || { ...p, word: badNameWord(p.name) }).filter(p => p.word);
+  renderNames();
+}
+function renderNames() {
+  const { found } = nameScan, open = found.filter(p => !p.was).length, pages = Math.max(1, Math.ceil(found.length / NAMES_PER_PAGE));
+  nameScan.page = Math.min(nameScan.page, pages - 1);
+  const from = nameScan.page * NAMES_PER_PAGE, shown = found.slice(from, from + NAMES_PER_PAGE);
+  $("nc-found").classList.toggle("hidden", !found.length);
+  $("nc-count").textContent = open ? plural(open, "name") + " to look at" : "All done";
+  $("nc-reset-all").classList.toggle("hidden", open < 2);
+  $("nc-reset-all").textContent = "Hold to reset all " + open;
+  $("nc-pages").classList.toggle("hidden", pages < 2);
+  $("nc-page").textContent = `${from + 1} to ${from + shown.length} of ${found.length}`;
+  $("nc-prev").disabled = !nameScan.page; $("nc-next").disabled = nameScan.page >= pages - 1;
+  $("nc-results").innerHTML = shown.map(p => `<div class="appeal-item"><div class="top-line"><strong>${esc(p.name)}</strong>${p.was ? `<span class="status ok">Name reset</span>` : `<span class="status bad">${esc(p.word)}</span>`}<span class="mono">${esc(p.pid)}</span></div>
+    ${p.was ? `<p class="note" style="margin-top:4px">Was: ${esc(p.was)}</p>` : ""}
+    <div class="actions">${p.was ? `<button type="button" class="ghost" data-back="${esc(p.pid)}">Put old name back</button>` : `<button type="button" data-reset="${esc(p.pid)}">Hold to reset name</button><button type="button" class="ghost" data-fine="${esc(p.pid)}">This name is fine</button>`}<button type="button" class="ghost" data-open="${esc(p.pid)}">Open player</button></div></div>`).join("");
+  $("nc-results").querySelectorAll("[data-reset]").forEach(btn => makeHoldToConfirm(btn, {
+    canStart: () => ({ title: S.title, p: nameScan.found.find(x => x.pid === btn.dataset.reset) }),
+    onConfirm: ({ title, p }) => run("Reset name", () => resetName(title, p.pid, p.name))
+  }));
+}
+$("nc-prev").onclick = () => { nameScan.page--; renderNames(); };
+$("nc-next").onclick = () => { nameScan.page++; renderNames(); };
+
+// Renames a player and keeps every place on the site that shows the name in step.
+async function setName(title, pid, name) {
+  if (S.title !== title) throw new Error("The title was disconnected.");
+  const saved = (await api("/Admin/UpdateUserTitleDisplayName", { PlayFabId: pid, DisplayName: name })).DisplayName;
+  if (saved !== undefined && saved !== name) throw new Error("PlayFab kept the old name."); // it answers with the original name when a rename fails
+  const p = nameScan.players.find(x => x.pid === pid);
+  if (p) p.name = name;
+  const tags = getPlayerTags(), recent = getRecent(), watch = getWatchlist();
+  if (tags[pid]) { tags[pid].name = name; writeStore(playerTagsKey(title), tags); renderTagged(); }
+  [[recent, setRecent, renderRecent], [watch, setWatchlist, renderWatchlist]].forEach(([all, save, draw]) => { const x = (all[title] || []).find(r => r.pid === pid); if (x) { x.name = name; save(all); draw(); } });
+  if (S.pid === pid && S.info) { S.info.TitleInfo = { ...S.info.TitleInfo, DisplayName: name }; run("Refresh player", renderPlayer); }
+}
+async function resetName(title, pid, old, quiet = false) {
+  let fresh = "";
+  for (let n = 0; !fresh; n++) {
+    const digits = String(crypto.getRandomValues(new Uint32Array(1))[0] % 90000 + 10000), name = getNameSettings().prefix.slice(0, 18) + digits;
+    try { await setName(title, pid, name); fresh = name; }
+    catch (e) { if (n >= 3 || !/available|taken|unique/i.test(e.message)) throw e; } // someone has that one, roll again
+  }
+  record(title, "Name reset", pid, (old || "No name") + " to " + fresh, { oldName: old, name: fresh, quiet });
+  const hit = nameScan.found.find(p => p.pid === pid);
+  if (hit) Object.assign(hit, { was: old, name: fresh });
+  renderNames();
+  if (!quiet) log("Reset the name of " + pid + " to " + fresh, "ok", true);
+}
+makeHoldToConfirm($("name-reset"), {
+  canStart: () => ({ title: S.title, pid: S.pid, old: S.info && S.info.TitleInfo && S.info.TitleInfo.DisplayName || "" }),
+  onConfirm: ({ title, pid, old }) => run("Reset name", () => resetName(title, pid, old))
+});
+makeHoldToConfirm($("nc-reset-all"), {
+  canStart: () => nameScan.busy ? null : { title: S.title, list: nameScan.found.filter(p => !p.was) },
+  onConfirm: ({ title, list }) => run("Reset names", async () => {
+    if (nameScan.busy) return;
+    busyNames(true);
+    let done = 0; const failed = [];
+    try {
+      for (const p of list) {
+        if (nameScan.stop || S.title !== title) break;
+        nameStatus(`Resetting ${done + failed.length + 1} of ${list.length}…`);
+        try { await resetName(title, p.pid, p.name, true); done++; } catch (e) { failed.push(p.name + ": " + e.message); }
+        await new Promise(r => setTimeout(r, 300));
+      }
+    } finally { busyNames(false); }
+    if (done) {
+      log("Reset " + plural(done, "name"), failed.length ? "warn" : "ok", true);
+      sendToDiscord({ embeds: [{ title: DISCORD["Name reset"].title, color: DISCORD["Name reset"].color, description: "### " + plural(done, "bad name") + " reset", ...cardBase() }] });
+    }
+    if (S.title !== title) return;
+    nameStatus(`Reset ${done} of ${plural(list.length, "name")}.`, failed.length ? "warn" : "ok");
+    if (failed.length) throw new Error(failed.slice(0, 8).join("\n") + (failed.length > 8 ? `\nand ${failed.length - 8} more` : ""));
+  })
+});
+$("nc-results").addEventListener("click", e => {
+  const b = e.target.closest("button"), { back, fine, open } = b ? b.dataset : {}, p = nameScan.found.find(x => x.pid === (back || fine || open));
+  if (!p) return;
+  if (open) { $("q").value = open; $("search").click(); $("player").scrollIntoView(); }
+  if (fine) { $("nc-allow").value = [...wordLines($("nc-allow").value), p.name].join("\n"); saveNameSettings(); }
+  if (back) run("Put name back", async () => {
+    const title = S.title, now = p.name, was = p.was;
+    await setName(title, p.pid, was);
+    record(title, "Name reset", p.pid, "Put back: " + now + " to " + was, null);
+    log("Put back the old name of " + p.pid, "ok", true);
+    Object.assign(p, { name: was, was: "" });
+    recheckNames();
+  });
+});
+
+function busyNames(on) {
+  nameScan.busy = on; if (on) nameScan.stop = false;
+  ["nc-all", "nc-known", "nc-list"].forEach(id => { $(id).disabled = on; });
+  $("nc-stop").classList.toggle("hidden", !on);
+}
+$("nc-stop").onclick = () => { nameScan.stop = true; };
+// Every player this browser has come across for this title.
+function knownPlayers() {
+  const t = S.title;
+  return [...new Set([...(getRecent()[t] || []), ...(getWatchlist()[t] || []), ...getHistory(t), ...getAlts(t).flat(), ...getAppeals(t)].map(x => x.pid).concat(Object.keys(getPlayerTags())))].filter(p => /^[0-9A-F]{14,16}$/.test(p || ""));
+}
+// Reads PlayFab's player export, its index of download links, a spreadsheet, or a plain list of IDs.
+function readPlayerList(text) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()), links = lines.map(l => l.trim()).filter(l => /^https:\/\/\S+$/.test(l));
+  if (links.length && links.length === lines.length) return { links, players: [] };
+  const tab = (lines[0] || "").includes("\t"), cells = l => tab ? l.split("\t").map(c => c.trim().replace(/^"(.*)"$/, "$1").replace(/""/g, '"')) : [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m => m[1].trim().replace(/^"([\s\S]*)"$/, "$1").replace(/""/g, '"'));
+  const head = cells(lines[0] || "").map(c => c.replace(/[^a-z]/gi, "").toLowerCase()), idAt = head.findIndex(c => ["playerid", "playfabid"].includes(c)), nameAt = head.indexOf("displayname");
+  const players = [];
+  for (const l of idAt >= 0 ? lines.slice(1) : lines) {
+    const row = cells(l), pid = (idAt >= 0 ? row[idAt] || "" : row.find(c => /^[0-9A-F]{14,16}$/i.test(c)) || "").toUpperCase();
+    if (/^[0-9A-F]{14,16}$/.test(pid)) players.push({ pid, name: idAt >= 0 && nameAt >= 0 ? row[nameAt] || "" : null });
+  }
+  return { links: [], players };
+}
+async function readBytes(blob) {
+  const start = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  return start[0] === 0x1f && start[1] === 0x8b ? new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text() : blob.text();
+}
+const stillScanning = title => { if (S.title !== title) throw new Error("gone"); if (nameScan.stop) throw new Error("stopped"); };
+async function scanNames(title, players) {
+  const list = [...new Map(players.map(p => [p.pid, p])).values()], done = [], failed = [];
+  if (!list.length) throw new Error("There were no player IDs to check.");
+  nameScan.players = done; nameScan.found = []; nameScan.page = 0; renderNames();
+  let halted = false;
+  for (const p of list) {
+    if (p.name === null) { // only the ID is known, so ask PlayFab for the name
+      if (S.title !== title) return;
+      if (nameScan.stop) { halted = true; break; }
+      nameStatus(`Checked ${done.length + failed.length} of ${plural(list.length, "player")}…`);
+      try { done.push({ pid: p.pid, name: ((await api("/Admin/GetUserAccountInfo", { PlayFabId: p.pid })).UserInfo.TitleInfo || {}).DisplayName || "" }); }
+      catch { failed.push(p.pid); }
+      await new Promise(r => setTimeout(r, 120));
+    } else done.push(p);
+  }
+  if (S.title !== title) return;
+  recheckNames();
+  nameStatus(`${halted ? "Stopped. " : ""}Checked ${plural(done.length, "player")}. ${nameScan.found.length ? "" : "No bad names found."}${failed.length ? " Couldn't look up " + plural(failed.length, "player") + "." : ""}`.trim(), nameScan.found.length || failed.length ? "warn" : "ok");
+}
+const nameJob = job => run("Check names", async () => {
+  if (nameScan.busy) return;
+  const title = S.title;
+  busyNames(true); $("nc-links").innerHTML = ""; nameStatus("Starting…");
+  try { await job(title); }
+  catch (e) {
+    if (e.message === "gone") return;
+    if (e.message === "stopped") return nameStatus("Stopped.");
+    nameStatus(""); throw e;
+  } finally { busyNames(false); }
+});
+function showListLinks(links) {
+  $("nc-links").innerHTML = links.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Download player list${links.length > 1 ? " " + (i + 1) : ""}</a>`).join("");
+  $("nc-own").open = true;
+}
+$("nc-known").onclick = () => nameJob(title => scanNames(title, knownPlayers().map(pid => ({ pid, name: null }))));
+$("nc-list").onclick = () => nameJob(async title => {
+  const players = [], links = [];
+  for (const text of [$("nc-ids").value, ...await Promise.all([...$("nc-file").files].map(readBytes))]) {
+    if (!text.trim()) continue;
+    const r = readPlayerList(text); players.push(...r.players); links.push(...r.links);
+  }
+  if (links.length && !players.length) { showListLinks(links); nameStatus("That file only points to the real list. Download " + (links.length > 1 ? "these" : "this") + ", then choose what you downloaded below."); return; }
+  if (!players.length) throw new Error("There were no player IDs in that list.");
+  await scanNames(title, players);
+});
+$("nc-all").onclick = () => nameJob(async title => {
+  const all = ((await api("/Admin/GetAllSegments")).Segments || []).find(s => /^all players$/i.test((s.Name || "").trim()));
+  if (!all) throw new Error("Your title has no segment called All Players. In Game Manager, make one with no filters, or use your own list here.");
+  stillScanning(title);
+  const { ExportId } = await api("/Admin/ExportPlayersInSegment", { SegmentId: all.Id });
+  let url = "";
+  for (const end = Date.now() + 8 * 60000; !url;) {
+    stillScanning(title);
+    nameStatus("PlayFab is getting your player list ready. This can take a few minutes…");
+    const r = await api("/Admin/GetSegmentExport", { ExportId });
+    if (/^complete/i.test(r.State || "") && r.IndexUrl) { url = r.IndexUrl; break; }
+    if (/fail|error|cancel|abort/i.test(r.State || "")) throw new Error("PlayFab couldn't export your players (" + r.State + "). Try again later.");
+    if (Date.now() > end) throw new Error("PlayFab is taking too long. Try again later.");
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  if (!/^https:\/\//.test(url)) throw new Error("PlayFab sent a download link that isn't safe to open.");
+  const read = async u => { const r = await fetch(u, { referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("HTTP " + r.status); return readBytes(await r.blob()); };
+  let links = [url]; const players = [];
+  try {
+    const index = readPlayerList(await read(url));
+    if (index.links.length) links = index.links; else { links = []; players.push(...index.players); }
+    for (let i = 0; i < links.length; i++) { stillScanning(title); nameStatus(`Reading player list ${i + 1} of ${links.length}…`); players.push(...readPlayerList(await read(links[i])).players); }
+  } catch (e) {
+    if (["gone", "stopped"].includes(e.message)) throw e;
+    // The export lives on Microsoft's file storage, which may refuse to be read by a website. A normal download still works.
+    showListLinks(links);
+    nameStatus("Your player list is ready, but this page couldn't open it by itself. Download it, then choose the file below and press Check this list.", "warn");
+    return;
+  }
+  if (!players.length) { nameStatus("PlayFab's list had no players in it.", "warn"); return; }
+  await scanNames(title, players);
+});
+
 // --- Copy inventory: gives another account the same items. Checked first, so nothing is sent until the numbers are on screen.
 let copyPlan = null, copying = false;
 function clearCopy() { if (copying) return; copyPlan = null; $("ci-plan").classList.add("hidden"); }
@@ -2371,6 +2805,8 @@ function renderRiskFlags() {
   if (linkedCount === 0 && !hasEmail) {
     flags.push({ level: "warn", text: "No linked account or email on file" });
   }
+  const badWord = badNameWord(nameOf(u));
+  if (badWord) flags.push({ level: "bad", text: "Bad word in name" });
   if (!flags.length && ageDays !== null && ageDays > 90) {
     flags.push({ level: "ok", text: "Established account, no ban history" });
   }
@@ -2599,6 +3035,7 @@ $("bulk-action").addEventListener("change", () => {
   const v = $("bulk-action").value;
   $("bulk-ban-fields").classList.toggle("hidden", v !== "ban");
   $("bulk-grant-fields").classList.toggle("hidden", v !== "grant");
+  $("bulk-bundle-fields").classList.toggle("hidden", v !== "bundle");
   $("bulk-revoke-fields").classList.toggle("hidden", v !== "revoke");
   $("bulk-revoke-note").classList.toggle("hidden", v !== "revoke");
   $("bulk-currency-fields").classList.toggle("hidden", v !== "currency");
@@ -2624,24 +3061,28 @@ function parseBulkIds() {
 let bulkStop = false;
 $("bulk-stop").onclick = () => { bulkStop = true; };
 
-const BULK_HISTORY = { ban: "Ban", unban: "Unban", grant: "Grant", currency: "Add currency" };
-const BULK_LABELS = { ban: "Ban", unban: "Unban", grant: "Grant items", revoke: "Revoke items", currency: "Add currency" };
+const BULK_HISTORY = { ban: "Ban", unban: "Unban", grant: "Grant", bundle: "Grant", currency: "Add currency" };
+const BULK_LABELS = { ban: "Ban", unban: "Unban", grant: "Grant items", bundle: "Give bundle", revoke: "Revoke items", currency: "Add currency" };
 
 function computeBulkPlan() {
   const { valid, invalid } = parseBulkIds();
   const action = $("bulk-action").value;
   const label = BULK_LABELS[action];
+  const bundle = action === "bundle" ? getBundles().find(b => b.id === $("bulk-bundle").value) : null;
   let detail = "", error = null;
   if (!valid.length) error = "No valid PlayFab IDs found — each should be a 10–20 character hex ID, one per line.";
   else if (action === "ban") detail = `reason "${$("bulk-reason").value.trim() || "Banned by admin"}", ${$("bulk-hours").value ? $("bulk-hours").value + "h" : "permanent"}`;
   else if (action === "unban") detail = "removes all bans on record";
   else if (action === "grant") detail = `${$("bulk-items").value.trim()} x${$("bulk-qty").value || 1}`;
+  else if (action === "bundle") {
+    if (bundle) detail = bundle.name + ": " + bundleText(bundle); else error = "Make a bundle first. Open any player and press New bundle.";
+  }
   else if (action === "revoke") {
     const ids = $("bulk-revoke-ids").value.trim(), cls = $("bulk-revoke-class").value.trim();
     if (!ids && !cls) error = "Enter item IDs or an item class to match for revoking.";
     detail = ids ? `items: ${ids}` : `class: ${cls}`;
   } else detail = `+${$("bulk-cur-amount").value} ${$("bulk-cur-code").value.trim()}`;
-  return { valid, invalid, action, label, detail, error };
+  return { valid, invalid, action, label, detail, error, bundle };
 }
 
 makeHoldToConfirm($("bulk-run"), {
@@ -2654,7 +3095,7 @@ makeHoldToConfirm($("bulk-run"), {
     return plan;
   },
   onConfirm: bulkPlan => run("Bulk action", async () => {
-  const { valid, action, label, detail } = bulkPlan;
+  const { valid, action, label, detail, bundle } = bulkPlan;
   bulkStop = false;
   $("bulk-stop").classList.remove("hidden");
   $("bulk-results").innerHTML = "";
@@ -2681,6 +3122,9 @@ makeHoldToConfirm($("bulk-run"), {
         const body = { PlayFabId: pid, ItemIds: ids.flatMap(id => Array(qty).fill(id)), Annotation: "Granted via PlayFab Manager bulk action" };
         if ($("bulk-cat").value.trim()) body.CatalogVersion = $("bulk-cat").value.trim();
         await api("/Server/GrantItemsToUser", body);
+      } else if (action === "bundle") {
+        const got = await giveBundle(S.title, pid, bundle);
+        if (got.stopped) throw new Error(got.stopped + (got.given.length ? " (already given: " + got.given.join(", ") + ")" : ""));
       } else if (action === "revoke") {
         const idsFilter = $("bulk-revoke-ids").value.split(",").map(s => s.trim()).filter(Boolean);
         const classFilter = $("bulk-revoke-class").value.trim().toLowerCase();
