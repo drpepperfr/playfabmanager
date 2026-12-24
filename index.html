@@ -181,6 +181,24 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
   .danger-zone{padding:16px}
   [style*="span 2"]{grid-column:auto!important}
 }
+#stream-toggle{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--mute);margin-right:-10px}
+#stream-toggle[aria-pressed="true"]{background:var(--accent);color:#12062b}
+#stream-toggle[aria-pressed="false"] .str-on{display:none}
+.menu{gap:14px}.menu-list button{padding:0 9.500px}#stream-toggle,#cmd-open{margin-right:-7px!important}
+.streamer :is(#title,#label,#q,#alt-q,#ci-to,#wipe-confirm,#webhook-url,#proof,#mod-notes,#hist-q,#bulk-ids,#nc-ids,#aa-link,#bp-link){-webkit-text-security:disc}
+.streamer.hide-names :is(#cmd-in,#nc-try,#nc-allow,#reason,#strike-reason){-webkit-text-security:disc}
+.streamer #who img,.streamer #cf-preview{display:none}
+#panic{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#07040f;color:#f5f1ff;outline:0}
+#panic[open]{display:grid;place-items:center;text-align:center}
+#panic::backdrop{background:#07040f}
+#panic p{font-size:34px;font-weight:500;margin:0 0 20px}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+#fx>*{position:absolute;left:50%;top:50%}
+#fx .stamp{font-size:clamp(54px,11vw,140px);font-weight:600;letter-spacing:-.04em;line-height:1;color:#ff7a76;border:.07em solid #ff7a76;border-radius:.16em;padding:.1em .28em .16em;background:rgba(20,6,12,.82)}
+#fx .ring{width:220px;height:220px;border:10px solid #b18aff;border-radius:50%}
+#peek{position:fixed;margin:0;inset:auto;width:290px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:14px 16px;border:1px solid #4b3a78;border-radius:12px;background:#161027;color:var(--ink);font-size:14px;pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#peek .facts{margin:10px 0 0;font-size:13.5px;gap:5px 14px}
+#peek strong{font-weight:500;font-size:16px;overflow-wrap:anywhere;margin-right:8px}
 #cmd-open{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent);margin-right:-10px}
 #cmd{width:min(640px,calc(100vw - 24px));margin:12vh auto auto;padding:16px;box-sizing:border-box;max-height:76vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
 #cmd::backdrop{background:rgba(4,2,10,.72)}
@@ -259,9 +277,13 @@ a{color:var(--accent)}
     <button type="button" data-go="stats">Site stats</button>
   </div>
   <button type="button" id="cmd-open" class="ghost" aria-label="Command bar" title="Command bar (Ctrl K)"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg></button>
+  <button type="button" id="stream-toggle" class="ghost" aria-pressed="false" aria-label="Streamer mode" title="Streamer mode"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.600"/><path class="str-on" d="M4 20 20 4"/></svg></button>
   <button type="button" id="sound-toggle" class="ghost" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8.5 8.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div class="live-card"><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
 </nav>
+<dialog id="panic" tabindex="-1" aria-label="Screen covered"><div><p>Be right back</p><button type="button" id="panic-back" class="ghost">Come back</button></div></dialog>
+<div id="fx" popover="manual" aria-hidden="true"></div>
+<div id="peek" popover="manual" role="tooltip"></div>
 <dialog id="cmd" aria-label="Command bar">
   <input id="cmd-in" class="mono" role="combobox" aria-expanded="false" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Type a command" autocomplete="off" spellcheck="false" placeholder="ban NightOwl 7d speed hacks">
   <div id="cmd-list" role="listbox" aria-label="Suggestions"></div>
@@ -295,6 +317,16 @@ a{color:var(--accent)}
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4Z"/></svg><h2>Saved on this device</h2></div>
       <div id="profiles" class="actions" style="margin-top:10px"></div>
       <p class="note">Stored only in this browser's local storage, in plain text, never in the repo or anywhere online. Anyone else who uses this browser profile can see and use them, so don't tick "remember" on a shared or public computer. Use "Forget" to remove one.</p>
+    </div>
+    <div class="card" id="screen" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h2>Streaming and effects</h2></div>
+      <label class="tick" style="margin-top:0"><input type="checkbox" id="st-on">Streamer mode: hide IDs, emails, links and your title ID</label>
+      <label class="tick"><input type="checkbox" id="st-names">Hide player names too</label>
+      <p style="margin:16px 0 0">Panic key: <strong id="pk-name" style="font-weight:500"></strong>. It covers the whole page until you press it again.</p>
+      <div class="actions"><button type="button" id="pk-change" class="ghost">Change key</button><button type="button" id="pk-try" class="ghost">Cover now</button></div>
+      <p class="note" id="pk-note" role="status"></p>
+      <label for="fx-ban" style="margin-top:14px">When you ban someone</label>
+      <div class="row" style="grid-template-columns:minmax(0,240px) auto;justify-content:start"><select id="fx-ban"><option value="hammer">Hammer slam</option><option value="crack">Screen crack</option><option value="stamp">Stamp</option><option value="off">No animation</option></select><button type="button" id="fx-try" class="ghost">Preview</button></div>
     </div>
     <div class="card" id="backup" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
@@ -375,6 +407,7 @@ a{color:var(--accent)}
       <div><label for="bulk-cur-amount">Amount to add</label><input id="bulk-cur-amount" type="number" min="1" placeholder="100"></div>
     </div>
     <div class="actions"><button id="bulk-run">Hold to run</button><button type="button" id="bulk-stop" class="ghost hidden">Stop</button></div>
+    <div class="actions hidden" id="bulk-undo-wrap" style="align-items:center"><button type="button" id="bulk-undo" class="danger ghost">Hold to undo last bulk ban</button><span class="note" id="bulk-undo-note" style="margin:0"></span></div>
     <p class="note" id="bulk-preview"></p>
     <p class="note" id="bulk-summary"></p>
     <div class="scroll"><table><thead><tr><th>PlayFab ID</th><th>Status</th><th>Detail</th></tr></thead><tbody id="bulk-results"></tbody></table></div>
@@ -654,7 +687,7 @@ a{color:var(--accent)}
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 14v4M8 20.5h8"/></svg><h2 id="lb-h">Mod leaderboard</h2></div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="lb-days">Period</label>
       <select id="lb-days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></div></div>
-    <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th><th>Appeals</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
+    <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th><th>Appeals</th><th>Name resets</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
     <p class="note">Counts actions saved in this browser's history, by the name set under Connect. Mods using other computers have their own separate board.</p>
   </section>
 
@@ -973,6 +1006,7 @@ async function api(path, body, creds = S) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.code !== 200) throw new Error(j.errorMessage || j.error || ("HTTP " + r.status));
+  if (j.data && j.data.UserInfo) Streamer.learnUser(j.data.UserInfo);
   return j.data;
 }
 
@@ -1105,6 +1139,7 @@ $("connect").onclick = () => run("Connect", async () => {
   renderWatchlist();
   renderTagged();
   fillEvaderNames();
+  Streamer.learnTitle(); renderBulkUndo();
   renderBackup();
   renderBundles();
   renderNameSettings();
@@ -1194,6 +1229,7 @@ function record(title, type, pid, detail = "", card = {}) {
   renderHistory();
   if (type === "Ban" || type === "Unban") noteEvader(title, { ...list[list.length - 1], reason: card && card.reason });
   if (["Ban", "Unban", "Ban shortened"].includes(type)) queueBans(title, [pid]);
+  if (type === "Ban" && card && !card.quiet) BanFx.play();
   if (card && !card.quiet) {
     const name = (known && known.DisplayName) || (list.findLast(e => e.pid === pid && e.name) || {}).name || "";
     sendToDiscord({ embeds: [actionCard(title, type, pid, name, detail, card)] });
@@ -1415,6 +1451,7 @@ makeHoldToConfirm($("alt-ban"), {
       } catch (e) { failed.push({ ...m, error: e.message }); }
     }
     log(`Banned ${done.length} of ${group.length} linked accounts: ${form.reason}`, failed.length ? "bad" : "warn", true);
+    if (done.length) BanFx.play();
     if (done.length) sendToDiscord({ embeds: [altCard(title, done, failed, form)] });
     if (S.title !== title) return;
     if (!failed.length) $("proof").value = "";
@@ -2000,7 +2037,7 @@ function renderAppealsTab() {
   $("aa-pages").classList.toggle("hidden", pages < 2);
   $("aa-page").textContent = `${from + 1} to ${from + shown.length} of ${list.length}`;
   $("aa-prev").disabled = !appealPage; $("aa-next").disabled = appealPage >= pages - 1;
-  $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item"><div class="top-line"><strong>${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
+  $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item"><div class="top-line"><strong data-peek="${esc(a.pid)}">${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
     <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
     <p class="appeal-msg">${esc(a.message)}</p>${threadHtml(a)}${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
     <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `${canAsk(a) ? `<button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button>` : ""}<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
@@ -2097,7 +2134,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); resetNameCheck();
+  closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); hidePeek(true); resetNameCheck();
   leaveViewing();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -2593,7 +2630,7 @@ function renderNames() {
   $("nc-pages").classList.toggle("hidden", pages < 2);
   $("nc-page").textContent = `${from + 1} to ${from + shown.length} of ${found.length}`;
   $("nc-prev").disabled = !nameScan.page; $("nc-next").disabled = nameScan.page >= pages - 1;
-  $("nc-results").innerHTML = shown.map(p => `<div class="appeal-item"><div class="top-line"><strong>${esc(p.name)}</strong>${p.was ? `<span class="status ok">Name reset</span>` : `<span class="status bad">${esc(p.word)}</span>`}<span class="mono">${esc(p.pid)}</span></div>
+  $("nc-results").innerHTML = shown.map(p => `<div class="appeal-item"><div class="top-line"><strong data-peek="${esc(p.pid)}">${esc(p.name)}</strong>${p.was ? `<span class="status ok">Name reset</span>` : `<span class="status bad">${esc(p.word)}</span>`}<span class="mono">${esc(p.pid)}</span></div>
     ${p.was ? `<p class="note" style="margin-top:4px">Was: ${esc(p.was)}</p>` : ""}
     <div class="actions">${p.was ? `<button type="button" class="ghost" data-back="${esc(p.pid)}">Put old name back</button>` : `<button type="button" data-reset="${esc(p.pid)}">Hold to reset name</button><button type="button" class="ghost" data-fine="${esc(p.pid)}">This name is fine</button>`}<button type="button" class="ghost" data-open="${esc(p.pid)}">Open player</button></div></div>`).join("");
   $("nc-results").querySelectorAll("[data-reset]").forEach(btn => makeHoldToConfirm(btn, {
@@ -3162,7 +3199,7 @@ function renderAlike() {
   $("ev-pages").classList.toggle("hidden", pages < 2);
   $("ev-page").textContent = `${from + 1} to ${from + shown.length} of ${list.length}`;
   $("ev-prev").disabled = !nameScan.alikePage; $("ev-next").disabled = nameScan.alikePage >= pages - 1;
-  $("ev-results").innerHTML = shown.map(p => `<div class="appeal-item"><div class="top-line"><strong>${esc(p.name)}</strong><span class="mono">${esc(p.pid)}</span></div><p class="note" style="margin-top:4px;overflow-wrap:anywhere">${evaderLine(p.like[0])}${p.like.length > 1 ? ` And ${p.like.length - 1} more.` : ""}</p>
+  $("ev-results").innerHTML = shown.map(p => `<div class="appeal-item"><div class="top-line"><strong data-peek="${esc(p.pid)}">${esc(p.name)}</strong><span class="mono">${esc(p.pid)}</span></div><p class="note" style="margin-top:4px;overflow-wrap:anywhere">${evaderLine(p.like[0])}${p.like.length > 1 ? ` And ${p.like.length - 1} more.` : ""}</p>
     <div class="actions"><button type="button" class="ghost" data-open="${esc(p.pid)}">Open player</button><button type="button" class="ghost" data-same="${esc(p.pid)}">Not the same person</button></div></div>`).join("");
 }
 $("ev-prev").onclick = () => { nameScan.alikePage--; renderAlike(); };
@@ -3184,7 +3221,9 @@ const COMMANDS = [
   ["tag", "tag NightOwl Tester", "Add a tag"],
   ["find", "find NightOwl", "Open a player"],
   ["case", "case NightOwl", "Make a case file"],
-  ["go", "go appeals", "Jump to a section"]
+  ["go", "go appeals", "Jump to a section"],
+  ["stream", "stream", "Turn streamer mode on or off"],
+  ["panic", "panic", "Cover the screen"]
 ];
 const SECTIONS = Object.fromEntries([...document.querySelectorAll("#menu-list [data-go]")].map(b => [b.firstChild.textContent.trim().toLowerCase(), b]));
 const HOURS = { h: 1, d: 24, w: 168, m: 720, y: 8760 };
@@ -3195,6 +3234,7 @@ const cmdSay = (text, cls = "") => { $("cmd-note").textContent = text; $("cmd-no
 function clearPlan() { cmdTurn++; cmdPlan = null; $("cmd-plan").classList.add("hidden"); }
 function closeCmd() { if (cmdBusy) return; clearPlan(); if ($("cmd").open) $("cmd").close(); }
 function openCmd() {
+  if (Panic.on()) return;
   if ($("cmd").open) return $("cmd-in").select();
   clearPlan(); $("cmd-in").value = ""; cmdSay(S.title ? "" : "Connect to your title first to use most commands.");
   cmdIds.clear(); $("cmd").showModal(); suggest(); $("cmd-in").focus();
@@ -3215,7 +3255,7 @@ function seenPlayers() {
 function suggest() {
   const text = $("cmd-in").value, [, word, gap] = text.match(/^\s*(\S*)(\s*)/), cmd = word.toLowerCase(), rest = text.replace(/^\s*\S*\s*/, "");
   let list = [];
-  if (!gap) list = COMMANDS.filter(c => c[0].startsWith(cmd)).map(([name, example, hint]) => ({ show: example, hint, put: name + " " }));
+  if (!gap) list = COMMANDS.filter(c => c[0].startsWith(cmd)).map(([name, example, hint]) => ({ show: example, hint, put: name + (["stream", "panic"].includes(name) ? "" : " ") })).filter(x => x.put !== text);
   else if (cmd === "go") list = Object.entries(SECTIONS).filter(([n, b]) => n.includes(rest.toLowerCase()) && !b.disabled).map(([n]) => ({ show: n, hint: "", put: "go " + n }));
   else if (COMMANDS.some(c => c[0] === cmd)) {
     const typing = /^"([^"]*)$|^([^"\s]*)$/.exec(rest);
@@ -3258,6 +3298,7 @@ function readCommand(text) {
   const [, word = "", rest = ""] = text.trim().match(/^(\S+)\s*([\s\S]*)$/) || [], cmd = word.toLowerCase(), known = COMMANDS.find(c => c[0] === cmd);
   if (!word) throw new Error("Type a command, like " + COMMANDS[0][1]);
   if (!known) throw new Error("There's no command called " + word + ". Try " + COMMANDS.map(c => c[0]).join(", ") + ".");
+  if (cmd === "stream" || cmd === "panic") return { cmd };
   if (cmd === "go") return { cmd, where: rest.trim().toLowerCase() };
   if (!S.title) throw new Error("Connect to your title first.");
   const m = rest.match(/^"([^"]+)"\s*([\s\S]*)$/) || rest.match(/^([^"\s]\S*)\s*([\s\S]*)$/);
@@ -3315,6 +3356,8 @@ async function checkCommand() {
   clearPlan(); const turn = cmdTurn, title = S.title;
   try {
     const c = readCommand($("cmd-in").value);
+    if (c.cmd === "stream") { Streamer.set({ on: !Streamer.on() }); closeCmd(); return; }
+    if (c.cmd === "panic") { closeCmd(); Panic.set(true); return; }
     if (c.cmd === "go") {
       const hit = Object.entries(SECTIONS).filter(([n]) => n === c.where)[0] || Object.entries(SECTIONS).filter(([n]) => c.where && n.includes(c.where))[0];
       if (!hit) throw new Error("Pick a section: " + Object.keys(SECTIONS).join(", ") + ".");
@@ -3804,7 +3847,7 @@ makeHoldToConfirm($("bulk-run"), {
   $("bulk-stop").classList.remove("hidden");
   $("bulk-results").innerHTML = "";
   $("bulk-dl-wrap").classList.add("hidden");
-  const results = [];
+  const results = [], undoTitle = S.title, undoStart = Date.now();
   let ok = 0, fail = 0, skip = 0;
 
   for (let i = 0; i < valid.length; i++) {
@@ -3816,7 +3859,8 @@ makeHoldToConfirm($("bulk-run"), {
         const ban = { PlayFabId: pid, Reason: $("bulk-reason").value.trim() || "Banned by admin" };
         const hrs = parseInt($("bulk-hours").value, 10);
         if (hrs > 0) ban.DurationInHours = hrs;
-        await api("/Admin/BanUsers", { Bans: [ban] });
+        const made = await api("/Admin/BanUsers", { Bans: [ban] });
+        saveBulkBan(undoTitle, undoStart, pid, ((made && made.BanData) || []).map(b => b.BanId).filter(Boolean));
       } else if (action === "unban") {
         await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
       } else if (action === "grant") {
@@ -3876,6 +3920,7 @@ makeHoldToConfirm($("bulk-run"), {
   $("bulk-stop").classList.add("hidden");
   $("bulk-summary").textContent = `Done: ${ok} succeeded, ${fail} failed, ${skip} skipped, out of ${valid.length}.`;
   S.bulkResults = results;
+  if (action === "ban" && ok) BanFx.play();
   if (results.length) $("bulk-dl-wrap").classList.remove("hidden");
   log(`Bulk ${label.toLowerCase()} (${detail}): ${ok}/${valid.length} succeeded` + (fail ? `, ${fail} failed` : "") + (skip ? `, ${skip} skipped` : ""), fail ? "warn" : "ok", true);
   sendToDiscord({ embeds: [bulkCard(S.title, action, { label, detail, ok, fail, skip, results, total: valid.length })] }, results.length ? { name: "bulk-results.csv", text: bulkResultsCsv() } : null);
@@ -4031,6 +4076,308 @@ takeAppealFromAddress();
   if (document.fonts) document.fonts.ready.then(() => { if (current) place(); });
   sync();
 })();
+
+// --- Undo for the last bulk ban. Keeps the exact ban IDs PlayFab gave back, so older bans on the same players stay.
+const bulkUndoKey = title => "pfm_bulk_undo_v1:" + title.toUpperCase();
+let bulkUndoWarned = false;
+function saveBulkBan(title, start, pid, ids) {
+  if (!ids.length) return;
+  const old = readStore(bulkUndoKey(title), null), x = old && old.t === start ? old : { t: start, list: [] };
+  x.list.push([pid, ...ids]);
+  try { writeStore(bulkUndoKey(title), x); }
+  catch { if (!bulkUndoWarned) log("This browser is out of room, so this bulk ban can't be undone in one go", "bad"); bulkUndoWarned = true; }
+  if (S.title === title) renderBulkUndo();
+}
+function renderBulkUndo() {
+  const x = S.title ? readStore(bulkUndoKey(S.title), null) : null, n = x && x.list ? x.list.length : 0;
+  $("bulk-undo-wrap").classList.toggle("hidden", !n);
+  $("bulk-undo-note").textContent = n ? plural(n, "player") + ", " + new Date(x.t).toLocaleString() : "";
+}
+makeHoldToConfirm($("bulk-undo"), {
+  canStart: () => !$("bulk-stop").classList.contains("hidden") ? null : S.title && readStore(bulkUndoKey(S.title), null) ? { title: S.title, x: readStore(bulkUndoKey(S.title), null) } : null,
+  onConfirm: ({ title, x }) => run("Undo bulk ban", async () => {
+    const all = x.list; let done = 0, stopped = "";
+    for (let i = 0; i < all.length && !stopped; i += 50) {
+      const part = all.slice(i, i + 50);
+      try {
+        if (S.title !== title) throw new Error("The title was disconnected.");
+        $("bulk-undo-note").textContent = `Undoing ${i} of ${all.length}…`;
+        const ids = part.flatMap(p => p.slice(1));
+        for (let k = 0; k < ids.length; k += 100) await api("/Admin/RevokeBans", { BanIds: ids.slice(k, k + 100) });
+        done += part.length;
+        const left = all.slice(done);
+        if (left.length) writeStore(bulkUndoKey(title), { t: x.t, list: left }); else localStorage.removeItem(bulkUndoKey(title));
+        part.forEach(([pid]) => record(title, "Unban", pid, "Undid a bulk ban", null));
+        await new Promise(r => setTimeout(r, 300));
+      } catch (e) { stopped = e.message; }
+    }
+    if (done) {
+      log("Undid the bulk ban for " + plural(done, "player"), stopped ? "warn" : "ok", true);
+      if (S.title === title) sendToDiscord({ embeds: [{ title: DISCORD.Unban.title.split(" ")[0] + " Bulk ban undone", color: DISCORD.Unban.color, description: "### " + plural(done, "player") + " unbanned", ...cardBase() }] });
+    }
+    if (S.title !== title) return;
+    renderBulkUndo();
+    if (!stopped) $("bulk-summary").textContent = "Undid the bulk ban for " + plural(done, "player") + ".";
+    if (S.pid && all.some(p => p[0] === S.pid)) await loadBans();
+    if (stopped) throw new Error(stopped + "\n\nUndid " + done + " of " + all.length + ". Hold the button again to finish.");
+  })
+});
+
+// --- Quick peek: hover a player's name to see the short version.
+const peekCache = new Map();
+let peekTimer = null, peekFor = null;
+const peekPid = el => { const b = el && el.closest && el.closest("[data-peek],[data-pid],[data-open],[data-hint],[data-hist-pid],[data-ev-open]"); if (!b) return null; const d = b.dataset, pid = d.peek || d.pid || d.open || d.hint || d.histPid || d.evOpen; return /^[0-9A-F]{14,16}$/.test(pid || "") ? { b, pid } : null; };
+function hidePeek(forget) {
+  clearTimeout(peekTimer);
+  if (peekFor) { peekFor.b.removeAttribute("aria-describedby"); peekFor = null; }
+  if ($("peek").matches(":popover-open")) $("peek").hidePopover();
+  if (forget) peekCache.clear();
+}
+function drawPeek(at, live) {
+  const { pid, b } = at, t = S.title, mine = getHistory(t).filter(e => e.pid === pid), last = mine[mine.length - 1], tags = (getPlayerTags()[pid] || { tags: [] }).tags, note = ((getNotes()[t] || {})[pid] || "").trim();
+  const u = live && live.u, ti = (u && u.TitleInfo) || {}, active = live && live.bans ? activeBans(live.bans) : [], day = d => new Date(d).toLocaleDateString([], { dateStyle: "medium" });
+  const name = (u && nameOf(u)) || (seenPlayers().find(p => p.pid === pid) || {}).name || pid;
+  const state = !live ? "" : !live.bans ? "" : active.length ? `<span class="status bad">Banned</span>` : `<span class="status ok">Not banned</span>`;
+  const facts = [];
+  if (active.length) facts.push(["Ban ends", active.some(x => !x.Expires) ? "Never" : new Date(Math.max(...active.map(x => new Date(x.Expires)))).toLocaleString()], ["Reason", clip(active[0].Reason || "None given", 120)]);
+  if (live && live.bans) facts.push(["Bans ever", live.bans.length]);
+  facts.push(["Strikes", activeStrikes(t, pid).length]);
+  if (tags.length) facts.push(["Tags", tags.join(", ")]);
+  if (u && u.Created) facts.push(["Joined", day(u.Created)]);
+  if (ti.LastLogin) facts.push(["Last seen", day(ti.LastLogin)]);
+  if (last) facts.push(["Last action", last.type + ", " + day(last.t)]);
+  if (note) facts.push(["Note", "You have a note on them"]);
+  if (isWatched(pid)) facts.push(["Watchlist", "Yes"]);
+  $("peek").innerHTML = `<strong class="peek-name">${esc(name)}</strong>${state}<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${!live ? `<p class="note" style="margin:8px 0 0">Checking PlayFab…</p>` : live.bad ? `<p class="note" style="margin:8px 0 0">Couldn't get the rest from PlayFab.</p>` : ""}`;
+  if (!$("peek").matches(":popover-open")) $("peek").showPopover();
+  const r = b.getBoundingClientRect(), p = $("peek").getBoundingClientRect();
+  $("peek").style.left = Math.max(10, Math.min(r.left, innerWidth - p.width - 10)) + "px";
+  $("peek").style.top = (r.bottom + 8 + p.height <= innerHeight - 8 || r.top < p.height + 16 ? r.bottom + 8 : r.top - p.height - 8) + "px";
+}
+async function showPeek(at) {
+  if (!S.title || !at.b.isConnected || Panic.on() || !HTMLElement.prototype.showPopover) return;
+  hidePeek(); peekFor = at; at.b.setAttribute("aria-describedby", "peek");
+  const key = S.title + "|" + at.pid, hit = peekCache.get(key);
+  if (hit && Date.now() - hit.t < 60000) return drawPeek(at, hit);
+  drawPeek(at, null);
+  const title = S.title, [u, bans] = await Promise.all([api("/Admin/GetUserAccountInfo", { PlayFabId: at.pid }).then(d => d.UserInfo).catch(() => null), api("/Admin/GetUserBans", { PlayFabId: at.pid }).then(d => d.BanData || []).catch(() => null)]);
+  if (S.title !== title) return;
+  const live = { t: Date.now(), u, bans, bad: !u || !bans };
+  if (!live.bad) { if (peekCache.size > 200) peekCache.clear(); peekCache.set(key, live); }
+  if (peekFor === at && at.b.isConnected) drawPeek(at, live); else if (peekFor === at) hidePeek();
+}
+document.addEventListener("pointerover", e => {
+  if (e.pointerType !== "mouse") return;
+  const at = peekPid(e.target);
+  if (peekFor && at && at.b === peekFor.b) return;
+  hidePeek();
+  if (at && !e.buttons) peekTimer = setTimeout(() => showPeek(at), 400);
+});
+document.addEventListener("focusin", e => { const at = peekPid(e.target); if (at && e.target.matches(":focus-visible")) { hidePeek(); peekTimer = setTimeout(() => showPeek(at), 400); } });
+["pointerdown", "focusout", "wheel"].forEach(n => document.addEventListener(n, () => hidePeek(), { passive: true }));
+window.addEventListener("scroll", () => hidePeek(), { passive: true, capture: true });
+window.addEventListener("keydown", e => { if (e.key === "Escape") hidePeek(); });
+
+// --- What this screen shows: streamer mode, panic key and ban animations. Saved in this browser.
+const SCREEN_KEY = "pfm_screen_v1";
+const screenPrefs = { on: false, names: true, panic: "F9", fx: "hammer", ...readStore(SCREEN_KEY, {}) };
+const saveScreen = () => { try { writeStore(SCREEN_KEY, screenPrefs); } catch {} };
+
+// Streamer mode swaps private text on the page as it's drawn, before the browser paints it. What's saved and what's
+// sent to PlayFab or Discord isn't touched.
+const Streamer = (() => {
+  const contacts = new Set(), known = new Map(), alias = new Map(), was = new WeakMap(), wasTip = new WeakMap(), fixed = new WeakSet();
+  const SPOTS = "#p-h,#recent-lookups button,#watchlist-chips button,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
+  const ID = /(?<![\w-])(?:[0-9A-F]{12,40}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/gi, MAIL = /[^\s@<>"'(),]+@[^\s@<>"'(),]+\.[^\s@<>"'(),]+/g, DOTS = "••••••••";
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); // wording that came with the page never holds a player's name
+  while (texts.nextNode()) fixed.add(texts.currentNode);
+  let nameRe = null, titleRe = null, queued = false;
+  const esc2 = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function learn(name) {
+    name = String(name || "").trim();
+    if (name.length < 2 || known.has(name.toLowerCase()) || known.size > 6000) return;
+    known.set(name.toLowerCase(), name); nameRe = null;
+    if (screenPrefs.on && screenPrefs.names && !queued) { queued = true; queueMicrotask(() => { queued = false; sweep(document.body); }); } // it may already be on screen somewhere
+  }
+  const learnUser = u => { learn((u.TitleInfo || {}).DisplayName); learn(u.Username); };
+  function learnTitle() {
+    const t = S.title; if (!t) return;
+    titleRe = null;
+    seenPlayers().forEach(p => learn(p.name));
+    getAppeals(t).forEach(a => { learn(a.player); if ((a.contact || "").trim().length > 1) contacts.add(a.contact.trim()); });
+    getAlts(t).flat().forEach(m => learn(m.name));
+    Object.values(getEvasion(t).banned).forEach(b => b.names.forEach(learn));
+    if (screenPrefs.on) sweep(document.body);
+  }
+  function aliasOf(name) {
+    const k = name.toLowerCase();
+    if (!alias.has(k)) { const n = alias.size; alias.set(k, "Player " + (n < 26 ? String.fromCharCode(65 + n) : n + 1)); }
+    return alias.get(k);
+  }
+  function clean(text, useNames = true) {
+    let s = text.replace(MAIL, "Hidden");
+    if (useNames) for (const c of contacts) if (s.includes(c)) s = s.split("Discord: " + c).join("Discord: Hidden"); // how to reach a player is never shown, even with names on
+    if (screenPrefs.names && useNames && known.size) {
+      if (!nameRe) nameRe = new RegExp("(?<![\\p{L}\\p{N}])(?:" + [...known.values()].sort((a, b) => b.length - a.length).map(esc2).join("|") + ")(?![\\p{L}\\p{N}])", "giu");
+      s = s.replace(nameRe, m => aliasOf(m));
+    }
+    s = s.replace(ID, DOTS);
+    if (!titleRe) { const all = [...new Set([S.title, ...getProfiles().map(p => p.title)].filter(t => t && t.length > 3))]; titleRe = all.length ? new RegExp("(?<![A-Za-z0-9])(?:" + all.map(esc2).join("|") + ")(?![A-Za-z0-9])", "gi") : /(?!)/g; }
+    return s.replace(titleRe, "Hidden");
+  }
+  function maskText(text, el) {
+    const row = el.closest("#who > div");
+    if (row && el.tagName !== "SPAN" && row.firstElementChild && /^(Email|Username|Linked accounts)$/.test(row.firstElementChild.textContent) && !/^none/.test(text)) return "Hidden";
+    if (el.closest("#live-title") && S.title) return "Hidden";
+    if (screenPrefs.names && el.closest(SPOTS)) {
+      const m = text.match(/^(\s*★?\s*)([\s\S]*?)(\s*)$/);
+      if (m[2] && !/^Player( \(no display name set\))?$/.test(m[2]) && m[2].replace(ID, "") !== "") { learn(m[2]); return m[1] + aliasOf(m[2]) + m[3]; }
+    }
+    return null;
+  }
+  function doText(n) {
+    const el = n.parentElement;
+    if (!el || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.tagName) || !n.nodeValue.trim()) return;
+    const old = was.get(n);
+    if (old && old.masked === n.nodeValue && !old.again) return;
+    const text = old && old.masked === n.nodeValue ? old.text : n.nodeValue, special = maskText(text, el), masked = special !== null ? special : clean(text, !fixed.has(n));
+    if (masked === text) return;
+    was.set(n, { text, masked });
+    if (n.nodeValue !== masked) n.nodeValue = masked;
+  }
+  function doTip(el) {
+    const tip = el.getAttribute("title"); if (!tip) return;
+    const old = wasTip.get(el); if (old && old.masked === tip) return;
+    const masked = clean(tip);
+    if (masked !== tip) { wasTip.set(el, { text: tip, masked }); el.setAttribute("title", masked); }
+  }
+  function each(root, onText, onTip) {
+    if (root.nodeType === 3) return onText(root);
+    if (root.nodeType !== 1) return;
+    if (root.hasAttribute("title")) onTip(root);
+    root.querySelectorAll("[title]").forEach(onTip);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), all = [];
+    while (w.nextNode()) all.push(w.currentNode);
+    all.forEach(onText);
+  }
+  const sweep = root => each(root, n => { const old = was.get(n); if (old) old.again = true; doText(n); if (old) old.again = false; }, doTip);
+  const watch = new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === "childList") m.addedNodes.forEach(n => each(n, doText, doTip));
+      else if (m.type === "characterData") doText(m.target);
+      else doTip(m.target);
+    }
+  });
+  function restore() {
+    each(document.body, n => { const o = was.get(n); if (o && o.masked === n.nodeValue) n.nodeValue = o.text; was.delete(n); }, el => { const o = wasTip.get(el); if (o && o.masked === el.getAttribute("title")) el.setAttribute("title", o.text); wasTip.delete(el); });
+  }
+  function apply() {
+    watch.disconnect(); restore();
+    const { on, names } = screenPrefs;
+    document.body.classList.toggle("streamer", on); document.body.classList.toggle("hide-names", on && names);
+    $("stream-toggle").setAttribute("aria-pressed", on); $("st-on").checked = on; $("st-names").checked = names; $("st-names").disabled = !on;
+    if (!on) return;
+    if (new URLSearchParams(location.search).has("pid")) history.replaceState(null, "", location.pathname + location.hash); // a shared link shows the ID in the address bar
+    titleRe = null; learnTitle(); sweep(document.body);
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title"] });
+  }
+  return { on: () => screenPrefs.on, set(x) { Object.assign(screenPrefs, x); saveScreen(); apply(); }, apply, learnUser, learnTitle, clean: s => screenPrefs.on ? clean(String(s)) : String(s) };
+})();
+$("stream-toggle").onclick = () => Streamer.set({ on: !Streamer.on() });
+$("st-on").onchange = () => Streamer.set({ on: $("st-on").checked });
+$("st-names").onchange = () => Streamer.set({ names: $("st-names").checked });
+// Browser pop-ups can't be covered or changed once open, so they're cleaned first and held back while the screen is covered.
+const realAlert = window.alert.bind(window), realConfirm = window.confirm.bind(window);
+window.alert = s => { if (!Panic.on()) realAlert(Streamer.clean(s)); };
+window.confirm = s => !Panic.on() && realConfirm(Streamer.clean(s));
+
+const Panic = (() => {
+  let on = false, picking = false;
+  const KEY = "pfm_panic_now";
+  const keyName = k => ({ " ": "Space", "`": "` (under Esc)" }[k] || k);
+  function set(next) {
+    on = next;
+    try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch {} // still covered after a refresh
+    if (on) {
+      hidePeek(); BanFx.stop();
+      document.querySelectorAll(".holding").forEach(b => b.dispatchEvent(new Event("blur"))); // let go of anything being held
+      if (!$("panic").open) $("panic").showModal();
+      $("panic").focus();
+    } else if ($("panic").open) $("panic").close();
+  }
+  function label() { $("pk-name").textContent = keyName(screenPrefs.panic); $("pk-change").textContent = picking ? "Press a key…" : "Change key"; }
+  window.addEventListener("keydown", e => {
+    if (picking) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+      picking = false;
+      if (e.key === "Escape") $("pk-note").textContent = "";
+      else if ((e.key.length === 1 && e.key !== "`") || ["Enter", "Tab", "Backspace", "Delete", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "F5", "F11", "F12", "Unidentified", "Dead", "Process"].includes(e.key)) $("pk-note").textContent = "Pick a key you don't use for anything else, like F8 or `.";
+      else { screenPrefs.panic = e.key; saveScreen(); $("pk-note").textContent = "Saved."; }
+      return label();
+    }
+    if (e.key === screenPrefs.panic && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) set(!on); }
+  }, true);
+  $("panic").addEventListener("cancel", e => e.preventDefault());
+  $("panic").addEventListener("close", () => { if (on) set(true); }); // some browsers let a second Escape through
+  $("panic-back").onclick = () => set(false);
+  $("pk-try").onclick = () => set(true);
+  $("pk-change").onclick = () => { picking = !picking; $("pk-note").textContent = ""; label(); };
+  $("pk-change").addEventListener("blur", () => { if (picking) { picking = false; label(); } });
+  label();
+  return { on: () => on, set, start() { try { if (sessionStorage.getItem(KEY)) set(true); } catch {} } };
+})();
+
+const BanFx = (() => {
+  const box = $("fx"); let live = [], ending = null;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function stop() { clearTimeout(ending); live.forEach(a => a.cancel()); live = []; box.innerHTML = ""; if (box.matches(":popover-open")) box.hidePopover(); }
+  const move = (el, frames, opts) => { const a = el.animate(frames, { fill: "both", ...opts }); live.push(a); return a; };
+  const put = html => { box.insertAdjacentHTML("beforeend", html); return box.lastElementChild; };
+  const mid = "translate(-50%,-50%) ";
+  function shake(delay, size) {
+    const steps = [0, 1, -.8, .6, -.4, .2, 0].map((n, i) => ({ transform: n ? `translate(${n * size}px,${(i % 2 ? -1 : 1) * n * size * .6}px)` : "none" }));
+    [document.querySelector("main.wrap"), $("cmd").open ? $("cmd") : null].filter(Boolean).forEach(el => move(el, steps, { duration: 330, delay, fill: "none" }));
+  }
+  const stamp = delay => move(put(`<div class="stamp">Banned</div>`), [{ transform: mid + "rotate(-9deg) scale(2.600)", opacity: 0 }, { transform: mid + "rotate(-9deg) scale(1)", opacity: 1 }], { duration: 170, delay, easing: "cubic-bezier(.5,0,.9,.4)" });
+  const show = {
+    stamp() { stamp(0); shake(170, 7); return 1250; },
+    hammer() {
+      const el = put(`<svg width="420" height="420" viewBox="0 0 420 420" style="overflow:visible"><g><rect x="196" y="120" width="28" height="270" rx="12" fill="#6d4a2f"/><rect x="92" y="48" width="236" height="112" rx="18" fill="#c9c3da"/><rect x="92" y="48" width="44" height="112" rx="14" fill="#8f86ab"/><rect x="284" y="48" width="44" height="112" rx="14" fill="#8f86ab"/></g></svg>`);
+      const g = el.firstElementChild; el.style.transform = "translate(32px,-239px)"; g.style.transformOrigin = "210px 390px";
+      move(g, [{ transform: "rotate(48deg)", opacity: 0 }, { transform: "rotate(62deg)", opacity: 1, offset: .45, easing: "cubic-bezier(.7,0,1,.5)" }, { transform: "rotate(-58deg)", opacity: 1 }], { duration: 430 });
+      move(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 560, fill: "forwards" });
+      move(put(`<div class="ring"></div>`), [{ transform: mid + "scale(.2)", opacity: 1 }, { transform: mid + "scale(3.400)", opacity: 0 }], { duration: 480, delay: 430, easing: "ease-out", fill: "both" });
+      stamp(440); shake(430, 15); return 1600;
+    },
+    crack() {
+      const w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2, far = Math.hypot(w, h) / 2, paths = [], arms = 13, at = [];
+      for (let i = 0; i < arms; i++) {
+        let a = i / arms * Math.PI * 2 + (Math.random() - .5) * .3, d = `M${cx} ${cy}`, pts = [];
+        for (let r = far / 7; r <= far * 1.05; r += far / 7) { a += (Math.random() - .5) * .22; const p = [Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]; pts.push(p); d += `L${p}`; }
+        at.push(pts); paths.push([d, 3.500]);
+      }
+      at.forEach((pts, i) => [1, 2, 4].forEach(k => { if (Math.random() < .8) paths.push([`M${pts[k]}L${at[(i + 1) % arms][k]}`, 1.800]); }));
+      const el = put(`<svg width="${w}" height="${h}" style="left:0;top:0" fill="none" stroke="#efe8ff" stroke-linejoin="round">${paths.map(([d, s]) => `<path d="${d}" stroke-width="${s}" pathLength="1" stroke-dasharray="1"/>`).join("")}</svg>`);
+      [...el.children].forEach((p, i) => move(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 170, delay: i < arms ? 0 : 110, easing: "ease-out" }));
+      shake(0, 13); stamp(200); return 1500;
+    }
+  };
+  function play(kind = screenPrefs.fx) {
+    if (kind === "off" || !show[kind] || Panic.on() || !box.showPopover || !box.animate || document.hidden) return;
+    stop(); box.showPopover();
+    if (calm.matches) { put(`<div class="stamp" style="transform:translate(-50%,-50%) rotate(-9deg)">Banned</div>`); ending = setTimeout(stop, 900); return; }
+    const ms = show[kind]();
+    move(box, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: ms - 260, fill: "forwards" });
+    ending = setTimeout(stop, ms);
+  }
+  $("fx-ban").value = show[screenPrefs.fx] ? screenPrefs.fx : "off";
+  $("fx-ban").onchange = () => { screenPrefs.fx = $("fx-ban").value; saveScreen(); play(); };
+  $("fx-try").onclick = () => play();
+  return { play, stop };
+})();
+Streamer.apply();
+Panic.start();
 </script>
 </body>
 </html>
