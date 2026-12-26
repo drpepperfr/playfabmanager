@@ -184,7 +184,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #stream-toggle{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--mute);margin-right:-10px}
 #stream-toggle[aria-pressed="true"]{background:var(--accent);color:#12062b}
 #stream-toggle[aria-pressed="false"] .str-on{display:none}
-.menu{gap:14px}.menu-list button{padding:0 9.500px}#stream-toggle,#cmd-open{margin-right:-7px!important}
+.menu{gap:14px}.menu-list button{padding:0 8px}#stream-toggle,#cmd-open{margin-right:-7px!important}
 .streamer :is(#title,#label,#q,#alt-q,#ci-to,#wipe-confirm,#webhook-url,#proof,#mod-notes,#hist-q,#bulk-ids,#nc-ids,#aa-link,#bp-link){-webkit-text-security:disc}
 .streamer.hide-names :is(#cmd-in,#nc-try,#nc-allow,#reason,#strike-reason){-webkit-text-security:disc}
 .streamer #who img,.streamer #cf-preview{display:none}
@@ -202,7 +202,15 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #peek strong{font-weight:500;font-size:16px;overflow-wrap:anywhere;margin-right:8px}
 #cmd-open{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent);margin-right:-10px}
 #cmd{width:min(640px,calc(100vw - 24px));margin:12vh auto auto;padding:16px;box-sizing:border-box;max-height:76vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
-#cmd::backdrop{background:rgba(4,2,10,.72)}
+#news-open{margin-top:16px;padding:9px 15px;font-size:14px}
+#news{width:min(560px,calc(100vw - 24px));margin:auto;padding:24px;box-sizing:border-box;max-height:82vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+#news h2{margin:0;font-size:26px;font-weight:500;letter-spacing:-.02em;outline:0}
+#news section{padding:18px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+#news h3{margin:0;font-size:17px;font-weight:500}
+#news section p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+#news ul{margin:10px 0 0;padding-left:20px}#news li{margin:6px 0;line-height:1.5}#news li::marker{color:var(--accent)}
+#news details{margin-top:16px}#news .actions{margin-top:20px}
+#news::backdrop,#cmd::backdrop{background:rgba(4,2,10,.72)}
 #cmd-in{font-size:17px;padding:14px}
 #cmd-list button{display:flex;gap:14px;align-items:baseline;width:100%;padding:9px 12px;margin-top:4px;border:0;background:none;color:var(--ink);text-align:left;font-weight:400}
 #cmd-list button[aria-selected="true"],#cmd-list button:hover{background:rgba(160,110,255,.2)}
@@ -285,6 +293,12 @@ a{color:var(--accent)}
 <dialog id="panic" tabindex="-1" aria-label="Screen covered"><div><p>Be right back</p><button type="button" id="panic-back" class="ghost">Come back</button></div></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
 <div id="peek" popover="manual" role="tooltip"></div>
+<dialog id="news" aria-labelledby="news-h">
+  <h2 id="news-h" tabindex="-1">What's new</h2>
+  <div id="news-list"></div>
+  <details id="news-old"><summary>Older updates</summary><div id="news-older"></div></details>
+  <div class="actions"><button type="button" id="news-close">Got it</button></div>
+</dialog>
 <dialog id="cmd" aria-label="Command bar">
   <input id="cmd-in" class="mono" role="combobox" aria-expanded="false" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Type a command" autocomplete="off" spellcheck="false" placeholder="ban NightOwl 7d speed hacks">
   <div id="cmd-list" role="listbox" aria-label="Suggestions"></div>
@@ -296,6 +310,7 @@ a{color:var(--accent)}
   <header class="hero">
     <h1>PlayFab Manager</h1>
     <p class="sub">Look up players, handle bans, hand out items and wipe accounts. Your secret key is only ever sent to PlayFab.</p>
+    <button type="button" id="news-open" class="ghost">What's new</button>
   </header>
 
   <section id="start" aria-labelledby="c-h">
@@ -3225,7 +3240,8 @@ const COMMANDS = [
   ["case", "case NightOwl", "Make a case file"],
   ["go", "go appeals", "Jump to a section"],
   ["stream", "stream", "Turn streamer mode on or off"],
-  ["panic", "panic", "Cover the screen"]
+  ["panic", "panic", "Cover the screen"],
+  ["news", "news", "See what's new"]
 ];
 const SECTIONS = Object.fromEntries([...document.querySelectorAll("#menu-list [data-go]")].map(b => [b.firstChild.textContent.trim().toLowerCase(), b]));
 const HOURS = { h: 1, d: 24, w: 168, m: 720, y: 8760 };
@@ -3257,7 +3273,7 @@ function seenPlayers() {
 function suggest() {
   const text = $("cmd-in").value, [, word, gap] = text.match(/^\s*(\S*)(\s*)/), cmd = word.toLowerCase(), rest = text.replace(/^\s*\S*\s*/, "");
   let list = [];
-  if (!gap) list = COMMANDS.filter(c => c[0].startsWith(cmd)).map(([name, example, hint]) => ({ show: example, hint, put: name + (["stream", "panic"].includes(name) ? "" : " ") })).filter(x => x.put !== text);
+  if (!gap) list = COMMANDS.filter(c => c[0].startsWith(cmd)).map(([name, example, hint]) => ({ show: example, hint, put: name + (["stream", "panic", "news"].includes(name) ? "" : " ") })).filter(x => x.put !== text);
   else if (cmd === "go") list = Object.entries(SECTIONS).filter(([n, b]) => n.includes(rest.toLowerCase()) && !b.disabled).map(([n]) => ({ show: n, hint: "", put: "go " + n }));
   else if (COMMANDS.some(c => c[0] === cmd)) {
     const typing = /^"([^"]*)$|^([^"\s]*)$/.exec(rest);
@@ -3300,7 +3316,7 @@ function readCommand(text) {
   const [, word = "", rest = ""] = text.trim().match(/^(\S+)\s*([\s\S]*)$/) || [], cmd = word.toLowerCase(), known = COMMANDS.find(c => c[0] === cmd);
   if (!word) throw new Error("Type a command, like " + COMMANDS[0][1]);
   if (!known) throw new Error("There's no command called " + word + ". Try " + COMMANDS.map(c => c[0]).join(", ") + ".");
-  if (cmd === "stream" || cmd === "panic") return { cmd };
+  if (cmd === "stream" || cmd === "panic" || cmd === "news") return { cmd };
   if (cmd === "go") return { cmd, where: rest.trim().toLowerCase() };
   if (!S.title) throw new Error("Connect to your title first.");
   const m = rest.match(/^"([^"]+)"\s*([\s\S]*)$/) || rest.match(/^([^"\s]\S*)\s*([\s\S]*)$/);
@@ -3359,6 +3375,7 @@ async function checkCommand() {
   try {
     const c = readCommand($("cmd-in").value);
     if (c.cmd === "stream") { Streamer.set({ on: !Streamer.on() }); closeCmd(); return; }
+    if (c.cmd === "news") { closeCmd(); News.open(); return; }
     if (c.cmd === "panic") { closeCmd(); Panic.set(true); return; }
     if (c.cmd === "go") {
       const hit = Object.entries(SECTIONS).filter(([n]) => n === c.where)[0] || Object.entries(SECTIONS).filter(([n]) => c.where && n.includes(c.where))[0];
@@ -4403,8 +4420,47 @@ const BanFx = (() => {
   $("fx-try").onclick = preview;
   return { play, stop, load };
 })();
+
+// --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
+// The box pops up once in each browser, showing only the updates it hasn't shown yet.
+const UPDATES = [
+  { id: 7, date: "2026-12-26", title: "What's new box", items: ["This box pops up after each update and shows what got added.", "Open it any time with the What's new button at the top, or type news in the command bar."] },
+  { id: 6, date: "2026-12-23", title: "3D ban animations", items: ["The hammer, glass and stamp are real 3D now, with impact sounds.", "Pick one under Streaming and effects, in the Connect section."] },
+  { id: 5, date: "2026-12-23", title: "Streamer mode and quick peek", items: ["Streamer mode hides IDs, emails, links and names on your screen.", "The panic key covers the whole page.", "Hover over a player's name to see their bans, strikes and tags.", "Undo your last bulk ban with one button."] },
+  { id: 4, date: "2026-12-23", title: "Command bar and ban evasion watch", items: ["Press Ctrl+K and type things like ban NightOwl 7d speed hacks.", "Get a warning when a player's name looks like someone you banned."] },
+  { id: 3, date: "2026-12-23", title: "Case files and backups", items: ["Turn a player's whole story into a picture you can share.", "Save everything in this browser to one file, and load it on another PC."] },
+  { id: 2, date: "2026-12-23", title: "Item bundles and name checker", items: ["Save a set of items and give it to a player in one go.", "Find bad display names and reset them."] },
+  { id: 1, date: "2026-12-22", title: "Ban lookup, tags and copy inventory", items: ["Players can look up why they're banned on their own page.", "Tag players and filter by tag.", "Copy one player's items to another account."] }
+];
+const News = (() => {
+  const KEY = "pfm_news_v1", newest = Math.max(...UPDATES.map(u => u.id)), SHOWN = 3;
+  const day = d => new Date(d + "T12:00").toLocaleDateString([], { dateStyle: "medium" });
+  const html = list => list.map(u => `<section><h3>${esc(u.title)}</h3><p>${esc(day(u.date))}</p><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("");
+  const seen = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return newest; } };
+  function open(list = UPDATES.slice(0, SHOWN)) {
+    if (Panic.on() || $("news").open) return;
+    const rest = UPDATES.filter(u => !list.includes(u));
+    $("news-list").innerHTML = html(list); $("news-older").innerHTML = html(rest);
+    $("news-old").open = false; $("news-old").classList.toggle("hidden", !rest.length);
+    try { localStorage.setItem(KEY, String(newest)); } catch {}
+    $("news").showModal(); $("news").scrollTop = 0; $("news-h").focus({ preventScroll: true });
+  }
+  function start() {
+    let before = false; try { before = Object.keys(localStorage).some(k => k.startsWith("pfm_") && k !== KEY); } catch {}
+    const last = seen();
+    if (last >= newest) return;
+    if (!before) { try { localStorage.setItem(KEY, String(newest)); } catch {} return; } // nothing is "new" on a first visit
+    // The first time this box exists, just show the newest update instead of the whole history.
+    open(last ? UPDATES.filter(u => u.id > last) : UPDATES.slice(0, 1));
+  }
+  $("news-open").onclick = () => open();
+  $("news-close").onclick = () => $("news").close();
+  $("news").addEventListener("click", e => { if (e.target === $("news")) $("news").close(); }); // the dark area around it
+  return { open, start };
+})();
 Streamer.apply();
 Panic.start();
+News.start();
 </script>
 </body>
 </html>
