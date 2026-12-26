@@ -17,6 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#5b21b6">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-192.png">
+<script>
+// The browser offers to install the site once, sometimes before the rest of the page is ready, so catch it early.
+var installOffer = null;
+addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installOffer = e; dispatchEvent(new Event("installready")); });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -202,7 +209,8 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #peek strong{font-weight:500;font-size:16px;overflow-wrap:anywhere;margin-right:8px}
 #cmd-open{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent);margin-right:-10px}
 #cmd{width:min(640px,calc(100vw - 24px));margin:12vh auto auto;padding:16px;box-sizing:border-box;max-height:76vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
-#news-open{margin-top:16px;padding:9px 15px;font-size:14px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero-actions button{padding:9px 15px;font-size:14px}
 #news{width:min(560px,calc(100vw - 24px));margin:auto;padding:24px;box-sizing:border-box;max-height:82vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
 #news h2{margin:0;font-size:26px;font-weight:500;letter-spacing:-.02em;outline:0}
 #news section{padding:18px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
@@ -310,7 +318,7 @@ a{color:var(--accent)}
   <header class="hero">
     <h1>PlayFab Manager</h1>
     <p class="sub">Look up players, handle bans, hand out items and wipe accounts. Your secret key is only ever sent to PlayFab.</p>
-    <button type="button" id="news-open" class="ghost">What's new</button>
+    <div class="hero-actions"><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
   </header>
 
   <section id="start" aria-labelledby="c-h">
@@ -4424,6 +4432,7 @@ const BanFx = (() => {
 // --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
 // The box pops up once in each browser, showing only the updates it hasn't shown yet.
 const UPDATES = [
+  { id: 8, date: "2026-12-26", title: "Install as an app", items: ["Give the site its own icon and window, like a normal program.", "Press Install as an app under the big title. It works in Chrome and Edge."] },
   { id: 7, date: "2026-12-26", title: "What's new box", items: ["This box pops up after each update and shows what got added.", "Open it any time with the What's new button at the top, or type news in the command bar."] },
   { id: 6, date: "2026-12-23", title: "3D ban animations", items: ["The hammer, glass and stamp are real 3D now, with impact sounds.", "Pick one under Streaming and effects, in the Connect section."] },
   { id: 5, date: "2026-12-23", title: "Streamer mode and quick peek", items: ["Streamer mode hides IDs, emails, links and names on your screen.", "The panic key covers the whole page.", "Hover over a player's name to see their bans, strikes and tags.", "Undo your last bulk ban with one button."] },
@@ -4461,6 +4470,17 @@ const News = (() => {
 Streamer.apply();
 Panic.start();
 News.start();
+
+// --- Install as an app. Chrome and Edge do the installing; the button only shows when they say it's possible.
+function renderInstall() { $("app-install").classList.toggle("hidden", !installOffer); }
+window.addEventListener("installready", renderInstall);
+window.addEventListener("appinstalled", () => { installOffer = null; renderInstall(); log("Installed as an app", "ok"); });
+$("app-install").onclick = async () => {
+  const offer = installOffer; if (!offer) return;
+  installOffer = null; renderInstall(); // each offer can only be used once; the browser sends another if they say no
+  try { await offer.prompt(); } catch (e) { log("Couldn't install the app: " + e.message, "bad"); }
+};
+renderInstall();
 </script>
 </body>
 </html>
