@@ -209,6 +209,11 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #peek strong{font-weight:500;font-size:16px;overflow-wrap:anywhere;margin-right:8px}
 #cmd-open{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;border-color:var(--line);border-radius:12px;background:var(--panel);color:var(--accent);margin-right:-10px}
 #cmd{width:min(640px,calc(100vw - 24px));margin:12vh auto auto;padding:16px;box-sizing:border-box;max-height:76vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+#intro{display:none;position:fixed;inset:0;z-index:9999;background:#07040f;overflow:hidden;cursor:pointer}
+.intro-on #intro{display:block}
+#intro.leaving{opacity:0;transition:opacity .36s ease-out}
+#intro video{width:100%;height:100%;object-fit:cover}
+@media (max-aspect-ratio:1/1){#intro video{object-fit:contain;transform:scale(1.7)}}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .hero-actions button{padding:9px 15px;font-size:14px}
 #news{width:min(560px,calc(100vw - 24px));margin:auto;padding:24px;box-sizing:border-box;max-height:82vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
@@ -278,6 +283,44 @@ a{color:var(--accent)}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"></div>
+<script>
+// The 3D logo plays once each time the installed app starts, never in a normal tab. It covers the page from the first
+// paint, and always gets out of the way by itself, even if the video can't load.
+var Intro = (function () {
+  var root = document.documentElement, box = document.getElementById("intro"), video = null, over = null, late = null;
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
+  function end() {
+    if (!root.classList.contains("intro-on") || box.classList.contains("leaving")) return;
+    clearTimeout(late); box.classList.add("leaving");
+    setTimeout(function () {
+      if (video) { video.pause(); video.removeAttribute("src"); video.load(); video = null; }
+      box.innerHTML = ""; box.classList.remove("leaving"); root.classList.remove("intro-on");
+      var next = over; over = null; if (next) next();
+    }, 380);
+  }
+  function play() {
+    if (root.classList.contains("intro-on")) return;
+    root.classList.add("intro-on");
+    video = document.createElement("video"); video.playsInline = true; video.preload = "auto"; video.volume = .8;
+    try { video.muted = localStorage.getItem("pfm_sound_v1") === "off"; } catch (e) {}
+    video.addEventListener("ended", end); video.addEventListener("error", end);
+    video.addEventListener("playing", function () { clearTimeout(late); late = setTimeout(end, 4000); });
+    video.src = "app-intro.webm"; box.appendChild(video);
+    var v = video, go = v.play();
+    if (go) go.catch(function () { if (v !== video) return; v.muted = true; v.play().catch(end); }); // sound may be blocked until the first click
+    late = setTimeout(end, 2500);
+  }
+  box.addEventListener("pointerdown", end);
+  addEventListener("keydown", function (e) { if (root.classList.contains("intro-on") && !e.ctrlKey && !e.metaKey && !e.altKey) end(); });
+  try {
+    var app = matchMedia("(display-mode: standalone)").matches || navigator.standalone, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (app && !calm && read("pfm_screen_v1").intro !== false && !sessionStorage.getItem("pfm_intro_done") && !sessionStorage.getItem("pfm_panic_now")) play();
+    if (app) sessionStorage.setItem("pfm_intro_done", "1"); // not again after a refresh
+  } catch (e) {}
+  return { play: play, then: function (f) { if (root.classList.contains("intro-on")) over = f; else f(); } };
+})();
+</script>
 <div class="shell">
 <nav class="menu" aria-label="Sections">
   <div class="menu-list" id="menu-list">
@@ -323,6 +366,7 @@ a{color:var(--accent)}
 
   <section id="start" aria-labelledby="c-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M7 9h10a2 2 0 0 1 2 2v2a7 7 0 0 1-14 0v-2a2 2 0 0 1 2-2Z"/><path d="M12 19v3"/></svg><h2 id="c-h">Connect to your title</h2></div>
+    <p id="go-note" class="note warn hidden" role="status" style="margin:0 0 12px"></p>
     <div class="row">
       <div><label for="title">Title ID</label><input id="title" class="mono" placeholder="ABCD1" autocomplete="off" spellcheck="false"></div>
       <div><label for="key">Developer secret key</label><input id="key" type="password" class="mono" placeholder="Paste secret key" autocomplete="off"></div>
@@ -351,6 +395,8 @@ a{color:var(--accent)}
       <p class="note" id="pk-note" role="status"></p>
       <label for="fx-ban" style="margin-top:14px">When you ban someone</label>
       <div class="row" style="grid-template-columns:minmax(0,240px) auto;justify-content:start"><select id="fx-ban"><option value="hammer">Hammer slam</option><option value="crack">Screen crack</option><option value="stamp">Stamp</option><option value="off">No animation</option></select><button type="button" id="fx-try" class="ghost">Preview</button></div>
+      <label class="tick" style="margin-top:16px"><input type="checkbox" id="intro-on">Play the 3D logo when the app starts</label>
+      <div class="actions"><button type="button" id="intro-try" class="ghost">Preview logo</button></div>
     </div>
     <div class="card" id="backup" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
@@ -1164,7 +1210,7 @@ $("connect").onclick = () => run("Connect", async () => {
   renderWatchlist();
   renderTagged();
   fillEvaderNames();
-  Streamer.learnTitle(); renderBulkUndo(); BanFx.load();
+  Streamer.learnTitle(); renderBulkUndo(); BanFx.load(); setTimeout(openWanted, 60);
   renderBackup();
   renderBundles();
   renderNameSettings();
@@ -2014,7 +2060,15 @@ function reportFiled({ added, repeat, other }) {
   if (other.length) log(plural(other.length, "appeal") + " for a different title. Connect that title to see " + (other.length === 1 ? "it" : "them"), "warn");
   renderAppealsTab(); renderAppeal();
 }
+// The number on the installed app's icon: waiting appeals for every title in this browser.
+function updateIconBadge() {
+  if (!navigator.setAppBadge) return;
+  let n = 0;
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith("pfm_appeals_v1:")) n += (readStore(k, []) || []).filter(a => a && a.status === "open").length; } catch {}
+  (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
 function renderWaiting() {
+  updateIconBadge();
   const n = readStore(INBOX_KEY, []).length;
   $("aa-waiting").classList.toggle("hidden", !n || !!S.title);
   $("aa-waiting").textContent = plural(n, "new appeal") + " waiting. Connect to your title to read " + (n === 1 ? "it" : "them") + ".";
@@ -2050,6 +2104,7 @@ function renderAppealsTab() {
   const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done";
   $("appeal-badge").textContent = open;
   $("appeal-badge").classList.toggle("hidden", !open);
+  updateIconBadge();
   try {
     const t = appealTag(), page = PAGE_URL ? PAGE_URL + "appeals" : new URL("appeals.html", location.href).href;
     if (document.activeElement !== $("aa-name")) $("aa-name").value = t.name;
@@ -4207,7 +4262,7 @@ window.addEventListener("keydown", e => { if (e.key === "Escape") hidePeek(); })
 
 // --- What this screen shows: streamer mode, panic key and ban animations. Saved in this browser.
 const SCREEN_KEY = "pfm_screen_v1";
-const screenPrefs = { on: false, names: true, panic: "F9", fx: "hammer", ...readStore(SCREEN_KEY, {}) };
+const screenPrefs = { on: false, names: true, panic: "F9", fx: "hammer", intro: true, ...readStore(SCREEN_KEY, {}) };
 const saveScreen = () => { try { writeStore(SCREEN_KEY, screenPrefs); } catch {} };
 
 // Streamer mode swaps private text on the page as it's drawn, before the browser paints it. What's saved and what's
@@ -4432,6 +4487,7 @@ const BanFx = (() => {
 // --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
 // The box pops up once in each browser, showing only the updates it hasn't shown yet.
 const UPDATES = [
+  { id: 9, date: "2026-12-26", title: "App extras", items: ["The app's icon shows how many appeals are waiting while the app is open.", "Right-click the icon to jump to Appeals, Find player or Bulk actions.", "A 3D logo plays when the app starts. Click to skip it, or turn it off under Streaming and effects."] },
   { id: 8, date: "2026-12-26", title: "Install as an app", items: ["Give the site its own icon and window, like a normal program.", "Press Install as an app under the big title. It works in Chrome and Edge."] },
   { id: 7, date: "2026-12-26", title: "What's new box", items: ["This box pops up after each update and shows what got added.", "Open it any time with the What's new button at the top, or type news in the command bar."] },
   { id: 6, date: "2026-12-23", title: "3D ban animations", items: ["The hammer, glass and stamp are real 3D now, with impact sounds.", "Pick one under Streaming and effects, in the Connect section."] },
@@ -4469,7 +4525,10 @@ const News = (() => {
 })();
 Streamer.apply();
 Panic.start();
-News.start();
+Intro.then(() => News.start());
+$("intro-on").checked = screenPrefs.intro !== false;
+$("intro-on").onchange = () => { screenPrefs.intro = $("intro-on").checked; saveScreen(); };
+$("intro-try").onclick = () => Intro.play();
 
 // --- Install as an app. Chrome and Edge do the installing; the button only shows when they say it's possible.
 function renderInstall() { $("app-install").classList.toggle("hidden", !installOffer); }
@@ -4481,6 +4540,26 @@ $("app-install").onclick = async () => {
   try { await offer.prompt(); } catch (e) { log("Couldn't install the app: " + e.message, "bad"); }
 };
 renderInstall();
+
+// --- The icon's right-click menu opens the site with ?go=appeals and so on. Most sections need a connection first,
+// so the choice is remembered until then. If the app is already open, it's reused and stays connected.
+let wanted = "";
+function openWanted() {
+  const b = SECTIONS[wanted], name = wanted;
+  if (!b) { wanted = ""; return; }
+  if (b.disabled) { $("go-note").textContent = "Connect and " + name[0].toUpperCase() + name.slice(1) + " will open."; $("go-note").classList.remove("hidden"); SECTIONS.connect.click(); return; }
+  wanted = ""; $("go-note").classList.add("hidden");
+  b.click();
+}
+function readGo(url) {
+  let go = ""; try { go = (new URL(url, location.href).searchParams.get("go") || "").toLowerCase(); } catch {}
+  if (["appeals", "find player", "bulk actions", "names", "history"].includes(go)) { wanted = go; openWanted(); }
+}
+if (new URLSearchParams(location.search).has("go")) {
+  readGo(location.href);
+  const u = new URL(location.href); u.searchParams.delete("go"); history.replaceState(null, "", u.pathname + u.search + u.hash);
+}
+if (window.launchQueue) launchQueue.setConsumer(p => { if (p.targetURL) readGo(p.targetURL); });
 </script>
 </body>
 </html>
