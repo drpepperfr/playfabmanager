@@ -22,7 +22,12 @@
 <script>
 // The browser offers to install the site once, sometimes before the rest of the page is ready, so catch it early.
 var installOffer = null;
-if (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches || navigator.standalone) document.documentElement.classList.add("app"); // opened as the installed app
+(function () { // opened as the installed app, or moved from a tab into it
+  var modes = ["standalone", "window-controls-overlay", "minimal-ui"].map(function (m) { return matchMedia("(display-mode: " + m + ")"); });
+  function check() { if (navigator.standalone || modes.some(function (m) { return m.matches; })) document.documentElement.classList.add("app"); if (window.renderBarSoon) renderBarSoon(); }
+  modes.forEach(function (m) { if (m.addEventListener) m.addEventListener("change", check); });
+  check();
+})();
 addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installOffer = e; dispatchEvent(new Event("installready")); });
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,6 +221,14 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #intro video{width:100%;height:100%;object-fit:cover}
 @media (max-aspect-ratio:1/1){#intro video{object-fit:contain;transform:scale(1.7)}}
 #tbar{display:none}
+#nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
+#nonet.hidden{display:none}
+#nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
+#nonet p{margin:14px 0 26px;max-width:42ch;font-size:17px;color:#c9bfe2}
+.nn-scene{perspective:700px;margin-bottom:38px}
+.nn-tile{width:128px;height:128px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(160deg,#8b5cf6,#5b21b6 70%);box-shadow:0 0 0 5px #0f0a1c,0 0 0 8px #b18aff,0 26px 60px rgba(91,33,182,.55);font-weight:600;font-size:58px;letter-spacing:-.06em;text-indent:-.04em;animation:nn-sway 5s ease-in-out infinite alternate}
+@keyframes nn-sway{from{transform:rotateY(-26deg) rotateX(7deg)}to{transform:rotateY(26deg) rotateX(-4deg)}}
+@media(prefers-reduced-motion:reduce){.nn-tile{animation:none}}
 .app{--bar:env(titlebar-area-height,40px);--bar-color:#4c1d95}
 .app.bar-stream{--bar-color:#a16207}
 .app.bar-bulk{--bar-color:#991b1b}
@@ -379,6 +392,12 @@ var Intro = (function () {
   <button type="button" id="sound-toggle" class="ghost" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8.5 8.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div class="live-card"><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
 </nav>
+<div id="nonet" class="hidden" role="alertdialog" aria-labelledby="nonet-h" aria-describedby="nonet-p">
+  <div class="nn-scene" aria-hidden="true"><div class="nn-tile">PF</div></div>
+  <h2 id="nonet-h">No internet</h2>
+  <p id="nonet-p">Check your connection. This goes away by itself when you're back online, and anything you typed is still here.</p>
+  <button type="button" id="nonet-hide">Hide this</button>
+</div>
 <dialog id="panic" tabindex="-1" aria-label="Screen covered"><div><p>Be right back</p><button type="button" id="panic-back" class="ghost">Come back</button></div></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
 <div id="peek" popover="manual" role="tooltip"></div>
@@ -4538,6 +4557,7 @@ const BanFx = (() => {
 // --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
 // The box pops up once in each browser, showing only the updates it hasn't shown yet.
 const UPDATES = [
+  { id: 11, date: "2026-12-26", title: "No internet screen, right away", items: ["If your wifi drops while the site is open, the no internet screen shows straight away. It goes away when you're back, and anything you typed is still there.", "New versions of the site now show up as soon as you open or refresh it."] },
   { id: 10, date: "2026-12-26", title: "The app's own title bar", items: ["The app has a purple bar at the top with a player search, your connection, waiting appeals and your panic key.", "It turns red during a bulk action and gold in streamer mode.", "To move it into the window's top edge, click the small arrow next to the minimize button.", "No internet? You get a page that reopens the site by itself when you're back."] },
   { id: 9, date: "2026-12-26", title: "App extras", items: ["The app's icon shows how many appeals are waiting while the app is open.", "Right-click the icon to jump to Appeals, Find player or Bulk actions.", "A 3D logo plays when the app starts. Click to skip it, or turn it off under Streaming and effects."] },
   { id: 8, date: "2026-12-26", title: "Install as an app", items: ["Give the site its own icon and window, like a normal program.", "Press Install as an app under the big title. It works in Chrome and Edge."] },
@@ -4605,9 +4625,22 @@ $("tb-appeals").onclick = () => { wanted = "appeals"; openWanted(); };
 $("tb-panic").onclick = () => Panic.set(true);
 new MutationObserver(renderBar).observe($("bulk-stop"), { attributes: true, attributeFilter: ["class"] });
 new MutationObserver(renderBar).observe($("bulk-summary"), { childList: true, characterData: true, subtree: true });
-window.addEventListener("online", renderBar);
-window.addEventListener("offline", renderBar);
-renderBar();
+// Wifi dropped while the site is open: cover it with the no internet screen. The page underneath stays as it was.
+let nonetBack = null;
+function noNet(show) {
+  const box = $("nonet"), was = !box.classList.contains("hidden");
+  renderBar();
+  if (show === was) return;
+  box.classList.toggle("hidden", !show);
+  document.querySelector("main.wrap").inert = show; document.querySelector("nav.menu").inert = show; $("tb-form").inert = show; $("tb-appeals").inert = show;
+  if (show) { nonetBack = document.activeElement; hidePeek(true); if (!document.querySelector("dialog[open]")) $("nonet-hide").focus(); }
+  else if (nonetBack && nonetBack.isConnected && !document.querySelector("dialog[open]")) nonetBack.focus({ preventScroll: true });
+}
+$("nonet-hide").onclick = () => noNet(false);
+window.addEventListener("online", () => noNet(false));
+window.addEventListener("offline", () => noNet(true));
+window.renderBarSoon = renderBar;
+noNet(navigator.onLine === false);
 // Keeps one small "no internet" page ready. It never stores the site itself, so updates always come through.
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
