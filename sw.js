@@ -1,5 +1,5 @@
 // Shows offline.html when a page can't load because there's no internet. Nothing else is stored or changed:
-// every page, script and video still comes straight from the site, so new versions show up right away.
+// pages always come fresh from the site ("no-cache" checks for a new version each time), so updates show up right away.
 // If you edit offline.html, raise the number here so browsers fetch the new one.
 const STORE = "pfm-offline-1", PAGE = "offline.html";
 self.addEventListener("install", e => {
@@ -10,5 +10,5 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).catch(async () => (await caches.match(PAGE)) || Response.error()));
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).catch(async () => (await caches.match(PAGE)) || Response.error()));
 });
