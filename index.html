@@ -198,7 +198,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #stream-toggle[aria-pressed="true"]{background:var(--accent);color:#12062b}
 #stream-toggle[aria-pressed="false"] .str-on{display:none}
 .menu{gap:14px}.menu-list button{padding:0 8px}#stream-toggle,#cmd-open{margin-right:-7px!important}
-.streamer :is(#tb-q,#title,#label,#q,#alt-q,#ci-to,#wipe-confirm,#webhook-url,#proof,#mod-notes,#hist-q,#bulk-ids,#nc-ids,#aa-link,#bp-link){-webkit-text-security:disc}
+.streamer :is(#ctx input,#tb-q,#title,#label,#q,#alt-q,#ci-to,#wipe-confirm,#webhook-url,#proof,#mod-notes,#hist-q,#bulk-ids,#nc-ids,#aa-link,#bp-link){-webkit-text-security:disc}
 .streamer.hide-names :is(#cmd-in,#nc-try,#nc-allow,#reason,#strike-reason){-webkit-text-security:disc}
 .streamer #who img,.streamer #cf-preview{display:none}
 #panic{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#07040f;color:#f5f1ff;outline:0}
@@ -221,6 +221,32 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #intro video{width:100%;height:100%;object-fit:cover}
 @media (max-aspect-ratio:1/1){#intro video{object-fit:contain;transform:scale(1.7)}}
 #tbar{display:none}
+#upd,#ctx,#say,#copied{position:fixed;inset:auto;margin:0;box-sizing:border-box;border:1px solid #4b3a78;border-radius:12px;background:#161027;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#upd{width:380px;max-width:calc(100vw - 20px);max-height:calc(100vh - 70px);overflow:auto;padding:18px 20px}
+#upd h2{margin:0 0 6px}#upd h3{margin:12px 0 0;font-size:15px;font-weight:500}#upd ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}#upd li+li{margin-top:5px}
+#upd-note:empty{display:none}
+#ctx{min-width:230px;max-width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:6px;outline:0;font-size:14px}
+#ctx .ctx-head{padding:7px 10px 5px;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctx .ctx-head:not(:first-child){margin-top:6px;padding-top:11px;border-top:1px solid var(--line)}
+#ctx button{display:block;width:100%;min-height:34px;padding:7px 10px;border:0;border-radius:7px;background-color:transparent;color:var(--ink);font-size:14px;font-weight:400;text-align:left}
+#ctx button.danger{color:var(--danger)}
+#ctx button:hover,#ctx button:focus-visible{background-color:rgba(160,110,255,.2)}
+#ctx button:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+#ctx input{margin:4px 0 6px;font-size:14px}
+#ctx .ctx-form{padding:2px 6px 4px}
+#say{left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100vw - 24px));padding:14px 18px}
+#say:popover-open{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+#say p{margin:0;overflow-wrap:anywhere}#say .actions{margin:0}#say .actions:empty{display:none}
+#copied{padding:5px 11px;border-radius:7px;font-size:13px;font-weight:500;pointer-events:none}
+#note-pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#note-pics:empty{display:none}
+#note-pics button{padding:0;width:112px;height:80px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#07040f}
+#note-pics img{display:block;width:100%;height:100%;object-fit:cover}
+#pic-view{width:max-content;max-width:min(1100px,calc(100vw - 24px));margin:auto;padding:16px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+#pic-big{display:block;max-width:100%;max-height:70vh;border-radius:8px}
+.streamer #note-pics img,.streamer #pic-big{filter:blur(22px)}
+.new-tag{white-space:nowrap}
+button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::before{display:none}
+#tbar #tb-update{background:#fff;color:#4c1d95}#tbar #tb-update:hover{background:#e9ddff}#tbar #tb-update.hidden{display:none}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -325,6 +351,130 @@ summary:hover{color:var(--ink)}
 a{color:var(--accent)}
 .hidden{display:none!important}
 </style>
+<script type="application/json" id="updates">
+{
+ "build": 2026122701,
+ "updates": [
+  {
+   "id": 12,
+   "date": "2026-12-27",
+   "title": "Right-click menus, new account tags and more",
+   "items": [
+    "Right-click a player, appeal, item or ban for quick actions. Right-click empty space to lock, cover the screen or turn on streamer mode. Shift + right-click opens the browser's own menu.",
+    "New accounts get a yellow tag with their age, and you pick how many days counts as new. Appeals can be filtered to new accounts only.",
+    "Press Ctrl+V anywhere: a player ID looks them up, several IDs go to Bulk actions, and a picture goes into the open player's notes.",
+    "An Update button shows up when a new version is out. It waits for anything that's still running.",
+    "Search a player's inventory, reuse the last 5 items you gave, and see when a ban ends while you type the length."
+   ]
+  },
+  {
+   "id": 11,
+   "date": "2026-12-26",
+   "title": "No internet screen, right away",
+   "items": [
+    "If your wifi drops while the site is open, the no internet screen shows straight away. It goes away when you're back, and anything you typed is still there.",
+    "New versions of the site now show up as soon as you open or refresh it."
+   ]
+  },
+  {
+   "id": 10,
+   "date": "2026-12-26",
+   "title": "The app's own title bar",
+   "items": [
+    "The app has a purple bar at the top with a player search, your connection, waiting appeals and your panic key.",
+    "It turns red during a bulk action and gold in streamer mode.",
+    "To move it into the window's top edge, click the small arrow next to the minimize button.",
+    "No internet? You get a page that reopens the site by itself when you're back."
+   ]
+  },
+  {
+   "id": 9,
+   "date": "2026-12-26",
+   "title": "App extras",
+   "items": [
+    "The app's icon shows how many appeals are waiting while the app is open.",
+    "Right-click the icon to jump to Appeals, Find player or Bulk actions.",
+    "A 3D logo plays when the app starts. Click to skip it, or turn it off under Streaming and effects."
+   ]
+  },
+  {
+   "id": 8,
+   "date": "2026-12-26",
+   "title": "Install as an app",
+   "items": [
+    "Give the site its own icon and window, like a normal program.",
+    "Press Install as an app under the big title. It works in Chrome and Edge."
+   ]
+  },
+  {
+   "id": 7,
+   "date": "2026-12-26",
+   "title": "What's new box",
+   "items": [
+    "This box pops up after each update and shows what got added.",
+    "Open it any time with the What's new button at the top, or type news in the command bar."
+   ]
+  },
+  {
+   "id": 6,
+   "date": "2026-12-23",
+   "title": "3D ban animations",
+   "items": [
+    "The hammer, glass and stamp are real 3D now, with impact sounds.",
+    "Pick one under Streaming and effects, in the Connect section."
+   ]
+  },
+  {
+   "id": 5,
+   "date": "2026-12-23",
+   "title": "Streamer mode and quick peek",
+   "items": [
+    "Streamer mode hides IDs, emails, links and names on your screen.",
+    "The panic key covers the whole page.",
+    "Hover over a player's name to see their bans, strikes and tags.",
+    "Undo your last bulk ban with one button."
+   ]
+  },
+  {
+   "id": 4,
+   "date": "2026-12-23",
+   "title": "Command bar and ban evasion watch",
+   "items": [
+    "Press Ctrl+K and type things like ban NightOwl 7d speed hacks.",
+    "Get a warning when a player's name looks like someone you banned."
+   ]
+  },
+  {
+   "id": 3,
+   "date": "2026-12-23",
+   "title": "Case files and backups",
+   "items": [
+    "Turn a player's whole story into a picture you can share.",
+    "Save everything in this browser to one file, and load it on another PC."
+   ]
+  },
+  {
+   "id": 2,
+   "date": "2026-12-23",
+   "title": "Item bundles and name checker",
+   "items": [
+    "Save a set of items and give it to a player in one go.",
+    "Find bad display names and reset them."
+   ]
+  },
+  {
+   "id": 1,
+   "date": "2026-12-22",
+   "title": "Ban lookup, tags and copy inventory",
+   "items": [
+    "Players can look up why they're banned on their own page.",
+    "Tag players and filter by tag.",
+    "Copy one player's items to another account."
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true"></div>
@@ -370,6 +520,7 @@ var Intro = (function () {
   <span class="tb-logo" aria-hidden="true">PF</span><span class="tb-name">PlayFab Manager</span>
   <span class="tb-status" id="tb-status"><i aria-hidden="true"></i><span id="tb-title">Offline</span></span>
   <form id="tb-form" role="search"><input id="tb-q" autocomplete="off" spellcheck="false" aria-label="Find a player" placeholder="Find a player"></form>
+  <button type="button" id="tb-update" class="hidden" aria-expanded="false">Update ready</button>
   <button type="button" id="tb-appeals" title="Open appeals"></button>
   <button type="button" id="tb-panic" title="Cover the screen"></button>
 </header>
@@ -392,6 +543,20 @@ var Intro = (function () {
   <button type="button" id="sound-toggle" class="ghost" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8.5 8.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div class="live-card"><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
 </nav>
+<div id="upd" popover="manual" role="dialog" aria-labelledby="upd-h">
+  <h2 id="upd-h">What's in this update</h2>
+  <div id="upd-list"></div>
+  <p class="note" id="upd-note" role="status"></p>
+  <div class="actions"><button type="button" id="upd-go">Update now</button><button type="button" id="upd-later" class="ghost">Later</button></div>
+</div>
+<div id="ctx" popover="manual" role="menu" tabindex="-1" aria-label="Quick actions"></div>
+<div id="say" popover="manual" role="status"><p id="say-text"></p><div class="actions" id="say-actions"></div></div>
+<div id="copied" popover="manual" role="status">Copied</div>
+<dialog id="pic-view" aria-label="Picture from notes">
+  <img id="pic-big" alt="Picture from this player's notes">
+  <p class="note" id="pic-info"></p>
+  <div class="actions"><button type="button" id="pic-save">Save picture</button><button type="button" id="pic-del" class="danger ghost">Delete</button><button type="button" id="pic-close" class="ghost">Close</button></div>
+</dialog>
 <div id="nonet" class="hidden" role="alertdialog" aria-labelledby="nonet-h" aria-describedby="nonet-p">
   <div class="nn-scene" aria-hidden="true"><div class="nn-tile">PF</div></div>
   <h2 id="nonet-h">No internet</h2>
@@ -418,7 +583,7 @@ var Intro = (function () {
   <header class="hero">
     <h1>PlayFab Manager</h1>
     <p class="sub">Look up players, handle bans, hand out items and wipe accounts. Your secret key is only ever sent to PlayFab.</p>
-    <div class="hero-actions"><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
+    <div class="hero-actions"><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="upd-open" class="hidden" aria-expanded="false">Update ready</button><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
   </header>
 
   <section id="start" aria-labelledby="c-h">
@@ -486,6 +651,11 @@ var Intro = (function () {
       <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Watchlist</span>
       <div id="watchlist-chips" class="actions" style="margin-top:0"></div>
     </div>
+    <div id="new-wrap" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+      <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="new-days">An account is new for</label><select id="new-days"><option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div></div>
+      <div id="new-list" class="actions"></div>
+      <p class="note" id="new-note" style="margin-top:8px"></p>
+    </div>
     <div id="tagged-wrap" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
       <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="tag-filter">Players tagged</label><select id="tag-filter"></select></div></div>
       <div id="tagged-list" class="actions"></div>
@@ -514,7 +684,7 @@ var Intro = (function () {
     </div>
     <div id="bulk-ban-fields" class="row" style="margin-top:8px">
       <div><label for="bulk-reason">Reason</label><input id="bulk-reason" placeholder="Cheating, chargeback, etc."></div>
-      <div><label for="bulk-hours">Duration in hours (blank = permanent)</label><input id="bulk-hours" type="number" min="1" placeholder="Permanent"></div>
+      <div><label for="bulk-hours">Duration in hours (blank = permanent)</label><input id="bulk-hours" type="number" min="1" placeholder="Permanent"><p class="note" id="bulk-hours-end" style="margin:6px 0 0"></p></div>
     </div>
     <div id="bulk-grant-fields" class="row hidden" style="margin-top:8px">
       <div><label for="bulk-items">Item IDs, comma separated</label><input id="bulk-items" class="mono" placeholder="sword_01, potion_small"></div>
@@ -569,7 +739,9 @@ var Intro = (function () {
     <div class="card">
       <div class="sec-head" style="margin-bottom:8px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5Z"/><path d="M16 4v4h4"/></svg><h2 style="margin-bottom:0">Private mod notes</h2></div>
       <textarea id="mod-notes" rows="3" style="resize:vertical" placeholder="Only visible to you, on this browser — known alts, past warnings, context for next time you look this player up..."></textarea>
-      <div class="actions"><button id="save-note" class="ghost">Save note</button><span class="note" id="note-saved" style="margin:0"></span></div>
+      <div class="actions"><button id="save-note" class="ghost">Save note</button><button type="button" id="pic-add" class="ghost">Add picture</button><input type="file" id="pic-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" aria-label="Picture for notes"><span class="note" id="note-saved" style="margin:0"></span></div>
+      <div id="note-pics"></div>
+      <p class="note">You can also paste a picture with Ctrl+V. Pictures stay in this browser and aren't in your backup file.</p>
     </div>
 
     <div class="split">
@@ -590,6 +762,7 @@ var Intro = (function () {
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
+        <div class="actions hidden" id="ban-paste-wrap" style="margin:0 0 12px"><button type="button" id="ban-paste" class="ghost"></button></div>
         <label for="reason-preset">Reason</label>
         <select id="reason-preset" style="margin-bottom:8px">
           <option value="">— pick a preset, or type your own below —</option>
@@ -602,6 +775,7 @@ var Intro = (function () {
         </select>
         <input id="reason" placeholder="Cheating, chargeback, etc.">
         <label for="hours" style="margin-top:8px">Duration in hours (blank = permanent)</label><input id="hours" type="number" min="1" placeholder="Permanent">
+        <p class="note" id="hours-end" style="margin:6px 0 0"></p>
         <label for="proof" style="margin-top:8px">Proof link (optional)</label><input id="proof" type="url" placeholder="https:// clip, screenshot or message" autocomplete="off">
         <div class="actions"><button id="ban" class="danger">Hold to ban</button><button id="unban" class="danger ghost">Hold to unban</button></div>
       </div>
@@ -612,6 +786,7 @@ var Intro = (function () {
           <select id="item-picker"><option value="">Connect to load your catalog…</option></select>
           <div class="actions" style="margin:0"><button type="button" id="reload-catalog" class="ghost">Reload</button></div>
         </div>
+        <div id="recent-items-wrap" class="hidden" style="margin-bottom:12px"><span class="note" style="display:block;margin:0 0 6px">Recent items</span><div id="recent-items" class="actions" style="margin:0"></div></div>
         <label for="items">Item IDs, comma separated</label><input id="items" class="mono" placeholder="sword_01, potion_small">
         <div class="row" style="margin-top:8px">
           <div><label for="qty">Copies of each</label><input id="qty" type="number" min="1" max="50" value="1"></div>
@@ -661,6 +836,7 @@ var Intro = (function () {
 
     <div class="sec-head" style="margin-top:22px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><h2>Inventory</h2></div>
     <p id="vc" class="note" style="margin:0 0 8px"></p>
+    <div id="inv-find" class="row hidden" style="grid-template-columns:minmax(0,320px) auto;align-items:center;margin-bottom:10px"><input id="inv-q" type="search" autocomplete="off" aria-label="Find an item" placeholder="Find an item"><span class="note" id="inv-count" role="status" style="margin:0"></span></div>
     <div class="scroll"><table><thead><tr><th>Item</th><th>Item ID</th><th>Instance ID</th><th>Catalog</th><th>Uses left</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
     <div class="actions"><button id="refresh" class="ghost">Refresh</button><button id="dl-json" class="ghost">Download JSON</button><button id="dl-csv" class="ghost">Download CSV</button></div>
     <div class="card" id="copy-inv" style="margin-top:16px">
@@ -767,7 +943,7 @@ var Intro = (function () {
       <p class="note" id="bp-note" role="status"></p>
       <p class="note">Anyone with the link and a player's ID can see that player's ban reason. Notes, proof and your title ID are never shared.</p>
     </div>
-    <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="aa-filter">Show</label><select id="aa-filter"><option value="open">Waiting for review</option><option value="done">Decided</option></select></div></div>
+    <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="aa-filter">Show</label><select id="aa-filter"><option value="open">Waiting for review</option><option value="new">Waiting, new accounts only</option><option value="done">Decided</option></select></div></div>
     <div id="aa-ask" class="card hidden" style="margin-top:16px">
       <label for="aa-question" id="aa-ask-label"></label><textarea id="aa-question" rows="3" maxlength="500" style="resize:vertical"></textarea>
       <p class="note" style="margin-top:8px">They answer on their status page, and you'll see it here.</p>
@@ -1125,7 +1301,10 @@ $("webhook-test").onclick = async () => {
   $("webhook-test").disabled = false;
 };
 
+let apiBusy = 0;
 async function api(path, body, creds = S) {
+  apiBusy++;
+  try {
   if (!creds.title || !creds.key) throw new Error("Not connected. Enter your Title ID and secret key, then press Connect.");
   const r = await fetch(`https://${creds.title}.playfabapi.com${path}`, {
     method: "POST",
@@ -1136,6 +1315,7 @@ async function api(path, body, creds = S) {
   if (!r.ok || j.code !== 200) throw new Error(j.errorMessage || j.error || ("HTTP " + r.status));
   if (j.data && j.data.UserInfo) Streamer.learnUser(j.data.UserInfo);
   return j.data;
+  } finally { apiBusy--; }
 }
 
 async function run(label, fn) {
@@ -1258,7 +1438,7 @@ $("connect").onclick = () => run("Connect", async () => {
   renderHistory();
   log("Connected to " + S.title, "ok");
   resumePendingWipesForCurrentTitle();
-  renderRecent();
+  renderRecent(); renderNew();
   appealPage = 0;
   relaySeen.clear();
   renderAppealsTab();
@@ -1378,7 +1558,7 @@ function renderHistory() {
   $("hist-summary").textContent = list.length
     ? list.length.toLocaleString() + (list.length === 1 ? " action: " : " actions: ") + Object.entries(counts).map(([k, n]) => k + " " + n.toLocaleString()).join(", ")
     : "";
-  $("hist-rows").innerHTML = list.slice(0, histShown).map(e => `<tr><td>${esc(new Date(e.t).toLocaleString())}</td><td>${esc(e.type)}</td>
+  $("hist-rows").innerHTML = list.slice(0, histShown).map(e => `<tr data-hist-t="${Number(e.t)}"><td>${esc(new Date(e.t).toLocaleString())}</td><td>${esc(e.type)}</td>
     <td><button type="button" class="ghost" data-hist-pid="${esc(e.pid)}" style="padding:4px 8px" title="${esc(e.pid)}">${esc(e.name || e.pid)}</button></td>
     <td style="white-space:normal;min-width:200px">${esc(e.detail)}</td><td>${proofHtml(e.proof)}</td><td>${esc(e.by || "not set")}</td></tr>`).join("")
     || `<tr><td colspan="6" style="color:var(--mute)">${getHistory(S.title).length ? "Nothing matches these filters." : "No actions yet. Bans, grants, revokes and wipes will show up here."}</td></tr>`;
@@ -2168,7 +2348,7 @@ function renderAppealsTab() {
   if (!S.title) return;
   renderPause(); renderBanPage();
   if (asking && !getAppeals(S.title).some(a => a.id === asking && canAsk(a))) closeAsk();
-  const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done";
+  const all = getAppeals(S.title), open = all.filter(a => a.status === "open").length, done = $("aa-filter").value === "done", newOnly = $("aa-filter").value === "new";
   $("appeal-badge").textContent = open;
   $("appeal-badge").classList.toggle("hidden", !open);
   updateIconBadge();
@@ -2177,18 +2357,19 @@ function renderAppealsTab() {
     if (document.activeElement !== $("aa-name")) $("aa-name").value = t.name;
     $("aa-link").value = page + "?" + new URLSearchParams({ t: t.tag, ...(t.pub && { k: t.pub }), ...(t.name && { game: t.name }) });
   } catch (e) { $("aa-link").value = ""; }
-  const list = all.filter(a => (a.status !== "open") === done).sort((a, b) => done ? b.decided - a.decided : a.created - b.created);
+  const waiting = all.filter(a => a.status === "open"), list = all.filter(a => (a.status !== "open") === done && (!newOnly || isNew(a.pid))).sort((a, b) => done ? b.decided - a.decided : a.created - b.created);
   const pages = Math.max(1, Math.ceil(list.length / APPEALS_PER_PAGE));
   appealPage = Math.min(appealPage, pages - 1);
   const from = appealPage * APPEALS_PER_PAGE, shown = list.slice(from, from + APPEALS_PER_PAGE);
   $("aa-pages").classList.toggle("hidden", pages < 2);
   $("aa-page").textContent = `${from + 1} to ${from + shown.length} of ${list.length}`;
   $("aa-prev").disabled = !appealPage; $("aa-next").disabled = appealPage >= pages - 1;
-  $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item"><div class="top-line"><strong data-peek="${esc(a.pid)}">${esc(a.player)}</strong><span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
+  $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item" data-appeal="${esc(a.id)}"><div class="top-line"><strong data-peek="${esc(a.pid)}">${esc(a.player)}</strong>${newTag(a.pid)}<span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
     <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
     <p class="appeal-msg">${esc(a.message)}</p>${threadHtml(a)}${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
     <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `${canAsk(a) ? `<button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button>` : ""}<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
-    || `<p class="note">${done ? "No decided appeals yet." : "No appeals waiting. Share your link with players to get some."}</p>`;
+    || `<p class="note">${newOnly ? (waiting.some(a => ageMissing(a.pid)) ? "Checking how old the accounts are…" : "No appeals waiting from new accounts.") : done ? "No decided appeals yet." : "No appeals waiting. Share your link with players to get some."}</p>`;
+  findAges((newOnly ? waiting : shown.filter(a => a.status === "open")).map(a => a.pid));
 }
 function renderSentAppeal() {
   const mine = S.pid ? openAppeals(S.pid) : [];
@@ -2233,16 +2414,17 @@ $("aa-add").onclick = () => run("Add appeals", async () => {
 $("aa-filter").onchange = () => { appealPage = 0; renderAppealsTab(); };
 $("aa-prev").onclick = () => turnAppealPage(-1);
 $("aa-next").onclick = () => turnAppealPage(1);
+const reviewAppeal = pid => run("Lookup", async () => {
+  await performLookup(pid);
+  const banned = activeBans(S.bans).length > 0;
+  $(banned ? "appeal" : "player").scrollIntoView({ block: banned ? "center" : "start" });
+  if (!banned) log("This player isn't banned right now, so there's nothing to review. You can close the appeal", "warn");
+});
 $("aa-list").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const { review, close, reply, ask, delete: del } = b.dataset;
   if (ask) openAsk(ask);
-  if (review) run("Lookup", async () => {
-    await performLookup(review);
-    const banned = activeBans(S.bans).length > 0;
-    $(banned ? "appeal" : "player").scrollIntoView({ block: banned ? "center" : "start" });
-    if (!banned) log("This player isn't banned right now, so there's nothing to review. You can close the appeal", "warn");
-  });
+  if (review) reviewAppeal(review);
   if (close && confirm("Close this appeal without changing any ban?")) decideAppeals(a => a.id === close, "closed");
   if (reply) { const a = getAppeals(S.title).find(x => x.id === reply); if (a) copyFrom(b, APPEAL_REPLY[a.status] + (a.reply ? "\n\n" + a.reply : "")); }
   if (del && confirm("Delete this appeal from your list?" + (getAppeals(S.title).some(a => a.id === del && a.status === "open" && a.back) ? " The player's status page will keep saying it's waiting. Use Close instead to let them know." : ""))) run("Delete appeal", async () => { writeStore(appealsKey(S.title), getAppeals(S.title).filter(a => a.id !== del)); writeStore(goneKey(S.title), [...readStore(goneKey(S.title), []), del].slice(-1000)); renderAppealsTab(); renderAppeal(); });
@@ -2282,7 +2464,7 @@ window.addEventListener("storage", e => {
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
   closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); hidePeek(true); resetNameCheck();
-  leaveViewing();
+  leaveViewing(); Ctx.close(); Say.close(); banCopy = null; clearPics();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
   S.pid = null; S.info = null; S.lastGrant = null; S.entityToken = null;
@@ -2331,7 +2513,7 @@ const setRecent = obj => localStorage.setItem(RECENT_KEY, JSON.stringify(obj));
 function renderRecent() {
   const list = getRecent()[S.title] || [];
   $("recent-wrap").classList.toggle("hidden", !list.length);
-  $("recent-lookups").innerHTML = list.map(r => `<button type="button" class="ghost" data-pid="${esc(r.pid)}">${esc(r.name)}</button>`).join("");
+  $("recent-lookups").innerHTML = list.map(r => `<button type="button" class="ghost" data-pid="${esc(r.pid)}">${esc(r.name)}${newTag(r.pid)}</button>`).join("");
 }
 function recordRecentLookup(u) {
   const name = (u.TitleInfo && u.TitleInfo.DisplayName) || u.Username || u.PlayFabId;
@@ -2347,6 +2529,53 @@ $("recent-lookups").addEventListener("click", e => {
   $("q").value = b.dataset.pid;
   $("search").click();
 });
+
+// --- New accounts. Remembers when recently made accounts were created, so they can be marked wherever they show up.
+const DAY = 86400000, NEW_MAX = 30, NEW_KEY = "pfm_new_days_v1";
+const joinedKey = title => "pfm_joined_v1:" + title.toUpperCase(), ageKnown = new Set();
+const newDays = () => { const n = Number(localStorage.getItem(NEW_KEY)); return [1, 3, 7, 14, 30].includes(n) ? n : 7; };
+let joinedNow = null; // the list for the connected title, kept in memory so drawing stays quick
+const getJoined = () => joinedNow && joinedNow.title === S.title ? joinedNow.list : (joinedNow = { title: S.title, list: S.title ? readStore(joinedKey(S.title), {}) : {} }).list;
+function noteJoined(title, u) {
+  const made = Date.parse(u && u.Created), pid = u && u.PlayFabId; if (!made || !pid || title !== S.title) return;
+  ageKnown.add(title + "|" + pid);
+  const list = getJoined(), name = (u.TitleInfo && u.TitleInfo.DisplayName) || u.Username || "", old = Date.now() - made > NEW_MAX * DAY;
+  if (old ? !list[pid] : list[pid] && list[pid].t === made && list[pid].name === name) return;
+  if (old) delete list[pid]; else list[pid] = { t: made, name };
+  for (const [k, v] of Object.entries(list)) if (Date.now() - v.t > NEW_MAX * DAY) delete list[k];
+  try { writeStore(joinedKey(title), list); } catch {} // only a convenience, so a full browser isn't worth an error
+  renderNew(); renderRecent();
+}
+const isNew = pid => { const j = getJoined()[pid]; return !!j && Date.now() - j.t < newDays() * DAY; };
+const ageText = t => { const d = Math.floor((Date.now() - t) / DAY); return d < 1 ? "Made today" : plural(d, "day") + " old"; };
+const newTag = pid => isNew(pid) ? `<span class="status warn new-tag">${ageText(getJoined()[pid].t)}</span>` : "";
+function renderNew() {
+  if (!S.title) return;
+  $("new-days").value = String(newDays());
+  const list = Object.entries(getJoined()).filter(([pid]) => isNew(pid)).sort((a, b) => b[1].t - a[1].t);
+  $("new-list").innerHTML = list.slice(0, 12).map(([pid, p]) => `<button type="button" class="ghost" data-pid="${esc(pid)}">${esc(p.name || pid)}${newTag(pid)}</button>`).join("");
+  $("new-note").textContent = list.length ? (list.length > 12 ? "The 12 newest of " + list.length + ". " : "") + "Only players you've looked up or got an appeal from." : "New accounts you look up will show here.";
+}
+$("new-list").addEventListener("click", e => { const b = e.target.closest("button[data-pid]"); if (b) { $("q").value = b.dataset.pid; $("search").click(); } });
+$("new-days").onchange = () => { try { localStorage.setItem(NEW_KEY, $("new-days").value); } catch {} renderNew(); renderRecent(); renderAppealsTab(); if (S.info) renderRiskFlags(); };
+// Appeals only carry an ID, so the account's age is looked up once each.
+let agesBusy = false;
+const ageMissing = pid => !ageKnown.has(S.title + "|" + pid) && !getJoined()[pid];
+async function findAges(pids) {
+  if (agesBusy || !S.title) return;
+  const title = S.title, todo = [...new Set(pids)].filter(ageMissing).slice(0, 200);
+  if (!todo.length) return;
+  agesBusy = true; let any = false;
+  try {
+    for (const pid of todo) {
+      if (S.title !== title) return;
+      try { noteJoined(title, (await api("/Admin/GetUserAccountInfo", { PlayFabId: pid })).UserInfo); if (S.title === title && isNew(pid)) any = true; } catch {}
+      ageKnown.add(title + "|" + pid); // wrong or deleted IDs aren't asked about again
+      await new Promise(r => setTimeout(r, 120));
+    }
+  } finally { agesBusy = false; }
+  if (S.title === title && (any || $("aa-filter").value === "new")) renderAppealsTab();
+}
 
 // --- Private mod notes, per title + player, kept only in this browser ---
 const NOTES_KEY = "pfm_notes_v1";
@@ -2372,7 +2601,7 @@ function renderCatalogPicker() {
   $("item-picker").innerHTML = `<option value="">${placeholder}</option>` +
     S.catalog.map(c => `<option value="${esc(c.ItemId)}">${esc(c.DisplayName || c.ItemId)} (${esc(c.ItemId)})</option>`).join("");
   $("bundle-picker").innerHTML = $("item-picker").innerHTML;
-  renderBundles();
+  renderBundles(); renderRecentItems();
 }
 async function loadCatalog() {
   const cv = $("cat").value.trim();
@@ -2396,6 +2625,26 @@ $("item-picker").addEventListener("change", () => {
 });
 $("reload-catalog").onclick = () => run("Load catalog", loadCatalog);
 
+// --- The last 5 items you gave, as buttons.
+const recentItemsKey = title => "pfm_recent_items_v1:" + title.toUpperCase();
+function noteItems(title, ids, cat) {
+  const add = [...new Set(ids)].map(id => ({ id, cat: cat || "" })), list = readStore(recentItemsKey(title), []);
+  try { writeStore(recentItemsKey(title), [...add, ...list.filter(x => !add.some(y => y.id === x.id))].slice(0, 5)); } catch {}
+  renderRecentItems();
+}
+function renderRecentItems() {
+  const list = S.title ? readStore(recentItemsKey(S.title), []) : [], known = id => (S.catalog.find(c => c.ItemId === id) || {}).DisplayName || id;
+  $("recent-items-wrap").classList.toggle("hidden", !list.length);
+  $("recent-items").innerHTML = list.map(x => `<button type="button" class="ghost" data-item="${esc(x.id)}" data-cat="${esc(x.cat)}" title="${esc(x.id)}">${esc(known(x.id))}</button>`).join("");
+}
+$("recent-items").addEventListener("click", e => {
+  const b = e.target.closest("button[data-item]"); if (!b) return;
+  const parts = $("items").value.split(",").map(s => s.trim()).filter(Boolean);
+  if (!parts.length && b.dataset.cat) $("cat").value = b.dataset.cat;
+  if (!parts.includes(b.dataset.item)) parts.push(b.dataset.item);
+  $("items").value = parts.join(", ");
+});
+
 // --- Preset ban reasons just prefill the editable reason box ---
 $("reason-preset").addEventListener("change", () => {
   if ($("reason-preset").value) $("reason").value = $("reason-preset").value;
@@ -2409,8 +2658,9 @@ async function performLookup(q) {
   if (!q) throw new Error("Enter something to search for.");
   const u = await lookup(q);
   leaveViewing(); // release whichever player (if any) we were previously holding a presence slot on
-  if (S.pid !== u.PlayFabId) { ["tag-new", "ci-to", "proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); clearCopy(); closeCase(); $("ci-status").textContent = ""; $("ci-money").checked = false; } // never carry these to another player
+  if (S.pid !== u.PlayFabId) { ["inv-q", "tag-new", "ci-to", "proof", "strike-reason", "alt-q", "appeal-note", "appeal-reply", "reason", "reason-preset", "hours"].forEach(id => { $(id).value = ""; }); clearCopy(); closeCase(); $("ci-status").textContent = ""; $("ci-money").checked = false; } // never carry these to another player
   S.pid = u.PlayFabId; S.info = u;
+  noteJoined(S.title, u);
   log("Loaded player " + S.pid, "ok");
   await renderPlayer();
   recordRecentLookup(u);
@@ -2459,24 +2709,23 @@ function updateWatchButton() {
   btn.textContent = watched ? "★ Remove from watchlist" : "☆ Add to watchlist";
   btn.classList.toggle("danger", watched);
 }
-$("toggle-watch").onclick = () => {
+$("toggle-watch").onclick = () => toggleWatch(S.pid, (S.info && S.info.TitleInfo && S.info.TitleInfo.DisplayName) || S.pid);
+function toggleWatch(pid, name) {
   const all = getWatchlist();
   const list = all[S.title] || [];
-  const idx = list.findIndex(w => w.pid === S.pid);
+  const idx = list.findIndex(w => w.pid === pid);
   if (idx >= 0) {
     list.splice(idx, 1);
-    log("Removed " + S.pid + " from watchlist");
+    log("Removed " + pid + " from watchlist");
   } else {
-    const name = (S.info && S.info.TitleInfo && S.info.TitleInfo.DisplayName) || S.pid;
-    list.push({ pid: S.pid, name, addedAt: Date.now() });
-    log("Added " + S.pid + " to watchlist", "warn");
+    list.push({ pid, name, addedAt: Date.now() });
+    log("Added " + pid + " to watchlist", "warn");
   }
   all[S.title] = list;
   setWatchlist(all);
-  updateWatchButton();
-  renderRiskFlags();
+  if (S.pid) { updateWatchButton(); renderRiskFlags(); }
   renderWatchlist();
-};
+}
 
 // --- Player tags: short labels like "YouTuber", kept in this browser per title ---
 const playerTagsKey = title => "pfm_tags_v1:" + title.toUpperCase();
@@ -2508,26 +2757,26 @@ function renderTagged() {
   $("tagged-more").classList.toggle("hidden", list.length <= TAGGED_SHOWN);
   $("tagged-more").textContent = taggedAll ? "Show fewer" : "Show all " + list.length;
 }
-function changeTags(change) {
-  const all = getPlayerTags(), p = all[S.pid] || { tags: [] };
+function changeTags(change, pid = S.pid, name = nameOf(S.info)) {
+  const all = getPlayerTags(), p = all[pid] || { tags: [] };
   change(p, all);
-  p.name = nameOf(S.info) || p.name || "";
-  if (p.tags.length) all[S.pid] = p; else delete all[S.pid];
+  p.name = name || p.name || "";
+  if (p.tags.length) all[pid] = p; else delete all[pid];
   writeStore(playerTagsKey(S.title), all);
   renderTags(); renderTagged();
 }
-$("tag-add").onclick = () => run("Add tag", async () => {
-  const typed = $("tag-new").value.replace(/\s+/g, " ").trim();
+function tagPlayer(text, pid, name) {
+  const typed = text.replace(/\s+/g, " ").trim().slice(0, 24);
   if (!typed) throw new Error("Type a tag first, like Tester or YouTuber.");
   changeTags((p, all) => {
     const tag = (tagCounts(all).find(([t]) => t.toLowerCase() === typed.toLowerCase()) || [typed])[0]; // "tester" and "Tester" are one tag
     if (p.tags.includes(tag)) throw new Error("This player already has that tag.");
     if (p.tags.length >= 8) throw new Error("A player can have up to 8 tags. Remove one first.");
     p.tags.push(tag);
-    log("Tagged " + (nameOf(S.info) || S.pid) + " as " + tag, "ok");
-  });
-  $("tag-new").value = "";
-});
+    log("Tagged " + (name || pid) + " as " + tag, "ok");
+  }, pid, name);
+}
+$("tag-add").onclick = () => run("Add tag", async () => { tagPlayer($("tag-new").value, S.pid, nameOf(S.info)); $("tag-new").value = ""; });
 $("tag-new").addEventListener("keydown", e => { if (e.key === "Enter") $("tag-add").click(); });
 $("tag-list").addEventListener("click", e => {
   const b = e.target.closest("button[data-untag]");
@@ -2541,11 +2790,14 @@ $("tagged-list").addEventListener("click", e => {
   $("search").click();
 });
 $("tagged-bulk").onclick = () => {
-  const have = parseBulkIds().valid, add = taggedPlayers().map(([pid]) => pid).filter(pid => !have.includes(pid)), box = $("bulk-ids");
-  box.value = (box.value.trim() ? box.value.trim() + "\n" : "") + add.join("\n");
-  log("Added " + plural(add.length, "tagged player") + " to the bulk list", "ok");
+  log("Added " + plural(addToBulk(taggedPlayers().map(([pid]) => pid)), "tagged player") + " to the bulk list", "ok");
   $("bulk").scrollIntoView();
 };
+function addToBulk(pids) { // skips anyone already listed and says how many were new
+  const have = new Set(parseBulkIds().valid), add = [...new Set(pids)].filter(pid => !have.has(pid)), box = $("bulk-ids");
+  if (add.length) box.value = (box.value.trim() ? box.value.trim() + "\n" : "") + add.join("\n");
+  return add.length;
+}
 
 // --- Item bundles: saved sets of items and currency, kept in this browser per title ---
 const bundleKey = title => "pfm_bundles_v1:" + title.toUpperCase();
@@ -3683,15 +3935,16 @@ function renderRiskFlags() {
   if (isWatched(S.pid)) {
     flags.push({ level: "bad", text: "★ On your watchlist" });
   }
-  if (ageDays !== null && ageDays < 7) {
-    flags.push({ level: "warn", text: ageDays < 1 ? "New account (created today)" : `New account (${Math.floor(ageDays)}d old)` });
+  const fresh = ageDays !== null && ageDays < newDays(), like = !activeBan && evadersLike(nameOf(u), S.pid).length > 0;
+  if (fresh) {
+    flags.push({ level: "warn", text: ageDays < 1 ? "New account, made today" : "New account, " + plural(Math.floor(ageDays), "day") + " old" });
   }
   if (activeBan) {
     flags.push({ level: "bad", text: "Currently banned" });
   } else if (bans.length) {
     flags.push({ level: "warn", text: bans.length + " prior ban" + (bans.length > 1 ? "s" : "") + " on record" });
   }
-  if (ageDays !== null && ageDays < 7 && bans.length) {
+  if (fresh && bans.length) {
     flags.push({ level: "bad", text: "New account with ban history — possible ban evasion" });
   }
   if (linkedCount === 0 && !hasEmail) {
@@ -3699,7 +3952,7 @@ function renderRiskFlags() {
   }
   const badWord = badNameWord(nameOf(u));
   if (badWord) flags.push({ level: "bad", text: "Bad word in name" });
-  if (evadersLike(nameOf(u), S.pid).length && !activeBan) flags.push({ level: "warn", text: "Name looks like a banned player" });
+  if (like) flags.push(fresh ? { level: "bad", text: "New account with a name like a banned player" } : { level: "warn", text: "Name looks like a banned player" });
   if (!flags.length && ageDays !== null && ageDays > 90) {
     flags.push({ level: "ok", text: "Established account, no ban history" });
   }
@@ -3756,7 +4009,7 @@ async function renderPlayer() {
       setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1200);
     } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
   };
-  loadNoteForCurrentPlayer();
+  loadNoteForCurrentPlayer(); renderPics(); renderRecentItems(); renderBanCopy();
   updateUndoVisibility();
   await Promise.all([loadBans(), loadInv(), loadPurchases(), loadAltBans()]);
 }
@@ -3786,7 +4039,7 @@ async function loadInv() {
     <td>${i.RemainingUses ?? ""}</td>
     <td><button class="danger ghost" data-n="${n}">Hold to revoke</button></td></tr>`).join("")
     : `<tr><td colspan="6" style="color:var(--mute)">This player has no items. Grant some above.</td></tr>`;
-  wireRevokeButtons();
+  wireRevokeButtons(); filterInv();
 }
 
 async function loadPurchases() {
@@ -3814,15 +4067,25 @@ function wireRevokeButtons() {
   $("inv").querySelectorAll("button[data-n]").forEach(btn => {
     const item = S.inv[btn.dataset.n], pid = S.pid;
     makeHoldToConfirm(btn, {
-      onConfirm: () => run("Revoke", async () => {
-        await api("/Admin/RevokeInventoryItem", { PlayFabId: pid, ItemInstanceId: item.ItemInstanceId });
-        log("Revoked " + item.ItemId + " from " + pid, "warn", true);
-        record(S.title, "Revoke", pid, item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId, { items: [item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId] });
-        await loadInv();
-      })
+      onConfirm: () => revokeItem(pid, item)
     });
   });
 }
+const revokeItem = (pid, item) => run("Revoke", async () => {
+  await api("/Admin/RevokeInventoryItem", { PlayFabId: pid, ItemInstanceId: item.ItemInstanceId });
+  log("Revoked " + item.ItemId + " from " + pid, "warn", true);
+  record(S.title, "Revoke", pid, item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId, { items: [item.DisplayName ? item.DisplayName + " (" + item.ItemId + ")" : item.ItemId] });
+  await loadInv();
+});
+// Type to find an item in a long inventory. Only hides rows, so every button keeps working.
+function filterInv() {
+  const q = $("inv-q").value.trim().toLowerCase(), rows = [...$("inv").querySelectorAll("tr")]; let n = 0;
+  $("inv-find").classList.toggle("hidden", !S.inv.length);
+  S.inv.forEach((i, at) => { const hit = !q || [i.DisplayName, i.ItemId, i.ItemInstanceId, i.ItemClass].some(v => String(v || "").toLowerCase().includes(q)); if (rows[at]) rows[at].classList.toggle("hidden", !hit); if (hit) n++; });
+  $("inv-count").textContent = !q ? "" : n ? n + " of " + plural(S.inv.length, "item") : "Nothing matches.";
+}
+$("inv-q").addEventListener("input", filterInv);
+$("inv-q").addEventListener("keydown", e => { if (e.key === "Escape") { $("inv-q").value = ""; filterInv(); } });
 
 function readBanForm() {
   const typed = $("proof").value.trim(), proof = typed ? cleanLink(typed) : "";
@@ -3869,6 +4132,7 @@ $("grant").onclick = () => run("Grant", async () => {
   updateUndoVisibility();
   log("Granted " + ids.join(", ") + " x" + qty + " to " + S.pid, "ok", true);
   record(S.title, "Grant", S.pid, ids.join(", ") + " x" + qty, { items: ids, qty });
+  noteItems(S.title, ids, body.CatalogVersion);
   $("items").value = "";
   await loadInv();
 });
@@ -4298,7 +4562,7 @@ function drawPeek(at, live) {
   if (last) facts.push(["Last action", last.type + ", " + day(last.t)]);
   if (note) facts.push(["Note", "You have a note on them"]);
   if (isWatched(pid)) facts.push(["Watchlist", "Yes"]);
-  $("peek").innerHTML = `<strong class="peek-name">${esc(name)}</strong>${state}<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${!live ? `<p class="note" style="margin:8px 0 0">Checking PlayFab…</p>` : live.bad ? `<p class="note" style="margin:8px 0 0">Couldn't get the rest from PlayFab.</p>` : ""}`;
+  $("peek").innerHTML = `<strong class="peek-name">${esc(name)}</strong>${state}${newTag(pid) && " " + newTag(pid)}<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${!live ? `<p class="note" style="margin:8px 0 0">Checking PlayFab…</p>` : live.bad ? `<p class="note" style="margin:8px 0 0">Couldn't get the rest from PlayFab.</p>` : ""}`;
   if (!$("peek").matches(":popover-open")) $("peek").showPopover();
   const r = b.getBoundingClientRect(), p = $("peek").getBoundingClientRect();
   $("peek").style.left = Math.max(10, Math.min(r.left, innerWidth - p.width - 10)) + "px";
@@ -4312,6 +4576,7 @@ async function showPeek(at) {
   drawPeek(at, null);
   const title = S.title, [u, bans] = await Promise.all([api("/Admin/GetUserAccountInfo", { PlayFabId: at.pid }).then(d => d.UserInfo).catch(() => null), api("/Admin/GetUserBans", { PlayFabId: at.pid }).then(d => d.BanData || []).catch(() => null)]);
   if (S.title !== title) return;
+  if (u) noteJoined(title, u);
   const live = { t: Date.now(), u, bans, bad: !u || !bans };
   if (!live.bad) { if (peekCache.size > 200) peekCache.clear(); peekCache.set(key, live); }
   if (peekFor === at && at.b.isConnected) drawPeek(at, live); else if (peekFor === at) hidePeek();
@@ -4337,7 +4602,7 @@ const saveScreen = () => { try { writeStore(SCREEN_KEY, screenPrefs); } catch {}
 // sent to PlayFab or Discord isn't touched.
 const Streamer = (() => {
   const contacts = new Set(), known = new Map(), alias = new Map(), was = new WeakMap(), wasTip = new WeakMap(), fixed = new WeakSet();
-  const SPOTS = "#p-h,#recent-lookups button,#watchlist-chips button,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
+  const SPOTS = "#p-h,#recent-lookups button,#watchlist-chips button,#new-list button,#ctx .ctx-name,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
   const ID = /(?<![\w-])(?:[0-9A-F]{12,40}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/gi, MAIL = /[^\s@<>"'(),]+@[^\s@<>"'(),]+\.[^\s@<>"'(),]+/g, DOTS = "••••••••";
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); // wording that came with the page never holds a player's name
   while (texts.nextNode()) fixed.add(texts.currentNode);
@@ -4354,6 +4619,7 @@ const Streamer = (() => {
     const t = S.title; if (!t) return;
     titleRe = null;
     seenPlayers().forEach(p => learn(p.name));
+    Object.values(getJoined()).forEach(p => learn(p.name));
     getAppeals(t).forEach(a => { learn(a.player); if ((a.contact || "").trim().length > 1) contacts.add(a.contact.trim()); });
     getAlts(t).flat().forEach(m => learn(m.name));
     Object.values(getEvasion(t).banned).forEach(b => b.names.forEach(learn));
@@ -4376,6 +4642,7 @@ const Streamer = (() => {
     return s.replace(titleRe, "Hidden");
   }
   function maskText(text, el) {
+    if (el.closest(".new-tag")) return text;
     const row = el.closest("#who > div");
     if (row && el.tagName !== "SPAN" && row.firstElementChild && /^(Email|Username|Linked accounts)$/.test(row.firstElementChild.textContent) && !/^none/.test(text)) return "Hidden";
     if (el.closest("#live-title") && S.title) return "Hidden";
@@ -4451,7 +4718,7 @@ const Panic = (() => {
     on = next;
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch {} // still covered after a refresh
     if (on) {
-      hidePeek(); BanFx.stop();
+      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("pic-view").open) $("pic-view").close();
       document.querySelectorAll(".holding").forEach(b => b.dispatchEvent(new Event("blur"))); // let go of anything being held
       if (!$("panic").open) $("panic").showModal();
       $("panic").focus();
@@ -4556,19 +4823,7 @@ const BanFx = (() => {
 
 // --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
 // The box pops up once in each browser, showing only the updates it hasn't shown yet.
-const UPDATES = [
-  { id: 11, date: "2026-12-26", title: "No internet screen, right away", items: ["If your wifi drops while the site is open, the no internet screen shows straight away. It goes away when you're back, and anything you typed is still there.", "New versions of the site now show up as soon as you open or refresh it."] },
-  { id: 10, date: "2026-12-26", title: "The app's own title bar", items: ["The app has a purple bar at the top with a player search, your connection, waiting appeals and your panic key.", "It turns red during a bulk action and gold in streamer mode.", "To move it into the window's top edge, click the small arrow next to the minimize button.", "No internet? You get a page that reopens the site by itself when you're back."] },
-  { id: 9, date: "2026-12-26", title: "App extras", items: ["The app's icon shows how many appeals are waiting while the app is open.", "Right-click the icon to jump to Appeals, Find player or Bulk actions.", "A 3D logo plays when the app starts. Click to skip it, or turn it off under Streaming and effects."] },
-  { id: 8, date: "2026-12-26", title: "Install as an app", items: ["Give the site its own icon and window, like a normal program.", "Press Install as an app under the big title. It works in Chrome and Edge."] },
-  { id: 7, date: "2026-12-26", title: "What's new box", items: ["This box pops up after each update and shows what got added.", "Open it any time with the What's new button at the top, or type news in the command bar."] },
-  { id: 6, date: "2026-12-23", title: "3D ban animations", items: ["The hammer, glass and stamp are real 3D now, with impact sounds.", "Pick one under Streaming and effects, in the Connect section."] },
-  { id: 5, date: "2026-12-23", title: "Streamer mode and quick peek", items: ["Streamer mode hides IDs, emails, links and names on your screen.", "The panic key covers the whole page.", "Hover over a player's name to see their bans, strikes and tags.", "Undo your last bulk ban with one button."] },
-  { id: 4, date: "2026-12-23", title: "Command bar and ban evasion watch", items: ["Press Ctrl+K and type things like ban NightOwl 7d speed hacks.", "Get a warning when a player's name looks like someone you banned."] },
-  { id: 3, date: "2026-12-23", title: "Case files and backups", items: ["Turn a player's whole story into a picture you can share.", "Save everything in this browser to one file, and load it on another PC."] },
-  { id: 2, date: "2026-12-23", title: "Item bundles and name checker", items: ["Save a set of items and give it to a player in one go.", "Find bad display names and reset them."] },
-  { id: 1, date: "2026-12-22", title: "Ban lookup, tags and copy inventory", items: ["Players can look up why they're banned on their own page.", "Tag players and filter by tag.", "Copy one player's items to another account."] }
-];
+const PAGE_INFO = JSON.parse($("updates").textContent), UPDATES = PAGE_INFO.updates;
 const News = (() => {
   const KEY = "pfm_news_v1", newest = Math.max(...UPDATES.map(u => u.id)), SHOWN = 3;
   const day = d => new Date(d + "T12:00").toLocaleDateString([], { dateStyle: "medium" });
@@ -4595,6 +4850,341 @@ const News = (() => {
   $("news").addEventListener("click", e => { if (e.target === $("news")) $("news").close(); }); // the dark area around it
   return { open, start };
 })();
+// --- Small pop-ups: a "Copied" bubble by the mouse, and a message at the bottom that can ask something.
+const mouse = { x: 0, y: 0, t: 0 }, canPop = !!HTMLElement.prototype.showPopover;
+["pointermove", "pointerdown"].forEach(n => window.addEventListener(n, e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = Date.now(); }, { passive: true, capture: true }));
+let copiedTimer = null;
+function showCopied() {
+  if (!canPop || Panic.on()) return;
+  const box = $("copied"), el = document.activeElement, r = Date.now() - mouse.t < 3000 || !el || el === document.body ? { x: mouse.x, y: mouse.y } : (q => ({ x: q.left + q.width / 2, y: q.top }))(el.getBoundingClientRect());
+  if (box.matches(":popover-open")) box.hidePopover();
+  box.showPopover();
+  box.style.left = Math.max(8, Math.min(r.x + 12, innerWidth - box.offsetWidth - 8)) + "px";
+  box.style.top = Math.max(8, r.y - box.offsetHeight - 10) + "px";
+  clearTimeout(copiedTimer); copiedTimer = setTimeout(() => { if (box.matches(":popover-open")) box.hidePopover(); }, 1100);
+}
+if (navigator.clipboard) for (const k of ["writeText", "write"]) { // every copy in the site goes through these two
+  const real = navigator.clipboard[k];
+  if (real) try { Object.defineProperty(navigator.clipboard, k, { configurable: true, value: async (...a) => { await real.apply(navigator.clipboard, a); showCopied(); } }); } catch {}
+}
+const copyText = text => navigator.clipboard.writeText(text).catch(() => prompt("Copy this:", text));
+
+const Say = (() => {
+  let timer = null;
+  function close() { clearTimeout(timer); if (canPop && $("say").matches(":popover-open")) $("say").hidePopover(); }
+  function open(text, buttons = [], ms = 5000) {
+    if (!canPop || Panic.on()) return;
+    close();
+    $("say-text").textContent = text;
+    $("say-actions").replaceChildren(...buttons.map(([label, act, quiet]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (quiet) b.className = "ghost"; b.onclick = () => { close(); if (act) act(); }; return b; }));
+    $("say").showPopover();
+    if (ms) timer = setTimeout(close, ms);
+  }
+  window.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  return { open, close };
+})();
+
+// --- When a ban ends, worked out while the length is being typed.
+const endFormat = d => d.toLocaleString([], { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) });
+function banEndText(value) {
+  const n = parseInt(value, 10) || 0;
+  if (n <= 0) return "Permanent. It never ends on its own.";
+  const d = new Date(Date.now() + n * 3600000);
+  return n > 876000 || isNaN(d) ? "That's more than 100 years." : "Ends " + endFormat(d);
+}
+function renderBanEnds() { // also runs on a timer: the time moves on, and other buttons fill the box in
+  for (const id of ["hours", "bulk-hours"]) { const text = banEndText($(id).value), p = $(id + "-end"); if (p.dataset.now !== text) { p.dataset.now = text; p.textContent = text; } }
+}
+["hours", "bulk-hours"].forEach(id => $(id).addEventListener("input", renderBanEnds));
+setInterval(renderBanEnds, 1000); renderBanEnds();
+
+// --- A copied ban: the reason and length, ready to use on another player.
+let banCopy = null;
+function renderBanCopy() {
+  $("ban-paste-wrap").classList.toggle("hidden", !banCopy || !S.pid);
+  if (banCopy) $("ban-paste").textContent = "Use copied ban: " + clip(banCopy.reason, 40) + ", " + banLength(banCopy.hours).toLowerCase();
+}
+function fillBan(b) { $("reason").value = b.reason; $("reason-preset").value = ""; $("hours").value = b.hours || ""; renderBanEnds(); $("ban").scrollIntoView({ block: "center" }); }
+$("ban-paste").onclick = () => { if (banCopy) fillBan(banCopy); };
+const liftBans = (title, pid, name) => run("Unban", async () => {
+  const active = activeBans((await api("/Admin/GetUserBans", { PlayFabId: pid })).BanData);
+  if (S.title !== title) return;
+  if (!active.length) throw new Error((name || pid) + " isn't banned right now.");
+  await api("/Admin/RevokeAllBansForUser", { PlayFabId: pid });
+  log("Unbanned " + pid, "ok", true);
+  record(title, "Unban", pid, "", { name });
+  if (S.pid === pid) await loadBans();
+});
+
+// --- Pictures in a player's notes. Shrunk first, then kept in this browser's own database, which has far more room
+// than the storage the rest of the site uses.
+const Pics = (() => {
+  let ready = null;
+  const db = () => ready || (ready = new Promise((ok, no) => {
+    const r = indexedDB.open("pfm_pictures", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("pics", { keyPath: "id", autoIncrement: true }).createIndex("who", "who");
+    r.onsuccess = () => ok(r.result); r.onerror = () => { ready = null; no(new Error("this browser won't store pictures.")); };
+  }));
+  const ask = async (mode, job) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction("pics", mode), q = job(t.objectStore("pics")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(new Error("this browser's storage is full or blocked.")); }); };
+  const who = (title, pid) => title.toUpperCase() + "|" + pid;
+  async function shrink(file) {
+    let pic; try { pic = await createImageBitmap(file); } catch { throw new Error("that picture couldn't be opened."); }
+    const k = Math.min(1, 1600 / Math.max(pic.width, pic.height)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(pic.width * k)); c.height = Math.max(1, Math.round(pic.height * k));
+    c.getContext("2d").drawImage(pic, 0, 0, c.width, c.height); pic.close();
+    const blob = await new Promise(r => c.toBlob(r, "image/webp", .82));
+    if (!blob) throw new Error("that picture couldn't be opened.");
+    return blob;
+  }
+  return {
+    list: (title, pid) => ask("readonly", s => s.index("who").getAll(who(title, pid))),
+    add: async (title, pid, file) => { if ((await Pics.list(title, pid)).length >= 20) throw new Error("a player can have up to 20 pictures. Delete one first."); return ask("readwrite", s => s.add({ who: who(title, pid), t: Date.now(), by: getAdminName(), blob: file })); },
+    remove: id => ask("readwrite", s => s.delete(id)), shrink
+  };
+})();
+let picUrls = [], picOpen = null, picTurn = 0;
+function clearPics() { picTurn++; $("note-pics").replaceChildren(); picUrls.forEach(u => URL.revokeObjectURL(u)); picUrls = []; if ($("pic-view").open) $("pic-view").close(); }
+async function renderPics() {
+  clearPics(); const turn = picTurn, title = S.title, pid = S.pid;
+  if (!window.indexedDB) return;
+  let list = []; try { list = await Pics.list(title, pid); } catch { return; }
+  if (turn !== picTurn || S.pid !== pid || S.title !== title) return;
+  $("note-pics").replaceChildren(...list.map((p, n) => {
+    const b = document.createElement("button"), img = document.createElement("img"), u = URL.createObjectURL(p.blob);
+    picUrls.push(u); img.src = u; img.alt = ""; b.type = "button"; b.setAttribute("aria-label", "Open picture " + (n + 1) + " of " + list.length); b.append(img);
+    b.onclick = () => { picOpen = p; $("pic-big").src = u; $("pic-info").textContent = "Added " + new Date(p.t).toLocaleString() + (p.by ? " by " + p.by : ""); $("pic-view").showModal(); };
+    return b;
+  }));
+}
+const savePic = file => run("Add picture", async () => {
+  const title = S.title, pid = S.pid, name = nameOf(S.info) || pid;
+  if (!pid) throw new Error("open a player first, then add the picture.");
+  if (file.size > 40e6) throw new Error("that picture is too big.");
+  await Pics.add(title, pid, await Pics.shrink(file));
+  log("Saved a picture to " + name + "'s notes", "ok");
+  Say.open("Picture saved to " + name + "'s notes", [["See it", () => $("note-pics").scrollIntoView({ block: "center" }), true]]);
+  if (S.pid === pid && S.title === title) await renderPics();
+});
+$("pic-add").onclick = () => $("pic-file").click();
+$("pic-file").onchange = () => { const f = $("pic-file").files[0]; $("pic-file").value = ""; if (f) savePic(f); };
+$("pic-close").onclick = () => $("pic-view").close();
+$("pic-view").addEventListener("click", e => { if (e.target === $("pic-view")) $("pic-view").close(); });
+$("pic-save").onclick = () => { if (picOpen) save("note-" + new Date(picOpen.t).toISOString().slice(0, 10) + (picOpen.blob.type === "image/png" ? ".png" : ".webp"), picOpen.blob, picOpen.blob.type); };
+$("pic-del").onclick = () => { if (picOpen && confirm("Delete this picture? You can't get it back.")) run("Delete picture", async () => { await Pics.remove(picOpen.id); $("pic-view").close(); await renderPics(); }); };
+
+// --- Paste anywhere: outside a text box, Ctrl+V opens a player, fills the bulk list or saves a picture.
+document.addEventListener("paste", e => {
+  const d = e.clipboardData, el = e.target instanceof Element ? e.target : document.body, box = el.closest("input,textarea,select,[contenteditable]");
+  if (!d || Panic.on() || !$("nonet").classList.contains("hidden") || document.querySelector("dialog[open]") || el.closest("#ctx")) return;
+  const text = d.getData("text/plain"), pic = [...d.files].find(f => /^image\/(png|jpeg|webp|gif|bmp)$/.test(f.type));
+  if (box && (text || !pic)) return;
+  if (pic) {
+    e.preventDefault();
+    if (S.pid) savePic(pic); else Say.open("Open a player first, then paste the picture.");
+    return;
+  }
+  // PlayFab IDs mix numbers and letters. Plain numbers could be anything, so they're left alone.
+  const ids = [...new Set((text.match(/(?<![\w-])[0-9A-F]{14,16}(?![\w-])/gi) || []).map(s => s.toUpperCase()))].filter(s => /[A-F]/.test(s) && /\d/.test(s));
+  if (!ids.length || (ids.length === 1 && text.length > 300)) { if (text.trim()) Say.open("There's no player ID in what you pasted."); return; }
+  e.preventDefault();
+  if (!S.title) { Say.open("Connect first, then paste it again."); return; }
+  if (ids.length === 1) { $("q").value = ids[0]; $("search").click(); $("find").scrollIntoView(); return; }
+  Say.open("Put " + plural(ids.length, "player") + " in Bulk actions?", [["Add them", () => { if (!S.title) return; const n = addToBulk(ids); log("Added " + plural(n, "player") + " to the bulk list", "ok"); $("bulk").scrollIntoView(); }], ["Not now", null, true]], 0);
+});
+
+// --- Right-click menu. What's in it depends on what was clicked. Anything that changes a player still has to be held.
+const Ctx = (() => {
+  const box = $("ctx");
+  let back = null, at = { x: 0, y: 0 };
+  const isOpen = () => canPop && box.matches(":popover-open");
+  function close() { if (!isOpen()) return; const inside = box.contains(document.activeElement); box.hidePopover(); box.replaceChildren(); if (inside && back && back.isConnected) back.focus({ preventScroll: true }); }
+  function place() { box.style.left = Math.max(8, Math.min(at.x, innerWidth - box.offsetWidth - 8)) + "px"; box.style.top = Math.max(8, Math.min(at.y, innerHeight - box.offsetHeight - 8)) + "px"; }
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  function item(x) {
+    const b = make("button", { type: "button", textContent: x.text, className: x.danger ? "danger" : "" });
+    b.setAttribute("role", "menuitem");
+    if (x.hold) makeHoldToConfirm(b, { canStart: x.ready, onConfirm: async v => { await x.hold(v); if (b.isConnected) close(); } });
+    else b.onclick = () => { if (x.keep) x.act(); else { close(); x.act(); } };
+    return b;
+  }
+  function fill(groups) {
+    box.replaceChildren(...groups.flatMap(g => [make("div", { className: "ctx-head" + (g.name ? " ctx-name" : ""), textContent: g.head }), ...(g.top ? [g.top] : []), ...g.items.filter(Boolean).map(item)]));
+    place();
+  }
+  function open(x, y, groups) { hidePeek(); Upd.close(); if (!isOpen()) { back = document.activeElement; box.showPopover(); } at = { x, y }; fill(groups); box.focus({ preventScroll: true }); }
+  const form = (label, input) => { const d = make("div", { className: "ctx-form" }); input.setAttribute("aria-label", label); input.placeholder = label; input.autocomplete = "off"; d.append(input); return d; };
+
+  const nameFor = pid => (S.pid === pid && nameOf(S.info)) || (seenPlayers().find(p => p.pid === pid) || {}).name || "";
+  function tagView(pid, name) {
+    const mine = (getPlayerTags()[pid] || { tags: [] }).tags, input = make("input", { maxLength: 24 }), again = job => run("Tag player", async () => { job(); tagView(pid, name); });
+    input.onkeydown = e => { if (e.key === "Enter") again(() => tagPlayer(input.value, pid, name)); };
+    fill([{ head: "Tags for " + (name || pid), name: true, top: form("New tag, then Enter", input), items: [...new Set([...mine, ...tagCounts(getPlayerTags()).map(([t]) => t)])].slice(0, 12).map(t => ({ keep: true, text: (mine.includes(t) ? "✓ " : "") + t, act: () => again(() => mine.includes(t) ? changeTags(p => { p.tags = p.tags.filter(x => x !== t); }, pid, name) : tagPlayer(t, pid, name)) })) }]);
+    input.focus();
+  }
+  const playerGroup = pid => { const name = nameFor(pid); return { head: name || pid, name: true, items: [
+    (S.pid !== pid || $("player").classList.contains("hidden")) && { text: "Open player", act: () => { $("q").value = pid; $("search").click(); $("find").scrollIntoView(); } },
+    { text: "Copy player ID", act: () => copyText(pid) },
+    { text: isWatched(pid) ? "Remove from watchlist" : "Add to watchlist", act: () => run("Watchlist", async () => toggleWatch(pid, name || pid)) },
+    { text: "Tag player…", keep: true, act: () => tagView(pid, name) },
+    { text: "Add to bulk list", act: () => { const n = addToBulk([pid]); Say.open(n ? (name || pid) + " is in the bulk list" : (name || pid) + " was already in the bulk list", [["Go there", () => $("bulk").scrollIntoView(), true]]); } }] }; };
+
+  function giveView(i, label) {
+    const input = make("input", {}), title = S.title;
+    fill([{ head: "Give " + label + " to someone", top: form("Player ID or name", input), items: [{ text: "Hold to give", ready: () => input.value.trim() || (input.focus(), null), hold: q => run("Give item", async () => {
+      const u = await lookup(q), name = nameOf(u) || u.PlayFabId;
+      await giveTo({ title, pid: u.PlayFabId, name: nameOf(u), b: { name: label, items: [[i.ItemId, 1]], coins: [], cat: i.CatalogVersion || "", loose: true } });
+      noteItems(title, [i.ItemId], i.CatalogVersion);
+      Say.open("Gave " + label + " to " + name);
+    }) }] }]);
+    input.focus();
+  }
+  const itemGroup = i => { const label = i.DisplayName || i.ItemId, pid = S.pid; return { head: label, items: [
+    { text: "Copy item ID", act: () => copyText(i.ItemId) },
+    { text: "Copy instance ID", act: () => copyText(i.ItemInstanceId) },
+    { text: "Give this to someone…", keep: true, act: () => giveView(i, label) },
+    { text: "Hold to revoke", danger: true, ready: () => S.pid === pid, hold: () => revokeItem(pid, i) }] }; };
+
+  function banGroup(b) {
+    const title = S.title, same = S.pid === b.pid;
+    return { head: "Ban: " + clip(b.reason, 40) + ", " + banLength(b.hours).toLowerCase(), items: [
+      { text: "Copy reason", act: () => copyText(b.reason) },
+      { text: "Copy ban for another player", act: () => { banCopy = { reason: b.reason, hours: b.hours }; renderBanCopy(); Say.open("Ban copied. Open the next player and press Use copied ban."); } },
+      S.pid && !same && { text: "Fill in for " + (nameOf(S.info) || S.pid), act: () => fillBan(b) },
+      { text: "Hold to unban", ready: () => S.title === title, hold: () => liftBans(title, b.pid, b.name) }] };
+  }
+  const openBan = () => { const b = activeBans(S.bans)[0]; return b && { pid: S.pid, name: nameOf(S.info), reason: b.Reason || "Banned by admin", hours: b.Expires ? Math.max(1, Math.round((new Date(b.Expires) - new Date(b.Created)) / 3600000)) : 0 }; };
+
+  function appealGroup(a) {
+    const title = S.title, still = () => S.title === title && getAppeals(title).some(x => x.id === a.id && x.status === "open"), name = nameFor(a.pid);
+    return { head: "Appeal from " + a.player, name: false, items: [
+      a.status === "open" && { text: "Review player", act: () => reviewAppeal(a.pid) },
+      a.status === "open" && canAsk(a) && { text: "Ask a question", act: () => openAsk(a.id) },
+      { text: "Copy their message", act: () => copyText(a.message) },
+      a.status === "open" && { text: "Hold to approve and unban", ready: still, hold: () => run("Approve appeal", async () => {
+        await api("/Admin/RevokeAllBansForUser", { PlayFabId: a.pid });
+        if (S.title !== title) return;
+        log("Lifted ban for " + a.pid + " after appeal", "ok", true);
+        record(title, "Unban", a.pid, "Appeal accepted", { name });
+        decideAppeals(x => x.pid === a.pid, "accepted");
+        if (S.pid === a.pid) await loadBans();
+      }) },
+      a.status === "open" && { text: "Hold to deny", danger: true, ready: still, hold: () => run("Deny appeal", async () => {
+        log("Denied appeal from " + a.pid, "warn", true);
+        record(title, "Appeal denied", a.pid, "", { name });
+        decideAppeals(x => x.pid === a.pid, "denied");
+        if (S.pid === a.pid) renderAppeal();
+      }) }] };
+  }
+  const plainGroup = () => ({ head: "PlayFab Manager", items: [
+    { text: "Open the command bar", act: openCmd },
+    { text: Streamer.on() ? "Turn off streamer mode" : "Turn on streamer mode", act: () => Streamer.set({ on: !Streamer.on() }) },
+    { text: "Cover the screen", act: () => Panic.set(true) },
+    S.title && { text: $("bulk-stop").classList.contains("hidden") ? "Lock" : "Lock and stop the bulk action", act: () => { disconnectAll("Locked. Connect again to continue."); log("Locked", "warn"); SECTIONS.connect.click(); } }] });
+  function groupsFor(t) {
+    const groups = [], ap = t.closest("[data-appeal]"), row = t.closest("#hist-rows tr[data-hist-t]"), inv = t.closest("#inv tr"), a = ap && getAppeals(S.title).find(x => x.id === ap.dataset.appeal);
+    let pid = (peekPid(t) || {}).pid;
+    if (a) { groups.push(appealGroup(a)); pid = a.pid; }
+    if (row) {
+      const b = row.querySelector("[data-hist-pid]"), e = b && getHistory(S.title).find(x => x.t === Number(row.dataset.histT) && x.pid === b.dataset.histPid);
+      if (e) { pid = e.pid; if (e.type === "Ban") { const end = banEnd(e); groups.push(banGroup({ pid, name: e.name, reason: banWhy(e) || "Banned by admin", hours: end ? Math.round((end - e.t) / 3600000) : 0 })); } }
+    }
+    if (inv) { const b = inv.querySelector("[data-n]"), i = b && S.inv[b.dataset.n]; if (i) groups.push(itemGroup(i)); }
+    if (t.closest("#banstate,#appeal-facts")) { const b = openBan(); if (b) groups.push(banGroup(b)); }
+    if (!pid && S.pid && t.closest("#p-h,#who,#risk-flags")) pid = S.pid;
+    if (pid && S.title) groups.push(playerGroup(pid));
+    return groups.length ? groups : [plainGroup()];
+  }
+  document.addEventListener("contextmenu", e => {
+    const t = e.target;
+    if (e.defaultPrevented || !canPop || e.pointerType === "touch" || e.pointerType === "pen" || (e.shiftKey && e.button === 2) || !(t instanceof Element)) return;
+    if (t.closest("#ctx")) { if (!t.closest("input")) e.preventDefault(); return; }
+    if (Panic.on() || document.querySelector("dialog[open]") || !$("nonet").classList.contains("hidden") || document.documentElement.classList.contains("intro-on")) return;
+    if (t.closest("input,textarea,select,a[href],img,video,[contenteditable]")) return;
+    const sel = getSelection(); if (sel && String(sel).trim() && sel.containsNode(t, true)) return; // so selected text can still be copied
+    e.preventDefault();
+    const key = e.button !== 2 && !e.clientX && !e.clientY, r = key ? t.getBoundingClientRect() : null;
+    open(key ? r.left + 10 : e.clientX, key ? r.bottom : e.clientY, groupsFor(t));
+  });
+  document.addEventListener("pointerdown", e => { if (isOpen() && !box.contains(e.target)) close(); }, true);
+  window.addEventListener("wheel", e => { if (isOpen() && !box.contains(e.target)) close(); }, { passive: true });
+  window.addEventListener("resize", close); window.addEventListener("blur", () => { if (document.activeElement !== box && !box.querySelector(".holding")) return; close(); });
+  box.addEventListener("keydown", e => {
+    if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); return close(); }
+    const all = [...box.querySelectorAll("button,input")], n = all.indexOf(document.activeElement), to = { ArrowDown: n + 1, ArrowUp: n < 0 ? all.length - 1 : n - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (to === undefined || (document.activeElement.tagName === "INPUT" && (e.key === "Home" || e.key === "End"))) return;
+    e.preventDefault(); if (all.length) all[(to + all.length) % all.length].focus();
+  });
+  return { close, open: isOpen };
+})();
+
+// --- Update button. Looks at the live page now and then, and offers to reload when it's newer than this one.
+const Upd = (() => {
+  const box = $("upd"), btns = [$("tb-update"), $("upd-open")];
+  let next = null, later = 0, last = 0, waiting = false, sure = false, timer = null, pinned = false;
+  const DRAFTS = { "appeal-reply": "message to a player", "aa-question": "question for a player", "appeal-note": "decision note", "strike-reason": "strike", reason: "ban reason", "bundle-items": "bundle", "bulk-ids": "bulk list", "aa-paste": "pasted appeals" };
+  const isOpen = () => canPop && box.matches(":popover-open");
+  function close() { clearTimeout(timer); pinned = false; if (isOpen()) box.hidePopover(); btns.forEach(b => b.setAttribute("aria-expanded", "false")); }
+  function show() {
+    const on = !!next && next.build !== later;
+    btns.forEach(b => b.classList.toggle("hidden", !on)); if (!on) close();
+  }
+  function open(b) {
+    if (!next || !canPop) return;
+    clearTimeout(timer);
+    if (!isOpen()) { Ctx.close(); hidePeek(); if (!waiting) { sure = false; $("upd-go").textContent = "Update now"; $("upd-note").textContent = "The page reloads, so you'll connect again after."; } box.showPopover(); }
+    btns.forEach(x => x.setAttribute("aria-expanded", String(x === b)));
+    const r = b.getBoundingClientRect();
+    box.style.left = Math.max(10, Math.min(r.left, innerWidth - box.offsetWidth - 10)) + "px";
+    box.style.top = Math.max(10, Math.min(r.bottom + 8, innerHeight - box.offsetHeight - 10)) + "px";
+  }
+  const leave = () => { clearTimeout(timer); if (!pinned && !waiting) timer = setTimeout(close, 350); };
+  btns.forEach(b => {
+    b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(timer); timer = setTimeout(() => open(b), 180); } });
+    b.addEventListener("pointerleave", leave);
+    b.onclick = () => { if (isOpen() && pinned) return close(); open(b); pinned = true; $("upd-go").focus({ preventScroll: true }); };
+  });
+  box.addEventListener("pointerenter", () => clearTimeout(timer)); box.addEventListener("pointerleave", leave);
+  document.addEventListener("pointerdown", e => { if (isOpen() && !waiting && !box.contains(e.target) && !btns.includes(e.target)) close(); }, true);
+  window.addEventListener("keydown", e => { if (e.key === "Escape" && isOpen() && !waiting) close(); });
+  const busy = () => apiBusy > 0 || givingBundle || copying || cmdBusy || nameScan.busy || !$("bulk-stop").classList.contains("hidden") || [...document.querySelectorAll(".hold-confirm")].some(b => b.textContent === "Working…" || b.classList.contains("holding"));
+  function drafts() {
+    const list = Object.entries(DRAFTS).filter(([id]) => $(id).value.trim()).map(([, name]) => name);
+    if (S.pid && $("mod-notes").value !== (((getNotes()[S.title] || {})[S.pid]) || "")) list.push("private note");
+    return list;
+  }
+  async function go() {
+    if (waiting) return;
+    const left = drafts();
+    if (left.length && !sure) { sure = true; $("upd-note").textContent = "You still have something typed: " + left.join(", ") + ". Finish it first, or it's lost."; $("upd-go").textContent = "Update anyway"; return; }
+    waiting = true; $("upd-go").disabled = true; pinned = true;
+    for (let quiet = 0; quiet < 3;) { // calm for a moment, not just between two steps of the same job
+      if (!waiting) return;
+      if (busy()) { quiet = 0; $("upd-note").textContent = "Something is still running. The update starts when it's done."; } else quiet++;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    await Promise.race([webhookQueue.catch(() => {}), new Promise(r => setTimeout(r, 8000))]); // let the last Discord posts out
+    if (waiting) location.reload();
+  }
+  $("upd-go").onclick = go;
+  $("upd-later").onclick = () => { waiting = false; $("upd-go").disabled = false; later = next ? next.build : 0; show(); };
+  async function check() {
+    if (Date.now() - last < 60000 || navigator.onLine === false || !location.protocol.startsWith("http")) return;
+    last = Date.now();
+    try {
+      const r = await fetch(location.pathname, { cache: "no-cache" }); if (!r.ok) return;
+      const m = /<script type="application\/json" id="updates">([\s\S]*?)<\/script>/.exec(await r.text()), info = m && JSON.parse(m[1]);
+      if (!info || !(info.build > PAGE_INFO.build) || (next && next.build === info.build)) return;
+      next = info;
+      const mine = Math.max(...UPDATES.map(u => u.id)), list = (info.updates || []).filter(u => u.id > mine);
+      $("upd-list").innerHTML = list.map(u => `<h3>${esc(u.title)}</h3><ul>${(u.items || []).map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("") || `<p style="margin:0">Small fixes.</p>`;
+      show();
+    } catch {} // no internet or a half-finished upload: try again later
+  }
+  setTimeout(check, 4000); setInterval(check, 5 * 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  return { close, check: () => { last = 0; return check(); } };
+})();
+
 Streamer.apply();
 Panic.start();
 Intro.then(() => News.start());
