@@ -382,8 +382,17 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122803,
+ "build": 2026122804,
  "updates": [
+  {
+   "id": 18,
+   "date": "2026-12-28",
+   "title": "Windows app 1.2: show it on Discord",
+   "items": [
+    "The Windows app can show what you're doing on your Discord profile, like Reading appeals. Turn it on in the Windows app box.",
+    "It never shows player names, IDs or your title ID."
+   ]
+  },
   {
    "id": 17,
    "date": "2026-12-28",
@@ -730,6 +739,8 @@ var Intro = (function () {
         <label class="tick"><input type="checkbox" id="dk-snip">Snip a player's name with <span id="dk-snip-name" class="mono"></span></label>
         <p class="note" id="dk-snip-note" role="status" style="margin:6px 0 0"></p>
         <div class="actions"><button type="button" id="dk-snip-key" class="ghost">Change key</button><button type="button" id="dk-snip-go" class="ghost">Snip now</button></div>
+        <div id="dk-rp-wrap" class="hidden"><label class="tick"><input type="checkbox" id="dk-rp">Show what I'm doing on my Discord profile</label>
+        <p class="note" id="dk-rp-note" role="status" style="margin:6px 0 0"></p></div>
         <div class="actions" style="margin-top:20px"><button type="button" id="dk-update">Check for updates</button></div>
         <p class="note" id="dk-update-note" role="status"></p>
       </div>
@@ -6146,6 +6157,7 @@ if (window.pfmDesktop) Desk = (() => {
     const all = Object.values(KNOWN).flat(); for (const [id, list] of Object.entries(KNOWN)) $(id).checked = list.some(x => p.programs.includes(x));
     if (document.activeElement !== $("dk-others")) $("dk-others").value = p.programs.filter(x => !all.includes(x)).join(", ");
     if (p.live) wentLive(p.live, true);
+    if (p.discord) drawRp(p.discord);
   }
   let auto = "";
   function wentLive(name, quiet) {
@@ -6182,6 +6194,35 @@ if (window.pfmDesktop) Desk = (() => {
         };
       }
     } catch (e) { if (mineNow === turn && mini && !mini.closed) { box.replaceChildren(); put(box, "p", e.message[0].toUpperCase() + e.message.slice(1), "bad"); } }
+  }
+  // ---- Discord profile. Everyone on Discord can see this, so it only ever uses the fixed words below and a count.
+  const RP = "pfm_presence_v1", RP_ID = "1587239248237695099"; let rpStart = 0, rpLook = 0, rpSent = "", rpState = "off";
+  const rpOn = () => !!d.presence && localStorage.getItem(RP) === "on";
+  function doing() {
+    if (!S.title) return ["Taking a break"];
+    if (!$("bulk-stop").classList.contains("hidden")) return ["Running a bulk action"];
+    if (Date.now() - rpLook < 6000) return ["Looking up a player"];
+    const at = document.querySelector('#menu-list [aria-current="true"]'), where = at ? at.dataset.go : "", n = openAppeals().length;
+    if (where === "all-appeals") return ["Reading appeals", n ? n + " waiting" : "None waiting"];
+    if (where === "player" && S.pid) return ["Viewing a player"];
+    return [{ bulk: "Setting up a bulk action", names: "Checking player names", history: "Looking through history" }[where] || "Managing players"];
+  }
+  function presence() {
+    if (!d.presence) return;
+    if (!rpOn()) { if (rpSent) { rpSent = ""; rpStart = 0; d.presence(null); } return; }
+    if (!S.title) rpStart = 0; else if (!rpStart) rpStart = Date.now();
+    const [details, state] = doing(), p = { id: RP_ID, details, state, ...(rpStart && { start: rpStart }), image: "https://drpepperfr.github.io/playfabmanager/app-icon-512.png", imageText: "PlayFab Manager", buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] }, now = JSON.stringify(p);
+    if (now !== rpSent || rpState === "waiting") { rpSent = now; d.presence(p); }
+  }
+  function drawRp(state) {
+    if (state) rpState = state;
+    $("dk-rp").checked = rpOn();
+    $("dk-rp-note").textContent = !rpOn() ? "" : rpState === "on" ? "It's on your profile now. It never shows player names, IDs or your title ID." : rpState === "refused" ? "Discord didn't accept it. Restart Discord and this app, then try again." : "Waiting for the Discord app. It needs to be open on this PC.";
+  }
+  if (d.presence) {
+    $("dk-rp-wrap").classList.remove("hidden");
+    $("dk-rp").onchange = () => { try { localStorage.setItem(RP, $("dk-rp").checked ? "on" : "off"); } catch {} presence(); drawRp(); };
+    $("search").addEventListener("click", () => { rpLook = Date.now(); }); setInterval(presence, 1500); presence(); drawRp();
   }
   let nextExe = "";
   async function checkExe(asked) {
@@ -6334,6 +6375,7 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
   d.on(what => {
     if (what === "panic") Panic.set(!Panic.on());
     if (what === "mini") openMini();
+    if (what.startsWith("discord:")) drawRp(what.slice(8));
     if (what.startsWith("live:")) wentLive(what.slice(5));
     if (what.startsWith("update:")) $("dk-update-note").textContent = "Downloading, " + what.slice(7) + "%";
     if (what === "snip-failed") Say.open("The screen couldn't be captured. Try again.");

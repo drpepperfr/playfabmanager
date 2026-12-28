@@ -13,13 +13,15 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.setAppUserModelId("io.github.drpepperfr.playfabmanager"); // Windows needs this to show pop-ups under the right name
 
+  const discord = require("./discord.js")(state => tell("discord:" + state));
+
   // ---- Settings, kept in one small file
   const FILE = path.join(app.getPath("userData"), "app-settings.json");
   const settings = { keep: true, panic: true, told: false, win: null, mini: null, snip: true, snipKey: "Control+Shift+S", watch: true, programs: ["obs64.exe", "obs32.exe", "streamlabs desktop.exe", "streamlabs obs.exe"] };
   try { Object.assign(settings, JSON.parse(fs.readFileSync(FILE, "utf8"))); } catch {}
   const saveSettings = () => { try { fs.writeFileSync(FILE, JSON.stringify(settings)); } catch {} };
   const atLogin = () => process.platform === "win32" && app.getLoginItemSettings({ args: ["--hidden"] }).openAtLogin;
-  const shared = () => ({ keep: settings.keep, panic: settings.panic, login: atLogin(), panicWorks: !!panicKey && globalShortcut.isRegistered(panicKey), snip: settings.snip, snipKey: settings.snipKey, snipWorks: !!snipKey && globalShortcut.isRegistered(snipKey), watch: settings.watch, programs: settings.programs, live });
+  const shared = () => ({ keep: settings.keep, panic: settings.panic, login: atLogin(), panicWorks: !!panicKey && globalShortcut.isRegistered(panicKey), snip: settings.snip, snipKey: settings.snipKey, snipWorks: !!snipKey && globalShortcut.isRegistered(snipKey), watch: settings.watch, programs: settings.programs, live, discord: discord.state() });
 
   const isSite = url => { try { const u = new URL(url), s = new URL(SITE); return u.origin === s.origin && u.pathname.startsWith(s.pathname); } catch { return false; } };
   const fromSite = e => win && e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame && isSite(e.senderFrame.url);
@@ -251,6 +253,7 @@ else {
 
   ipcMain.on("pfm:snip", e => { if (fromSite(e)) setTimeout(startSnip, 250); });
   ipcMain.handle("pfm:update-check", async e => { if (!fromSite(e)) return null; try { const n = await latest(); return { next: n && n.version }; } catch (x) { return { error: x.message }; } });
+  ipcMain.on("pfm:presence", (e, p) => { if (fromSite(e)) discord.set(p && typeof p === "object" ? p : null); });
   ipcMain.handle("pfm:update", e => fromSite(e) ? update() : null);
 
   // ---- Start
