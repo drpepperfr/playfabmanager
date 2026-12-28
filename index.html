@@ -355,7 +355,7 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122702,
+ "build": 2026122703,
  "updates": [
   {
    "id": 13,
@@ -5367,17 +5367,21 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
 })();
 if (Desk) renderWaiting();
 
-// The download button shows by itself once the installer exists on GitHub, and only on Windows.
+// The download button shows by itself once a release on GitHub has the installer or the zip, and only on Windows.
 (async () => {
   if (!/Windows/.test(navigator.userAgent) && !Desk) return;
   try {
-    let tag = sessionStorage.getItem("pfm_exe");
-    if (tag === null) {
+    let [tag, link] = JSON.parse(sessionStorage.getItem("pfm_app_file") || "[]");
+    if (!tag) {
       const r = await fetch("https://api.github.com/repos/DrPepperFr/playfabmanager/releases/latest"), j = r.ok ? await r.json() : {};
-      tag = (j.assets || []).some(a => a.name === "PlayFab-Manager-Setup.exe") ? String(j.tag_name || "") : "";
-      if (tag) sessionStorage.setItem("pfm_exe", tag);
+      const file = ["PlayFab-Manager-Setup.exe", "PlayFab-Manager-Windows.zip"].map(n => (j.assets || []).find(a => a.name === n)).find(Boolean);
+      link = file ? String(file.browser_download_url) : "";
+      if (!/^https:\/\/github\.com\/DrPepperFr\/playfabmanager\/releases\/download\//i.test(link)) return;
+      tag = String(j.tag_name || "");
+      sessionStorage.setItem("pfm_app_file", JSON.stringify([tag, link]));
     }
     if (!tag) return;
+    $("get-exe").href = link;
     const v = tag.replace(/^desktop-v/, "").split(".").map(Number), mine = Desk ? window.pfmDesktop.version.split(".").map(Number) : null, at = mine ? v.findIndex((n, i) => n !== (mine[i] || 0)) : 0;
     if (Desk && (at < 0 || v[at] < (mine[at] || 0))) return;
     if (Desk) $("get-exe").textContent = "New Windows app version";
