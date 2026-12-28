@@ -80,7 +80,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
 .is-live .live-card::before{background:var(--accent);box-shadow:0 0 0 4px rgba(160,110,255,.2)}
 
 .wrap{min-width:0;padding:0 0 72px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;padding:64px 0 40px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:start;padding:64px 0 40px}
+@media(min-width:981px){.top>.hero{position:sticky;top:calc(150px + var(--bar,0px));margin-top:clamp(0px,9vh,110px)}.is-live .top>.hero{position:static!important;margin-top:0!important}}
 h1{font-size:clamp(46px,6vw,80px);font-weight:400;line-height:1;letter-spacing:-.045em;margin:0 0 22px}
 .sub{margin:0;max-width:40ch;font-size:18px;line-height:1.5;color:#d3c9ea}
 .top section{margin:0}
@@ -268,7 +269,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 .new-tag{white-space:nowrap}
 button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::before{display:none}
 #tbar #tb-exe{background:#fff;color:#4c1d95}#tbar #tb-exe.hidden{display:none}#tbar #tb-update{background:#fff;color:#4c1d95}#tbar #tb-update:hover{background:#e9ddff}#tbar #tb-update.hidden{display:none}
-#get-exe{display:inline-flex;align-items:center;padding:11px 18px;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font-weight:500;text-decoration:none}#get-exe:hover{border-color:var(--accent)}#get-exe.hidden,#tbar #tb-mini.hidden{display:none}
+#get-exe,#discord-join{display:inline-flex;align-items:center;padding:9px 15px;font-size:14px;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font-weight:500;text-decoration:none}#get-exe:hover,#discord-join:hover{border-color:var(--accent)}#get-exe.hidden,#tbar #tb-mini.hidden{display:none}
 @media(max-width:1000px){#tbar #tb-mini{display:none}}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
@@ -376,8 +377,16 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122801,
+ "build": 2026122802,
  "updates": [
+  {
+   "id": 17,
+   "date": "2026-12-28",
+   "title": "Join the Discord",
+   "items": [
+    "There's a Join our Discord button under the big title, on the site and in the app."
+   ]
+  },
   {
    "id": 16,
    "date": "2026-12-28",
@@ -665,7 +674,7 @@ var Intro = (function () {
   <header class="hero">
     <h1>PlayFab Manager</h1>
     <p class="sub">Look up players, handle bans, hand out items and wipe accounts. Your secret key is only ever sent to PlayFab.</p>
-    <div class="hero-actions"><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="upd-open" class="hidden" aria-expanded="false">Update ready</button><a id="get-exe" class="hidden" href="https://github.com/DrPepperFr/playfabmanager/releases/latest/download/PlayFab-Manager-Setup.exe">Download for Windows</a><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
+    <div class="hero-actions"><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="upd-open" class="hidden" aria-expanded="false">Update ready</button><a id="discord-join" href="https://discord.gg/t3rquXvPMg" target="_blank" rel="noopener noreferrer">Join our Discord</a><a id="get-exe" class="hidden" href="https://github.com/DrPepperFr/playfabmanager/releases/latest/download/PlayFab-Manager-Setup.exe">Download for Windows</a><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
   </header>
 
   <section id="start" aria-labelledby="c-h">
