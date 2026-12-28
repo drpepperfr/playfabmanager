@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayFab Manager</title>
+<title>PlayFab Manager: free PlayFab admin tool for bans, items and appeals</title>
+<meta name="description" content="Free PlayFab admin tool. Look up players, ban and unban, give and remove items, run bulk actions and answer ban appeals, in your browser or as a Windows app.">
+<link rel="canonical" href="https://drpepperfr.github.io/playfabmanager/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PlayFab Manager", "url": "https://drpepperfr.github.io/playfabmanager/", "description": "Free PlayFab admin tool. Look up players, ban and unban, give and remove items, run bulk actions and answer ban appeals, in your browser or as a Windows app.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web, Windows", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d28d9'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
 
 <!-- Discord / Open Graph embed -->
@@ -271,6 +274,8 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 #tbar #tb-exe{background:#fff;color:#4c1d95}#tbar #tb-exe.hidden{display:none}#tbar #tb-update{background:#fff;color:#4c1d95}#tbar #tb-update:hover{background:#e9ddff}#tbar #tb-update.hidden{display:none}
 #get-exe,#discord-join{display:inline-flex;align-items:center;padding:9px 15px;font-size:14px;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font-weight:500;text-decoration:none}#get-exe:hover,#discord-join:hover{border-color:var(--accent)}#get-exe.hidden,#tbar #tb-mini.hidden{display:none}
 @media(max-width:1000px){#tbar #tb-mini{display:none}}
+#about{margin-top:26px}.app #about,.is-live #about{display:none}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px 34px;margin:18px 0 20px}.about-grid h3{margin:0 0 5px;font-size:17px;font-weight:500}.about-grid p{margin:0;color:var(--mute);font-size:15px;line-height:1.55}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -377,7 +382,7 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122802,
+ "build": 2026122803,
  "updates": [
   {
    "id": 17,
@@ -1138,6 +1143,18 @@ var Intro = (function () {
   </section>
 
   <p class="note">Security: a secret key grants full control of your title. Use this page only on a device you trust, never commit the key to your repo, and reset it in Game Manager if it is ever exposed.</p>
+<section id="about" aria-labelledby="about-h">
+  <h2 id="about-h">What PlayFab Manager does</h2>
+  <div class="about-grid">
+    <div><h3>Manage players</h3><p>Look up anyone by PlayFab ID, username, email or display name. See their items, currency, bans and purchases, and add private notes, tags and strikes.</p></div>
+    <div><h3>Ban, unban and give items</h3><p>Ban for a set time or for good, undo a grant in one click, save item bundles, and run bulk bans, unbans and grants from a list.</p></div>
+    <div><h3>Handle ban appeals</h3><p>Share a link where players send appeals, then approve, deny or ask a question. Players can check the answer on their own status page.</p></div>
+    <div><h3>Spot trouble</h3><p>Check display names for bad words, find alt accounts, and get a warning when a new account's name looks like a banned player's.</p></div>
+    <div><h3>Use it anywhere</h3><p>It works in your browser, on your phone and as a Windows app, and your devices can stay in sync.</p></div>
+    <div><h3>Is it safe?</h3><p>Your secret key goes straight from your browser to PlayFab. There's no server in the middle and no account to make. If you choose to save a title, its key stays in your browser.</p></div>
+  </div>
+  <p class="note">PlayFab Manager is a free fan-made tool. It isn't made by or connected to Microsoft or PlayFab.</p>
+</section>
 </main>
 </div>
 
@@ -5000,6 +5017,7 @@ const BanFx = (() => {
 
 // --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
 // The box pops up once in each browser, showing only the updates it hasn't shown yet.
+if (document.documentElement.classList.contains("app")) document.title = "PlayFab Manager"; // the long title is for search results
 const PAGE_INFO = JSON.parse($("updates").textContent), UPDATES = PAGE_INFO.updates;
 const News = (() => {
   const KEY = "pfm_news_v1", newest = Math.max(...UPDATES.map(u => u.id)), SHOWN = 3;
