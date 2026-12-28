@@ -355,8 +355,18 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122703,
+ "build": 2026122704,
  "updates": [
+  {
+   "id": 14,
+   "date": "2026-12-27",
+   "title": "Backups can bring your PlayFabs back",
+   "items": [
+    "Tick Include my saved PlayFabs before you download a backup. They're locked with a password you pick.",
+    "Type that password when you load the backup, and your saved PlayFabs are added again.",
+    "Older backups don't have them inside, so make a new one."
+   ]
+  },
   {
    "id": 13,
    "date": "2026-12-27",
@@ -647,16 +657,23 @@ var Intro = (function () {
     <div class="card" id="backup" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
       <p style="margin:0;max-width:72ch">Saves your strikes, history, notes, tags, bundles, word lists, appeals and player links to one file. Load it here if your browser gets cleared, or to move to another PC.</p>
+      <label class="tick"><input type="checkbox" id="bk-keys">Include my saved PlayFabs, locked with a password</label>
+      <p class="note" id="bk-keys-note" style="margin:6px 0 0"></p>
+      <div id="bk-pass-wrap" class="hidden">
+        <div class="row" style="grid-template-columns:repeat(2,minmax(0,280px));justify-content:start;margin-top:10px"><div><label for="bk-pass">Password for this backup</label><input type="password" id="bk-pass" autocomplete="new-password"></div><div><label for="bk-pass2">Type it again</label><input type="password" id="bk-pass2" autocomplete="new-password"></div></div>
+        <p class="note">Use at least 10 characters, and don't lose it. Nobody can get your PlayFabs out of the file without it, not even you.</p>
+      </div>
       <div class="actions"><button type="button" id="bk-save">Download backup</button><button type="button" id="bk-pick" class="ghost">Load a backup</button><input type="file" id="bk-file" accept=".json,application/json" class="hidden" aria-label="Backup file"></div>
       <p class="note" id="bk-last"></p>
       <div id="bk-plan" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
         <dl class="facts" id="bk-facts"></dl>
         <p class="note" style="margin:0">Loading this replaces what this browser has for the same things. Anything newer than the backup is lost.</p>
+        <div id="bk-unlock-wrap" class="hidden" style="max-width:320px;margin-top:12px"><label for="bk-unlock">Password for the saved PlayFabs</label><input type="password" id="bk-unlock" autocomplete="off"><p class="note">Leave it empty to load everything else without them.</p></div>
         <div class="actions"><button type="button" id="bk-load">Hold to load</button><button type="button" id="bk-cancel" class="ghost">Cancel</button></div>
       </div>
       <p class="note" id="bk-status" role="status"></p>
       <div class="actions hidden" id="bk-undo-wrap" style="margin-top:8px"><button type="button" id="bk-undo" class="ghost">Undo load</button></div>
-      <p class="note">Keep the file private. It can open your appeals. Your PlayFab secret keys and Discord webhook are never in it.</p>
+      <p class="note">Keep the file private. It can open your appeals. Your Discord webhook is never in it, and your PlayFab secret keys only go in if you tick the box above.</p>
     </div>
   </section>
   </div>
@@ -1353,6 +1370,9 @@ const setProfiles = list => localStorage.setItem(PK, JSON.stringify(list));
 
 function renderProfiles() {
   const list = getProfiles();
+  $("bk-keys").disabled = !list.length; if (!list.length) $("bk-keys").checked = false;
+  $("bk-keys-note").textContent = list.length ? "" : "You have no saved PlayFabs here. Tick Remember this title when you connect to save one.";
+  $("bk-pass-wrap").classList.toggle("hidden", !$("bk-keys").checked);
   $("profiles-wrap").classList.toggle("hidden", !list.length);
   $("profiles").innerHTML = list.map(p => `<span class="mono" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;padding:4px 8px">${esc(p.label)}<button data-use="${p.id}" class="ghost" style="padding:2px 8px">Use</button><button data-del="${p.id}" class="danger ghost" style="padding:2px 8px">Forget</button></span>`).join("");
 }
@@ -3405,7 +3425,26 @@ $("cf-copy").onclick = async () => {
   catch { $("cf-note").textContent = "This browser wouldn't copy the image. Use Save as image instead."; }
 };
 
-// --- Backup and restore. Only the things listed here ever go in the file, so secret keys and webhooks can't.
+// --- Saved PlayFabs in a backup. They hold secret keys, so they only ever go in encrypted: the password is stretched
+// with PBKDF2 and the list is sealed with AES-GCM, which also notices a wrong password or a changed file.
+const LOCK_ROUNDS = 600000;
+async function lockKey(pass, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: LOCK_ROUNDS }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function lockProfiles(list, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), text = new TextEncoder().encode(JSON.stringify(list.map(p => [p.label, p.title, p.key])));
+  return { v: 1, salt: b64(salt), iv: b64(iv), box: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await lockKey(pass, salt), text)) };
+}
+async function unlockProfiles(x, pass) {
+  let list;
+  try { list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(x.iv) }, await lockKey(pass, unb64(x.salt)), unb64(x.box)))); }
+  catch { throw new Error("That password isn't right, so nothing was changed. Try again, or leave it empty to load the rest without your PlayFabs."); }
+  return (Array.isArray(list) ? list : []).filter(p => Array.isArray(p) && p.length === 3 && p.every(v => typeof v === "string") && /^[A-Za-z0-9]{1,40}$/.test(p[1]) && p[2]).slice(0, 100);
+}
+$("bk-keys").onchange = () => { renderProfiles(); if ($("bk-keys").checked) $("bk-pass").focus(); };
+
+// --- Backup and restore. Only the things listed here ever go in the file as plain text, so secret keys and webhooks can't.
 const BACKUP_KEYS = /^pfm_(?:(?:history|strikes|strike_days|alts|appeals|appeals_gone|banpage|tags|bundles|names|evasion)_v1:\w{1,40}|(?:appeal_tags|appeal_inbox|recent|notes|watchlist|admin_name|sound)_v1)$/;
 const BACKUP_TEXT = /^pfm_(?:strike_days_v1:|admin_name_v1$|sound_v1$)/, BACKUP_LISTS = /^pfm_(?:history|alts|appeals|appeals_gone|bundles)_v1:|^pfm_appeal_inbox_v1$/;
 const LAST_BACKUP = "pfm_last_backup_v1";
@@ -3417,11 +3456,19 @@ function renderBackup() {
 }
 $("bk-save").onclick = () => run("Backup", async () => {
   const data = Object.fromEntries(backupKeys().map(k => [k, localStorage.getItem(k)]));
-  if (!Object.keys(data).length) throw new Error("There's nothing to back up yet.");
+  let locked = null;
+  if ($("bk-keys").checked && getProfiles().length) {
+    const pass = $("bk-pass").value;
+    if (pass.length < 10) throw new Error("Pick a password with at least 10 characters.");
+    if (pass !== $("bk-pass2").value) throw new Error("The two passwords don't match.");
+    locked = await lockProfiles(getProfiles(), pass);
+  }
+  if (!Object.keys(data).length && !locked) throw new Error("There's nothing to back up yet.");
   const d = new Date(), two = n => String(n).padStart(2, "0");
-  save(`playfab-manager-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify({ app: "playfab-manager", version: 1, made: d.getTime(), data }), "application/json");
+  save(`playfab-manager-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`, JSON.stringify({ app: "playfab-manager", version: 1, made: d.getTime(), data, ...(locked && { locked }) }), "application/json");
   localStorage.setItem(LAST_BACKUP, String(d.getTime()));
-  log("Downloaded a backup", "ok"); renderBackup();
+  $("bk-pass").value = $("bk-pass2").value = ""; $("bk-keys").checked = false; renderProfiles();
+  log("Downloaded a backup" + (locked ? " with your saved PlayFabs locked inside" : ""), "ok"); renderBackup();
 });
 function readBackup(text) {
   let b; try { b = JSON.parse(text); } catch { throw new Error("That file isn't a PlayFab Manager backup."); }
@@ -3436,8 +3483,9 @@ function readBackup(text) {
     }
     data[k] = v;
   }
-  if (!Object.keys(data).length) throw new Error("That backup is empty.");
-  return { made: Number(b.made) || 0, data };
+  const x = b.locked, locked = x && x.v === 1 && [x.salt, x.iv, x.box].every(v => typeof v === "string" && /^[\w-]{8,200000}$/.test(v)) ? x : null;
+  if (!Object.keys(data).length && !locked) throw new Error("That backup is empty.");
+  return { made: Number(b.made) || 0, data, locked };
 }
 function swapStore(data) { // all or nothing
   const old = Object.fromEntries(Object.keys(data).map(k => [k, localStorage.getItem(k)])), put = all => Object.entries(all).forEach(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); });
@@ -3446,7 +3494,7 @@ function swapStore(data) { // all or nothing
   return old;
 }
 let backupPlan = null, backupUndo = null;
-function closeBackup() { backupPlan = null; $("bk-plan").classList.add("hidden"); $("bk-file").value = ""; }
+function closeBackup() { backupPlan = null; $("bk-plan").classList.add("hidden"); $("bk-file").value = ""; $("bk-unlock").value = ""; }
 $("bk-pick").onclick = () => $("bk-file").click();
 $("bk-cancel").onclick = closeBackup;
 $("bk-file").addEventListener("change", () => run("Load backup", async () => {
@@ -3454,23 +3502,30 @@ $("bk-file").addEventListener("change", () => run("Load backup", async () => {
   closeBackup(); $("bk-status").textContent = "";
   const b = readBackup(await f.text()), sum = (part, count) => Object.entries(b.data).filter(([k]) => k.startsWith("pfm_" + part + "_v1")).reduce((n, [, v]) => n + count(JSON.parse(v)), 0), size = x => Array.isArray(x) ? x.length : Object.keys(x).length;
   const titles = [...new Set(Object.keys(b.data).filter(k => k.includes(":")).map(k => k.split(":")[1]))];
-  $("bk-facts").innerHTML = [["Made", b.made ? new Date(b.made).toLocaleString() : "Unknown"], ["Titles", titles.join(", ") || "None"], ["Actions in history", sum("history", size)], ["Players with strikes", sum("strikes", size)], ["Appeals", sum("appeals", size)], ["Tagged players", sum("tags", size)], ["Bundles", sum("bundles", size)]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString() : v)}</dd>`).join("");
+  $("bk-facts").innerHTML = [["Made", b.made ? new Date(b.made).toLocaleString() : "Unknown"], ["Titles", titles.join(", ") || "None"], ["Actions in history", sum("history", size)], ["Players with strikes", sum("strikes", size)], ["Appeals", sum("appeals", size)], ["Tagged players", sum("tags", size)], ["Bundles", sum("bundles", size)], ["Saved PlayFabs", b.locked ? "Yes, locked with your password" : "Not in this backup"]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(typeof v === "number" ? v.toLocaleString() : v)}</dd>`).join("");
+  $("bk-unlock-wrap").classList.toggle("hidden", !b.locked);
   backupPlan = b; $("bk-plan").classList.remove("hidden");
 }));
 function afterSwap(text) {
   const wasOn = !!S.title;
   if (wasOn) disconnectAll("Connect again to see your loaded data.");
   $("admin-name").value = getAdminName();
-  closeBackup(); renderBackup(); renderWaiting();
+  closeBackup(); renderBackup(); renderWaiting(); renderProfiles();
   $("bk-undo-wrap").classList.toggle("hidden", !backupUndo);
   $("bk-status").textContent = text + (wasOn ? " Connect to your title again to see it." : "");
 }
 makeHoldToConfirm($("bk-load"), {
   canStart: () => backupPlan,
   onConfirm: b => run("Load backup", async () => {
-    backupUndo = swapStore(b.data);
+    const pass = $("bk-unlock").value, data = { ...b.data }; let added = 0;
+    if (b.locked && pass) {
+      const mine = getProfiles(), fresh = (await unlockProfiles(b.locked, pass)).filter(([, title]) => !mine.some(p => p.title.toUpperCase() === title.toUpperCase())); // a key already saved here may be newer, so it stays
+      added = fresh.length;
+      if (added) data[PK] = JSON.stringify([...mine, ...fresh.map(([label, title, key], n) => ({ id: Date.now().toString(36) + n, label: label || title, title, key }))]);
+    }
+    backupUndo = swapStore(data);
     log("Loaded a backup from " + new Date(b.made).toLocaleString(), "ok");
-    afterSwap("Backup loaded.");
+    afterSwap("Backup loaded." + (!b.locked ? "" : added ? " Added " + plural(added, "saved PlayFab") + ". Press Use next to one, then Connect." : pass ? " Your saved PlayFabs were already here." : " Your PlayFabs weren't added because you didn't type the password."));
   })
 });
 $("bk-undo").onclick = () => run("Undo load", async () => {
