@@ -1,0 +1,40 @@
+# Builds the Windows installer and puts it on the Releases page.
+# Runs by itself when something in the desktop folder changes, or by hand from the Actions tab.
+name: Windows app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/windows-app.yml"]
+permissions:
+  contents: write
+concurrency: windows-app
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="desktop-v$(node -p "require('./package.json').version")"
+          FILE="dist/PlayFab-Manager-Setup.exe"
+          test -f "$FILE"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+          else
+            gh release create "$TAG" "$FILE" --latest --target "$GITHUB_SHA" --title "PlayFab Manager for Windows ${TAG#desktop-v}" --notes "Download PlayFab-Manager-Setup.exe and open it. Windows may say it doesn't know this app: press More info, then Run anyway."
+          fi
