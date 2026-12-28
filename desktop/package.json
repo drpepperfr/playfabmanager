@@ -1,0 +1,30 @@
+{
+  "name": "playfab-manager",
+  "productName": "PlayFab Manager",
+  "version": "1.0.0",
+  "description": "PlayFab Manager for Windows",
+  "author": "DrPepperFr",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.drpepperfr.playfabmanager",
+    "files": ["main.js", "preload.js", "offline.html", "icon.png"],
+    "directories": { "output": "dist" },
+    "win": { "icon": "icon.ico", "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "PlayFab-Manager-Setup.${ext}" },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    }
+  }
+}

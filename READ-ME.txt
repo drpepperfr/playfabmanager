@@ -1,0 +1,14 @@
+PlayFab Manager for Windows
+
+1. Unzip this folder.
+2. On your repo (github.com/DrPepperFr/playfabmanager) press Add file, then Upload files.
+3. Drag in everything from this folder except this file: index.html, the desktop folder and the .github folder.
+   Press Commit changes.
+4. Open the Actions tab. "Windows app" builds for a few minutes and gets a green check.
+5. Your installer is on the Releases page, and the Download for Windows button shows up on your site.
+
+If "Windows app" never shows up in Actions, the .github folder didn't upload. Press Add file, then Create new file,
+type  .github/workflows/windows-app.yml  as the name, paste in the text of that file from this folder, and commit.
+
+BEFORE you use the new app: download a backup on your site, then load it in the app under Backup and restore.
+Skipping this gives the app a different appeals link, so appeals from your old link won't show up in it.
