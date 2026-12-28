@@ -1,12 +1,13 @@
 // PlayFab Manager for Windows. Opens the live site in its own window, so updating the site updates this too.
 // This file only adds what a web page can't do: the tray icon, the panic key in other programs and the mini window.
-const { app, BrowserWindow, Tray, Menu, Notification, dialog, globalShortcut, ipcMain, nativeImage, screen, session, shell } = require("electron");
-const path = require("path"), fs = require("fs");
+const { app, BrowserWindow, Tray, Menu, Notification, desktopCapturer, dialog, globalShortcut, ipcMain, nativeImage, net, screen, session, shell } = require("electron");
+const path = require("path"), fs = require("fs"), crypto = require("crypto"), { execFile, spawn } = require("child_process");
 
 const SITE = (!app.isPackaged && process.env.PFM_SITE) || "https://drpepperfr.github.io/playfabmanager/";
 const ICON = path.join(__dirname, "icon.png"), OFFLINE = path.join(__dirname, "offline.html");
+const RELEASES = (!app.isPackaged && process.env.PFM_RELEASES) || "https://api.github.com/repos/DrPepperFr/playfabmanager/releases/latest", SETUP = "PlayFab-Manager-Setup.exe";
 const GO = ["appeals", "find player", "bulk actions"];
-let win = null, mini = null, tray = null, quitting = false, panicKey = "", status = { count: 0, bulk: false };
+let win = null, mini = null, snip = null, snipKey = "", live = "", updating = false, tray = null, quitting = false, panicKey = "", status = { count: 0, bulk: false };
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -14,11 +15,11 @@ else {
 
   // ---- Settings, kept in one small file
   const FILE = path.join(app.getPath("userData"), "app-settings.json");
-  const settings = { keep: true, panic: true, told: false, win: null, mini: null };
+  const settings = { keep: true, panic: true, told: false, win: null, mini: null, snip: true, snipKey: "Control+Shift+S", watch: true, programs: ["obs64.exe", "obs32.exe", "streamlabs desktop.exe", "streamlabs obs.exe"] };
   try { Object.assign(settings, JSON.parse(fs.readFileSync(FILE, "utf8"))); } catch {}
   const saveSettings = () => { try { fs.writeFileSync(FILE, JSON.stringify(settings)); } catch {} };
   const atLogin = () => process.platform === "win32" && app.getLoginItemSettings({ args: ["--hidden"] }).openAtLogin;
-  const shared = () => ({ keep: settings.keep, panic: settings.panic, login: atLogin(), panicWorks: !!panicKey && globalShortcut.isRegistered(panicKey) });
+  const shared = () => ({ keep: settings.keep, panic: settings.panic, login: atLogin(), panicWorks: !!panicKey && globalShortcut.isRegistered(panicKey), snip: settings.snip, snipKey: settings.snipKey, snipWorks: !!snipKey && globalShortcut.isRegistered(snipKey), watch: settings.watch, programs: settings.programs, live });
 
   const isSite = url => { try { const u = new URL(url), s = new URL(SITE); return u.origin === s.origin && u.pathname.startsWith(s.pathname); } catch { return false; } };
   const fromSite = e => win && e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame && isSite(e.senderFrame.url);
@@ -48,6 +49,99 @@ else {
     let ok = false; try { ok = globalShortcut.register(panicKey, () => tell("panic")); } catch {}
     if (!ok) panicKey = ""; // another program already has it, or Windows doesn't allow it
   }
+  function setSnipKey() {
+    if (snipKey) globalShortcut.unregister(snipKey);
+    snipKey = settings.snip ? settings.snipKey : "";
+    if (!snipKey) return;
+    let ok = false; try { ok = globalShortcut.register(snipKey, startSnip); } catch {}
+    if (!ok) snipKey = "";
+  }
+
+  // ---- Snip: a still picture of the screen you're on, with a box to drag around a name. It goes to the site's own
+  // reader and nowhere else.
+  let shot = null;
+  async function startSnip() {
+    if (snip || !win) return;
+    snip = true;
+    try {
+      const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()), size = { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) };
+      const all = await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: size }), src = all.find(s => s.display_id === String(d.id)) || all[0];
+      if (!src || src.thumbnail.isEmpty()) throw new Error("no picture");
+      shot = src.thumbnail;
+      const w = snip = new BrowserWindow({ ...d.bounds, frame: false, show: false, resizable: false, movable: false, minimizable: false, maximizable: false, skipTaskbar: true, hasShadow: false, backgroundColor: "#07040f", webPreferences: { preload: path.join(__dirname, "snip-preload.js"), contextIsolation: true, sandbox: true } });
+      w.setAlwaysOnTop(true, "screen-saver");
+      w.webContents.on("will-navigate", e => e.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+      w.on("closed", () => { snip = null; });
+      w.on("blur", () => { if (w.isVisible() && !w.isDestroyed()) w.close(); });
+      w.webContents.once("did-finish-load", () => { w.webContents.send("snip:picture", "data:image/jpeg;base64," + shot.toJPEG(92).toString("base64")); });
+      await w.loadFile(path.join(__dirname, "snip.html"));
+    } catch { if (snip && snip !== true && !snip.isDestroyed()) snip.destroy(); snip = null; shot = null; tell("snip-failed"); }
+  }
+  const fromSnip = e => snip && snip !== true && !snip.isDestroyed() && e.sender === snip.webContents;
+  ipcMain.on("snip:ready", e => { if (fromSnip(e)) { snip.show(); snip.focus(); } });
+  ipcMain.on("snip:done", (e, box) => {
+    if (!fromSnip(e)) return;
+    const pic = shot; shot = null; snip.destroy(); snip = null;
+    if (!pic || !Array.isArray(box) || box.length !== 4 || !box.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) return;
+    const { width: W, height: H } = pic.getSize(), x = Math.floor(box[0] * W), y = Math.floor(box[1] * H), w = Math.min(W - x, Math.ceil(box[2] * W)), h = Math.min(H - y, Math.ceil(box[3] * H));
+    if (w < 6 || h < 6) return;
+    if (win && isSite(win.webContents.getURL())) win.webContents.send("pfm:snip", { crop: pic.crop({ x, y, width: w, height: h }).toDataURL(), full: "data:image/jpeg;base64," + pic.toJPEG(88).toString("base64") });
+  });
+
+  // ---- Auto streamer mode: looks at the names of running programs, only while it's turned on. The list stays here;
+  // the site only hears whether one of yours is open.
+  let looking = false;
+  function look() {
+    if (!settings.watch || !settings.programs.length) { if (live) { live = ""; tell("live:"); } return; }
+    if (looking) return; looking = true;
+    const on = process.platform === "win32", [cmd, args] = on ? [path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tasklist.exe"), ["/fo", "csv", "/nh"]] : ["ps", ["-eo", "comm="]];
+    execFile(cmd, args, { windowsHide: true, timeout: 15000, maxBuffer: 8e6 }, (err, out) => {
+      looking = false; if (err) return;
+      const names = new Set(out.split("\n").map(l => (on ? (/^"([^"]+)"/.exec(l) || [])[1] || "" : l).trim().toLowerCase())), now = settings.programs.find(p => names.has(p)) || "";
+      if (now !== live) { live = now; tell("live:" + live); }
+    });
+  }
+
+  // ---- Updating itself. Downloads the installer from this project's own releases, checks it's exactly the file GitHub
+  // lists, then runs it quietly and comes back open.
+  const newer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+  async function latest() {
+    const r = await net.fetch(RELEASES, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" }); if (!r.ok) throw new Error("GitHub didn't answer. Try again in a bit.");
+    const j = await r.json(), version = (/^desktop-v(\d+\.\d+\.\d+)$/.exec(j.tag_name) || [])[1], file = (j.assets || []).find(a => a.name === SETUP);
+    if (!version || !file || !newer(version, app.getVersion())) return null;
+    const hash = (/^sha256:([0-9a-f]{64})$/.exec(file.digest) || [])[1], ours = /^https:\/\/github\.com\/DrPepperFr\/playfabmanager\/releases\/download\//i.test(file.browser_download_url) || (!app.isPackaged && process.env.PFM_RELEASES);
+    if (!hash || !ours || !(file.size > 1e6 || !app.isPackaged)) throw new Error("the update on GitHub doesn't look right, so it wasn't used.");
+    return { version, url: file.browser_download_url, size: file.size, hash };
+  }
+  async function update() {
+    if (updating) return { error: "It's already updating." };
+    if (status.bulk) return { error: "A bulk action is still running. Update when it's done." };
+    updating = true;
+    try {
+      const next = await latest(); if (!next) return { error: "You already have the newest version." };
+      const dir = fs.mkdtempSync(path.join(app.getPath("temp"), "pfm-update-")), file = path.join(dir, SETUP), out = fs.createWriteStream(file), sum = crypto.createHash("sha256");
+      const r = await net.fetch(next.url); if (!r.ok || !r.body) throw new Error("the download didn't start. Try again in a bit.");
+      let got = 0, told = -1;
+      for await (const part of r.body) {
+        got += part.length; if (got > next.size) throw new Error("the download came out wrong. Try again.");
+        sum.update(part); if (!out.write(part)) await new Promise(ok => out.once("drain", ok));
+        const p = Math.floor(got / next.size * 100); if (p !== told) { told = p; tell("update:" + p); }
+      }
+      await new Promise((ok, no) => { out.on("error", no); out.end(ok); });
+      if (got !== next.size || sum.digest("hex") !== next.hash) { fs.unlink(file, () => {}); throw new Error("the download came out wrong. Try again."); }
+      settings.lastSetup = file; saveSettings();
+      if (status.bulk) return { error: "A bulk action just started. Press update again when it's done." };
+      if (process.platform !== "win32") return { ok: true, file };
+      await new Promise((ok, no) => { const p = spawn(file, ["/S", "--updated", "--force-run"], { detached: true, stdio: "ignore" }); p.once("error", no); p.once("spawn", () => { p.unref(); ok(); }); });
+      quitting = true; setTimeout(() => app.quit(), 300);
+      return { ok: true };
+    } catch (e) { return { error: e.message }; } finally { updating = false; }
+  }
+  function tidy() { // the installer from last time isn't needed anymore
+    const f = settings.lastSetup; if (!f || path.basename(f) !== SETUP || !path.basename(path.dirname(f)).startsWith("pfm-update-")) return;
+    fs.unlink(f, () => fs.rmdir(path.dirname(f), () => {})); delete settings.lastSetup; saveSettings();
+  }
+
   function drawTray() {
     if (!tray) return;
     tray.setToolTip("PlayFab Manager" + (status.count ? ", " + status.count + (status.count === 1 ? " appeal" : " appeals") + " waiting" : ""));
@@ -55,6 +149,7 @@ else {
       { label: "Open PlayFab Manager", click: show },
       { label: "Mini window", click: () => tell("mini") },
       { label: "Cover or uncover the screen", click: () => tell("panic") },
+      { label: "Snip a player's name", click: () => setTimeout(startSnip, 300) },
       { type: "separator" },
       { label: "Quit", click: quit }
     ]));
@@ -130,6 +225,10 @@ else {
     if (!fromSite(e) || !c || typeof c !== "object") return null;
     if (typeof c.keep === "boolean") settings.keep = c.keep;
     if (typeof c.panic === "boolean") { settings.panic = c.panic; setPanicKey(); }
+    if (typeof c.snip === "boolean") { settings.snip = c.snip; setSnipKey(); }
+    if (typeof c.snipKey === "string" && /^(?:(?:Control\+)?(?:Alt\+)?(?:Shift\+)?F(?:[1-9]|1[01])|(?:Control\+|Alt\+)(?:Alt\+)?(?:Shift\+)?[A-Z0-9])$/.test(c.snipKey)) { settings.snipKey = c.snipKey; setSnipKey(); }
+    if (typeof c.watch === "boolean") { settings.watch = c.watch; look(); }
+    if (Array.isArray(c.programs)) { settings.programs = [...new Set(c.programs.filter(p => typeof p === "string").map(p => p.trim().toLowerCase()).filter(p => p && p.length < 80 && !/[\\/:*?"<>|]/.test(p)))].slice(0, 30); look(); }
     if (typeof c.login === "boolean" && process.platform === "win32") app.setLoginItemSettings({ openAtLogin: c.login, args: ["--hidden"] });
     saveSettings();
     return shared();
@@ -150,6 +249,10 @@ else {
   ipcMain.on("pfm:bar", (e, color) => { if (fromSite(e) && /^#[0-9a-f]{6}$/i.test(color)) try { win.setTitleBarOverlay({ color, symbolColor: "#ffffff", height: 40 }); } catch {} });
   ipcMain.on("pfm:show", e => { if (fromSite(e)) show(); });
 
+  ipcMain.on("pfm:snip", e => { if (fromSite(e)) setTimeout(startSnip, 250); });
+  ipcMain.handle("pfm:update-check", async e => { if (!fromSite(e)) return null; try { const n = await latest(); return { next: n && n.version }; } catch (x) { return { error: x.message }; } });
+  ipcMain.handle("pfm:update", e => fromSite(e) ? update() : null);
+
   // ---- Start
   const wants = argv => GO.find(g => argv.includes("--go=" + g.replace(" ", "-")));
   app.on("second-instance", (_, argv) => { const g = wants(argv); show(); if (g) tell("go:" + g); });
@@ -164,6 +267,7 @@ else {
     tray.on("click", show); drawTray();
     if (process.platform === "win32") app.setUserTasks(GO.map(g => ({ program: process.execPath, arguments: "--go=" + g.replace(" ", "-"), iconPath: process.execPath, iconIndex: 0, title: g[0].toUpperCase() + g.slice(1), description: "Open " + g })));
     createWindow(process.argv.includes("--hidden"));
+    setSnipKey(); tidy(); look(); setInterval(look, 8000);
     const g = wants(process.argv); if (g) win.webContents.once("did-finish-load", () => tell("go:" + g));
   });
 }

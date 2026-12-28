@@ -1,0 +1,8 @@
+The files in this folder read text and QR codes from pictures. They run in a sealed-off frame with no access to the rest of the site.
+
+tesseract.min.js, worker.min.js: tesseract.js 7.0.0, https://github.com/naptha/tesseract.js (Apache License 2.0)
+core.wasm.js: tesseract.js-core 6.1.2, https://github.com/naptha/tesseract.js-core (Apache License 2.0)
+eng.traineddata.gz: Tesseract English data, https://github.com/tesseract-ocr/tessdata_best (Apache License 2.0)
+jsQR.js: jsQR 1.4.0, https://github.com/cozmo/jsQR (Apache License 2.0)
+
+License text: https://www.apache.org/licenses/LICENSE-2.0

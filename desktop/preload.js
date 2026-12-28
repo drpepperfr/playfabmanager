@@ -9,5 +9,9 @@ contextBridge.exposeInMainWorld("pfmDesktop", {
   status: s => ipcRenderer.send("pfm:status", s),
   bar: color => ipcRenderer.send("pfm:bar", color),
   show: () => ipcRenderer.send("pfm:show"),
-  on: fn => ipcRenderer.on("pfm:do", (_, what) => fn(what))
+  on: fn => ipcRenderer.on("pfm:do", (_, what) => fn(what)),
+  snip: () => ipcRenderer.send("pfm:snip"),
+  onSnip: fn => ipcRenderer.on("pfm:snip", (_, pics) => fn(pics)),
+  updateCheck: () => ipcRenderer.invoke("pfm:update-check"),
+  update: () => ipcRenderer.invoke("pfm:update")
 });

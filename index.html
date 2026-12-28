@@ -198,7 +198,7 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #stream-toggle[aria-pressed="true"]{background:var(--accent);color:#12062b}
 #stream-toggle[aria-pressed="false"] .str-on{display:none}
 .menu{gap:14px}.menu-list button{padding:0 8px}#stream-toggle,#cmd-open{margin-right:-7px!important}
-.streamer :is(#ctx input,#tb-q,#title,#label,#q,#alt-q,#ci-to,#wipe-confirm,#webhook-url,#proof,#mod-notes,#hist-q,#bulk-ids,#nc-ids,#aa-link,#bp-link){-webkit-text-security:disc}
+.streamer :is(#sy-code,#ctx input,#tb-q,#title,#label,#q,#alt-q,#ci-to,#wipe-confirm,#webhook-url,#proof,#mod-notes,#hist-q,#bulk-ids,#nc-ids,#aa-link,#bp-link){-webkit-text-security:disc}
 .streamer.hide-names :is(#cmd-in,#nc-try,#nc-allow,#reason,#strike-reason){-webkit-text-security:disc}
 .streamer #who img,.streamer #cf-preview{display:none}
 #panic{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#07040f;color:#f5f1ff;outline:0}
@@ -241,12 +241,33 @@ button.hold-confirm.holding::before{transform:scaleX(1);transition:transform var
 #note-pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#note-pics:empty{display:none}
 #note-pics button{padding:0;width:112px;height:80px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#07040f}
 #note-pics img{display:block;width:100%;height:100%;object-fit:cover}
+.sync-dot{flex:none;width:10px;height:10px;min-height:0;padding:0;border:0;border-radius:50%;background:#6df0be;cursor:pointer;position:relative}
+.sync-dot::after{content:"";position:absolute;inset:-9px}
+#tbar .sync-dot{width:10px;height:10px;padding:0;border-radius:50%;background:#6df0be}#tbar .sync-dot.wait{background:#fcd34d}#tbar .sync-dot.bad{background:#ff8f86}#tbar .sync-dot.hidden,.sync-dot.hidden{display:none}
+.sync-dot.wait{background:#fcd34d}.sync-dot.bad{background:#ff8f86}.sync-dot.busy{animation:tb-pulse .7s ease-in-out infinite alternate}
+.live-card .sync-dot{margin-right:8px}
+.dev-list{list-style:none;margin:12px 0 0;padding:0}.dev-list:empty{display:none}
+.dev-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.dev-list strong{display:block;font-weight:500;overflow-wrap:anywhere}.dev-list .note{margin:0}.dev-list button{padding:8px 13px;font-size:14px}
+#sy-qr{display:block;width:240px;max-width:100%;border-radius:10px;image-rendering:pixelated}
+#sy-video{display:block;width:100%;max-width:420px;margin-top:12px;border-radius:10px;background:#000}#sy-video.hidden{display:none}
+.pair-code{margin:6px 0 4px;font-size:38px;font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.2}
+#past-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}#past-wrap summary{cursor:pointer;font-weight:500}
+#shot,#pair-ask{margin:auto;padding:22px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
+#pair-ask{width:min(460px,calc(100vw - 24px))}#pair-icon{padding-bottom:4px}#shot{width:min(1060px,calc(100vw - 24px))}
+#shot h2,#pair-ask h2{margin:0 0 8px}
+#shot-body{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start;margin-top:12px}
+#shot-pic{display:block;max-width:100%;max-height:56vh;border-radius:8px;cursor:crosshair;touch-action:none}
+#shot-list{display:grid;gap:8px;max-height:56vh;overflow:auto;padding:2px}
+#shot-list button{text-align:left;padding:9px 13px;overflow-wrap:anywhere}#shot-list strong{display:block;font-weight:500}#shot-list span{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+@media(max-width:760px){#shot-body{grid-template-columns:minmax(0,1fr)}#shot-pic,#shot-list{max-height:34vh}}
+.streamer #sy-qr,.streamer #shot-pic{filter:blur(22px)}
 #pic-view{width:max-content;max-width:min(1100px,calc(100vw - 24px));margin:auto;padding:16px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}
 #pic-big{display:block;max-width:100%;max-height:70vh;border-radius:8px}
 .streamer #note-pics img,.streamer #pic-big{filter:blur(22px)}
 .new-tag{white-space:nowrap}
 button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::before{display:none}
-#tbar #tb-update{background:#fff;color:#4c1d95}#tbar #tb-update:hover{background:#e9ddff}#tbar #tb-update.hidden{display:none}
+#tbar #tb-exe{background:#fff;color:#4c1d95}#tbar #tb-exe.hidden{display:none}#tbar #tb-update{background:#fff;color:#4c1d95}#tbar #tb-update:hover{background:#e9ddff}#tbar #tb-update.hidden{display:none}
 #get-exe{display:inline-flex;align-items:center;padding:11px 18px;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);font-weight:500;text-decoration:none}#get-exe:hover{border-color:var(--accent)}#get-exe.hidden,#tbar #tb-mini.hidden{display:none}
 @media(max-width:1000px){#tbar #tb-mini{display:none}}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
@@ -355,8 +376,29 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122704,
+ "build": 2026122801,
  "updates": [
+  {
+   "id": 16,
+   "date": "2026-12-28",
+   "title": "Windows app 1.1",
+   "items": [
+    "The Windows app can now update itself. Get this version once with the button under the big title, and after that it's one click.",
+    "Press Ctrl + Shift + S in your game and drag a box around a name. The mini window finds the player and can save the screenshot as proof.",
+    "Streamer mode turns on by itself when OBS or Streamlabs is open. You can add your own programs."
+   ]
+  },
+  {
+   "id": 15,
+   "date": "2026-12-28",
+   "title": "Sync your devices, and find players from a screenshot",
+   "items": [
+    "Your PC, app and phone can share the same strikes, notes, tags, history, bundles and appeals. Press Connect a device in the Your devices box and scan the QR code.",
+    "A small dot shows if everything is synced, and you can remove a device you lost.",
+    "Go back in time puts your saved things back to how they were on any of the last 7 days.",
+    "Drop, paste or pick a screenshot and it finds the player's name or ID in it. It can save the picture to their notes as proof too."
+   ]
+  },
   {
    "id": 14,
    "date": "2026-12-27",
@@ -542,8 +584,10 @@ var Intro = (function () {
 <header id="tbar" aria-label="App bar">
   <span class="tb-logo" aria-hidden="true">PF</span><span class="tb-name">PlayFab Manager</span>
   <span class="tb-status" id="tb-status"><i aria-hidden="true"></i><span id="tb-title">Offline</span></span>
+  <button type="button" id="tb-sync" class="sync-dot hidden"></button>
   <form id="tb-form" role="search"><input id="tb-q" autocomplete="off" spellcheck="false" aria-label="Find a player" placeholder="Find a player"></form>
   <button type="button" id="tb-mini" class="hidden" title="Small window that stays on top">Mini window</button>
+  <button type="button" id="tb-exe" class="hidden" title="Update the Windows app">Update app</button>
   <button type="button" id="tb-update" class="hidden" aria-expanded="false">Update ready</button>
   <button type="button" id="tb-appeals" title="Open appeals"></button>
   <button type="button" id="tb-panic" title="Cover the screen"></button>
@@ -565,7 +609,7 @@ var Intro = (function () {
   <button type="button" id="cmd-open" class="ghost" aria-label="Command bar" title="Command bar (Ctrl K)"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg></button>
   <button type="button" id="stream-toggle" class="ghost" aria-pressed="false" aria-label="Streamer mode" title="Streamer mode"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.600"/><path class="str-on" d="M4 20 20 4"/></svg></button>
   <button type="button" id="sound-toggle" class="ghost" aria-pressed="true" aria-label="Sound effects" title="Sound effects"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8.5 8.5 0 0 1 0 11"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-  <div class="live-card"><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
+  <div class="live-card"><button type="button" id="sync-dot" class="sync-dot hidden"></button><strong id="live-title">Offline</strong><span id="live-sub">Connect a title to start</span></div>
 </nav>
 <div id="upd" popover="manual" role="dialog" aria-labelledby="upd-h">
   <h2 id="upd-h">What's in this update</h2>
@@ -576,6 +620,20 @@ var Intro = (function () {
 <div id="ctx" popover="manual" role="menu" tabindex="-1" aria-label="Quick actions"></div>
 <div id="say" popover="manual" role="status"><p id="say-text"></p><div class="actions" id="say-actions"></div></div>
 <div id="copied" popover="manual" role="status">Copied</div>
+<dialog id="shot" aria-labelledby="shot-h">
+  <h2 id="shot-h">Find a player in this picture</h2>
+  <p class="note" id="shot-state" role="status"></p>
+  <div id="shot-body"><canvas id="shot-pic" aria-label="Your picture. Drag a box around a name to read just that part."></canvas><div id="shot-side"><div id="shot-list"></div></div></div>
+  <p class="note">Drag a box around a name to read just that part.</p>
+  <label class="tick"><input type="checkbox" id="shot-keep" checked>Save this picture to the player's notes as proof</label>
+  <div class="actions"><button type="button" id="shot-close" class="ghost">Close</button><button type="button" id="shot-notes" class="ghost hidden"></button></div>
+</dialog>
+<dialog id="pair-ask" aria-labelledby="pair-h">
+  <h2 id="pair-h">Connect this device?</h2>
+  <p>It will share strikes, notes, tags, history, bundles and appeals with the device that showed you this code. Only do this if the code came from your own device.</p>
+  <div id="pair-icon"><p class="note">Using the icon on your Home Screen? Press Copy code, open the app from its icon, then paste it under Your devices, I have a code.</p><div class="actions"><button type="button" id="pair-copy" class="ghost">Copy code</button></div></div>
+  <div class="actions"><button type="button" id="pair-yes">Connect</button><button type="button" id="pair-no" class="ghost">Not now</button></div>
+</dialog>
 <dialog id="pic-view" aria-label="Picture from notes">
   <img id="pic-big" alt="Picture from this player's notes">
   <p class="note" id="pic-info"></p>
@@ -652,7 +710,32 @@ var Intro = (function () {
       <p class="note" id="dk-panic-note" style="margin:6px 0 0"></p>
       <label class="tick"><input type="checkbox" id="dk-login">Start with my PC</label>
       <div class="actions"><button type="button" id="dk-mini" class="ghost">Open mini window</button><button type="button" id="dk-test" class="ghost">Test a pop-up</button></div>
+      <div id="dk-more" class="hidden">
+        <label class="tick" style="margin-top:20px"><input type="checkbox" id="dk-watch">Turn on streamer mode when I'm recording or streaming</label>
+        <div id="dk-programs" style="padding-left:27px"><div style="display:flex;flex-wrap:wrap;gap:0 20px"><label class="tick"><input type="checkbox" id="dk-obs">OBS</label><label class="tick"><input type="checkbox" id="dk-slobs">Streamlabs</label><label class="tick"><input type="checkbox" id="dk-medal">Medal</label></div><label for="dk-others" style="margin-top:12px">Other programs</label><input id="dk-others" autocomplete="off" spellcheck="false" placeholder="e.g. XSplit.Core.exe" style="max-width:380px"><p class="note" style="margin-top:6px">Medal is often open all the time, so only tick it if you want that.</p></div>
+        <label class="tick"><input type="checkbox" id="dk-snip">Snip a player's name with <span id="dk-snip-name" class="mono"></span></label>
+        <p class="note" id="dk-snip-note" role="status" style="margin:6px 0 0"></p>
+        <div class="actions"><button type="button" id="dk-snip-key" class="ghost">Change key</button><button type="button" id="dk-snip-go" class="ghost">Snip now</button></div>
+        <div class="actions" style="margin-top:20px"><button type="button" id="dk-update">Check for updates</button></div>
+        <p class="note" id="dk-update-note" role="status"></p>
+      </div>
       <p class="note" id="dk-version"></p>
+    </div>
+    <div class="card" id="devices" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="1.5"/><path d="M6 19h6M9 15v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg><h2>Your devices</h2></div>
+      <p class="note" id="sy-state" role="status" style="margin-top:0"></p>
+      <ul class="dev-list" id="sy-list"></ul>
+      <div class="actions" id="sy-actions"><button type="button" id="sy-add">Connect a device</button><button type="button" id="sy-use" class="ghost">I have a code</button></div>
+      <div id="sy-enter" class="hidden" style="margin-top:14px"><label for="sy-code">Code from your other device</label><input id="sy-code" autocomplete="off" spellcheck="false" placeholder="Paste the code or link"><div class="actions"><button type="button" id="sy-go">Connect</button><button type="button" id="sy-cam" class="ghost">Scan with camera</button></div><video id="sy-video" class="hidden" muted playsinline></video><p class="note">If this device already has things saved, they're kept. Where both have something different for the same thing, your other device's version is used, and that includes your appeals link.</p></div>
+      <div id="sy-host" class="hidden" style="margin-top:14px">
+        <div id="sy-wait"><canvas id="sy-qr" role="img" aria-label="QR code to connect a device"></canvas><p>Scan this with your phone's camera. For the Windows app or another browser, press Copy code and paste it there under I have a code.</p><p class="note">It works for 5 minutes. Only show it to your own devices.</p><div class="actions"><button type="button" id="sy-copy" class="ghost">Copy code</button><button type="button" id="sy-host-stop" class="ghost">Cancel</button></div></div>
+        <div id="sy-guest" class="hidden"><p style="margin-top:0"><strong id="sy-guest-name"></strong> wants to connect. Check that it shows this number:</p><p class="pair-code" id="sy-guest-code"></p><label class="tick"><input type="checkbox" id="sy-keys">Also send it my saved PlayFabs</label><p class="note" style="margin:6px 0 0">These have your secret keys in them, so only do this for your own device. They're locked on the way.</p><div class="actions"><button type="button" id="sy-yes">Allow</button><button type="button" id="sy-no" class="ghost">Don't allow</button></div></div>
+      </div>
+      <div id="sy-joining" class="hidden" style="margin-top:14px"><p style="margin-top:0">Press Allow on your other device if it shows this number:</p><p class="pair-code" id="sy-join-code"></p><div class="actions"><button type="button" id="sy-join-stop" class="ghost">Cancel</button></div></div>
+      <div id="sy-name-wrap" class="hidden" style="max-width:320px;margin-top:14px"><label for="sy-name">Name of this device</label><input id="sy-name" maxlength="40" autocomplete="off"></div>
+      <div class="actions"><button type="button" id="sy-leave" class="ghost hidden">Hold to stop syncing here</button></div>
+      <details id="past-wrap"><summary>Go back in time</summary><p class="note">Puts your saved strikes, notes, tags, history and bundles back to how they were. It changes your synced devices too, but not anything in PlayFab. Decided appeals stay decided.</p><ul class="dev-list" id="past-list"></ul></details>
+      <p class="note">Your saved PlayFabs, Discord webhook, pictures and settings don't sync.</p>
     </div>
     <div class="card" id="backup" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
@@ -682,7 +765,7 @@ var Intro = (function () {
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><h2 id="f-h">Find a player</h2></div>
     <div class="row">
       <div style="grid-column:span 2"><label for="q">PlayFab ID, username, email, or display name</label><input id="q" placeholder="e.g. 8A3F21C9D0B4E7A1" autocomplete="off"></div>
-      <div class="actions" style="margin:0"><button id="search">Look up</button></div>
+      <div class="actions" style="margin:0"><button id="search">Look up</button><button type="button" id="shot-open" class="ghost">From a screenshot</button><input type="file" id="shot-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" aria-label="Screenshot"></div>
     </div>
     <div id="recent-wrap" class="hidden" style="margin-top:12px">
       <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Recent lookups</span>
@@ -2629,15 +2712,16 @@ async function findAges(pids) {
 const NOTES_KEY = "pfm_notes_v1";
 const getNotes = () => { try { return JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); } catch { return {}; } };
 const setNotes = obj => localStorage.setItem(NOTES_KEY, JSON.stringify(obj));
+let noteBase = ""; // what the box had when it was last loaded or saved
 function loadNoteForCurrentPlayer() {
   const all = getNotes();
-  $("mod-notes").value = (all[S.title] && all[S.title][S.pid]) || "";
+  $("mod-notes").value = noteBase = (all[S.title] && all[S.title][S.pid]) || "";
   $("note-saved").textContent = "";
 }
 $("save-note").onclick = () => {
   const all = getNotes();
   all[S.title] = all[S.title] || {};
-  all[S.title][S.pid] = $("mod-notes").value;
+  all[S.title][S.pid] = noteBase = $("mod-notes").value;
   setNotes(all);
   $("note-saved").textContent = "Saved " + new Date().toLocaleTimeString();
 };
@@ -4685,7 +4769,7 @@ const saveScreen = () => { try { writeStore(SCREEN_KEY, screenPrefs); } catch {}
 // sent to PlayFab or Discord isn't touched.
 const Streamer = (() => {
   const contacts = new Set(), known = new Map(), alias = new Map(), was = new WeakMap(), wasTip = new WeakMap(), fixed = new WeakSet();
-  const SPOTS = "#p-h,#recent-lookups button,#watchlist-chips button,#new-list button,#ctx .ctx-name,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
+  const SPOTS = "#p-h,#recent-lookups button,#watchlist-chips button,#new-list button,#shot-list strong,#ctx .ctx-name,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
   const ID = /(?<![\w-])(?:[0-9A-F]{12,40}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/gi, MAIL = /[^\s@<>"'(),]+@[^\s@<>"'(),]+\.[^\s@<>"'(),]+/g, DOTS = "••••••••";
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); // wording that came with the page never holds a player's name
   while (texts.nextNode()) fixed.add(texts.currentNode);
@@ -4801,7 +4885,7 @@ const Panic = (() => {
     on = next;
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch {} // still covered after a refresh
     if (on) {
-      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("pic-view").open) $("pic-view").close();
+      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("pic-view").open) $("pic-view").close();
       document.querySelectorAll(".holding").forEach(b => b.dispatchEvent(new Event("blur"))); // let go of anything being held
       if (!$("panic").open) $("panic").showModal();
       $("panic").focus();
@@ -5046,7 +5130,7 @@ const savePic = file => run("Add picture", async () => {
   if (file.size > 40e6) throw new Error("that picture is too big.");
   await Pics.add(title, pid, await Pics.shrink(file));
   log("Saved a picture to " + name + "'s notes", "ok");
-  Say.open("Picture saved to " + name + "'s notes", [["See it", () => $("note-pics").scrollIntoView({ block: "center" }), true]]);
+  Say.open("Picture saved to " + name + "'s notes", [["See it", () => $("note-pics").scrollIntoView({ block: "center" }), true], ["Find a player in it", () => Shot.open(file), true]]);
   if (S.pid === pid && S.title === title) await renderPics();
 });
 $("pic-add").onclick = () => $("pic-file").click();
@@ -5064,7 +5148,7 @@ document.addEventListener("paste", e => {
   if (box && (text || !pic)) return;
   if (pic) {
     e.preventDefault();
-    if (S.pid) savePic(pic); else Say.open("Open a player first, then paste the picture.");
+    if (S.pid) savePic(pic); else if (S.title) Shot.open(pic); else Say.open("Connect first, then paste the picture.");
     return;
   }
   // PlayFab IDs mix numbers and letters. Plain numbers could be anything, so they're left alone.
@@ -5266,7 +5350,733 @@ const Upd = (() => {
   }
   setTimeout(check, 4000); setInterval(check, 5 * 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
-  return { close, check: () => { last = 0; return check(); } };
+  return { close, busy, drafts, check: () => { last = 0; return check(); } };
+})();
+
+// --- Sync between your own devices. Changes go through the same public relays as appeals, but locked with a key only
+// your devices have, so the relays see scrambled text and nothing else. There's no server and no account.
+// Every saved thing is split into small records (one strike, one note, one tag…). Each record carries the time it was
+// changed, and the newest change wins, so two devices can be used at once without wiping each other's work.
+const Kv = (() => { // a small key-value store that has far more room than localStorage
+  let ready = null;
+  const db = () => ready || (ready = new Promise((ok, no) => {
+    const r = indexedDB.open("pfm_sync", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => { r.result.onclose = () => { ready = null; }; ok(r.result); };
+    r.onerror = () => { ready = null; no(new Error("this browser won't let the site save what sync needs.")); };
+  }));
+  const ask = async (mode, job) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction("kv", mode), q = job(t.objectStore("kv")); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(new Error("this browser's storage is full or blocked.")); }); };
+  return { get: k => ask("readonly", s => s.get(k)), set: (k, v) => ask("readwrite", s => s.put(v, k)), del: k => ask("readwrite", s => s.delete(k)), keys: () => ask("readonly", s => s.getAllKeys()) };
+})();
+
+const Shapes = (() => {
+  // A quick fingerprint (not for security): the same text always gives the same number.
+  function print(text) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return 1 + (4294967296 * (131071 & b) + (a >>> 0)); // never 0, which stands for "deleted"
+  }
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {}, arr = x => Array.isArray(x) ? x : [];
+  const list = (id, order, cap) => ({ split: x => new Map(arr(x).filter(Boolean).map(r => [id(r), r])), join: m => { const l = [...m.values()]; if (order) l.sort(order); return cap ? cap(l) : l; } });
+  const map = { split: x => new Map(Object.entries(obj(x))), join: m => Object.fromEntries(m) };
+  const whole = { split: x => new Map(x === null || x === undefined ? [] : [["*", x]]), join: m => m.has("*") ? m.get("*") : null };
+  const two = rid => { const i = rid.indexOf("|"); return [rid.slice(0, i), rid.slice(i + 1)]; };
+  const SHAPES = {
+    history: list(r => [r.t, r.type, r.pid, print(JSON.stringify(r)).toString(36)].join("|"), (a, b) => a.t - b.t, l => l.slice(-HIST_MAX)),
+    strikes: {
+      split: x => new Map(Object.entries(obj(x)).flatMap(([pid, l]) => arr(l).map(s => [pid + "|" + s.t, s]))),
+      join: m => { const o = {}; for (const [rid, s] of m) (o[two(rid)[0]] = o[two(rid)[0]] || []).push(s); Object.values(o).forEach(l => l.sort((a, b) => a.t - b.t)); return o; }
+    },
+    strike_days: { text: true, ...whole },
+    alts: whole, names: whole, tags: map, appeal_tags: map,
+    appeals: {
+      ...list(a => String(a.id), (a, b) => a.created - b.created, l => { while (l.length > APPEAL_MAX) { const old = l.findIndex(a => a.status !== "open"); l.splice(old < 0 ? 0 : old, 1); } return l; }),
+      rank: a => a && a.status !== "open" ? 1 : 0 // a decision is never undone by a device that hadn't heard about it
+    },
+    appeals_gone: list(String),
+    bundles: list(b => String(b.id)),
+    evasion: {
+      split: x => new Map([...Object.entries(obj(obj(x).banned)).map(([pid, b]) => ["b|" + pid, b]), ...arr(obj(x).ok).map(v => ["o|" + (typeof v === "string" ? v : JSON.stringify(v)), v])]),
+      join: m => { const o = { banned: {}, ok: [] }; for (const [rid, v] of m) if (rid.startsWith("b|")) o.banned[rid.slice(2)] = v; else o.ok.push(v); return o; }
+    },
+    banpage: { split: x => new Map(Object.entries(obj(obj(x).done))), join: (m, old) => ({ todo: [], ...obj(old), done: Object.fromEntries(m) }) },
+    notes: {
+      split: x => new Map(Object.entries(obj(x)).flatMap(([t, l]) => Object.entries(obj(l)).map(([pid, v]) => [t + "|" + pid, v]))),
+      join: m => { const o = {}; for (const [rid, v] of m) { const [t, pid] = two(rid); (o[t] = o[t] || {})[pid] = v; } return o; }
+    },
+    watchlist: {
+      split: x => new Map(Object.entries(obj(x)).flatMap(([t, l]) => arr(l).map(w => [t + "|" + w.pid, w]))),
+      join: m => { const o = {}; for (const [rid, w] of m) { const t = two(rid)[0]; (o[t] = o[t] || []).push(w); } Object.values(o).forEach(l => l.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0))); return o; }
+    }
+  };
+  const KEY = /^pfm_(?:(history|strikes|strike_days|alts|names|tags|appeals|appeals_gone|bundles|evasion|banpage)_v1:\w{1,40}|(appeal_tags|notes|watchlist)_v1)$/;
+  const of = key => { const m = KEY.exec(key); return m && SHAPES[m[1] || m[2]]; };
+  const read = (key, raw) => raw === null ? null : of(key).text ? raw : JSON.parse(raw);
+  return {
+    of, print, read,
+    keys: () => Object.keys(localStorage).filter(k => KEY.test(k)),
+    split: (key, raw) => raw === null ? new Map() : of(key).split(read(key, raw)),
+    write: (key, value) => value === null || value === undefined ? null : of(key).text ? String(value) : JSON.stringify(value)
+  };
+})();
+
+const Sync = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder(), ON = "pfm_sync_on_v1", BIG = 2 ** 50, PIECE = 23000; // some relays refuse anything over 32 KB once it is written out as text
+  const rand = n => crypto.getRandomValues(new Uint8Array(n)), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const sha = async text => new Uint8Array(await crypto.subtle.digest("SHA-256", typeof text === "string" ? enc.encode(text) : text));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let me = null, group = null, metas = {}, last = {}, clock = 0, leader = false, problem = "", heard = 0, note = "";
+  let host = null, joining = null, wiped = false, onChange = () => {}, onData = () => {};
+  const say = () => onChange(state());
+
+  // ---- Locking
+  async function gzip(bytes, way) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(way === "un" ? new DecompressionStream("gzip") : new CompressionStream("gzip"))).arrayBuffer()); }
+  const keyCache = new Map();
+  async function aes(secret, info) {
+    const id = b64(secret) + info; if (keyCache.has(id)) return keyCache.get(id);
+    const base = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc.encode(info) }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    if (keyCache.size > 60) keyCache.clear();
+    keyCache.set(id, k); return k;
+  }
+  async function seal(secret, info, data) {
+    const iv = rand(12), box = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(secret, info), await gzip(enc.encode(JSON.stringify(data))))), all = new Uint8Array(12 + box.length);
+    all.set(iv); all.set(box, 12); return all;
+  }
+  async function unseal(secret, info, all) {
+    return JSON.parse(dec.decode(await gzip(new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, await aes(secret, info), all.slice(12))), "un")));
+  }
+  const between = async pub => new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", unb64(pub), CURVE, false, []) }, me.priv, 256));
+  const place = async (secret, what) => hex(await sha("pfm sync " + what + " " + b64(secret)));
+
+  // ---- Relays: one open line to each, so changes from another device show up right away
+  const lines = RELAYS.map(url => ({ url, ws: null, up: false, delay: 2000, timer: null })), subs = new Map(), waiting = new Map(), seenIds = new Set();
+  const wanted_ = () => leader && (group || host || joining);
+  function dial(l) {
+    clearTimeout(l.timer); l.timer = null;
+    if (!wanted_() || l.ws || navigator.onLine === false) return;
+    let ws; try { ws = new WebSocket(l.url); } catch { return; }
+    l.ws = ws;
+    const slow = setTimeout(() => { if (!l.up) try { ws.close(); } catch {} }, 12000);
+    ws.onopen = () => { if (l.ws !== ws) return; l.up = true; l.delay = 2000; for (const [name, s] of subs) ws.send(JSON.stringify(["REQ", name, s.filter])); say(); if (group) { flushSoon(300); helloSoon(1500); } };
+    ws.onmessage = m => {
+      let d; try { d = JSON.parse(m.data); } catch { return; }
+      if (d[0] === "OK" && waiting.has(d[1]) && d[2] === true) waiting.get(d[1])();
+      if (d[0] !== "EVENT" || !d[2] || typeof d[2].id !== "string" || typeof d[2].content !== "string" || d[2].content.length > 70000 || seenIds.has(d[2].id)) return;
+      const s = subs.get(d[1]); if (!s) return;
+      seenIds.add(d[2].id); if (seenIds.size > 8000) seenIds.delete(seenIds.values().next().value);
+      s.on(d[2].content);
+    };
+    ws.onclose = ws.onerror = () => {
+      clearTimeout(slow); if (l.ws !== ws) return;
+      l.ws = null; l.up = false; say();
+      if (wanted_()) { l.timer = setTimeout(() => dial(l), l.delay * (.7 + Math.random() * .6)); l.delay = Math.min(60000, l.delay * 2); }
+    };
+  }
+  const dialAll = () => lines.forEach(l => { if (!l.ws) { l.delay = 2000; dial(l); } });
+  function hangUp() { lines.forEach(l => { clearTimeout(l.timer); const ws = l.ws; l.ws = null; l.up = false; if (ws) try { ws.close(); } catch {} }); }
+  function listen(name, filter, on) { subs.set(name, { filter: { kinds: [1059], ...filter }, on }); lines.forEach(l => { if (l.up) l.ws.send(JSON.stringify(["REQ", name, subs.get(name).filter])); }); }
+  function deaf(name) { if (subs.delete(name)) lines.forEach(l => { if (l.up) l.ws.send(JSON.stringify(["CLOSE", name])); }); }
+  async function post(address, bytes, days) { // true once at least one relay has it
+    const event = await Relay.signedEvent("y1." + b64(bytes), [["p", address], ["expiration", String(Math.floor(Date.now() / 1000 + days * 86400))]]);
+    seenIds.add(event.id);
+    const up = lines.filter(l => l.up); if (!up.length) return false;
+    return new Promise(ok => {
+      const done = v => { clearTimeout(t); waiting.delete(event.id); ok(v); }, t = setTimeout(() => done(false), 9000);
+      waiting.set(event.id, () => done(true));
+      up.forEach(l => { try { l.ws.send(JSON.stringify(["EVENT", event])); } catch {} });
+    });
+  }
+  const opened = (secret, info, fn) => async content => { try { if (/^y1\.[\w-]+$/.test(content)) await fn(await unseal(secret, info, unb64(content.slice(3)))); } catch {} }; // anything not from your devices fails here
+
+  // ---- Your data as records
+  const tick = () => clock = Math.max(clock + 1, Date.now());
+  const saving = new Map();
+  function keep(key) { if (saving.has(key)) return; saving.set(key, setTimeout(() => { saving.delete(key); if (group && metas[key]) Kv.set("meta:" + key, { gen: group.gen, recs: metas[key] }).catch(() => {}); }, 400)); }
+  // Finds what changed since the last look. That way the rest of the site doesn't need to know about sync at all.
+  function scan(stamp = 0) {
+    if (!group || wiped) return false;
+    if (localStorage.getItem(ON) !== group.gen) { wiped = true; useGroup({ ...group, last: Date.now() }, true).finally(() => { wiped = false; }); return false; } // storage was cleared under us, which isn't the same as you deleting things
+    let found = false;
+    for (const key of new Set([...Shapes.keys(), ...Object.keys(metas)])) {
+      const raw = localStorage.getItem(key); if (raw === last[key]) continue;
+      let now; try { now = Shapes.split(key, raw); } catch { continue; }
+      last[key] = raw;
+      const meta = metas[key] = metas[key] || {}; let hit = false;
+      for (const [rid, v] of now) { const h = Shapes.print(JSON.stringify(v)); if (!Object.hasOwn(meta, rid) || meta[rid][1] !== h) { meta[rid] = [stamp || tick(), h, 1]; hit = true; } }
+      for (const rid of Object.keys(meta)) if (meta[rid][1] !== 0 && !now.has(rid)) { meta[rid] = [stamp || tick(), 0, 1]; hit = true; }
+      if (hit) { found = true; keep(key); }
+    }
+    return found;
+  }
+  const pending = () => Object.values(metas).some(m => Object.values(m).some(r => r[2]));
+  const digest = meta => Object.entries(meta).reduce((n, [rid, r]) => (n + Shapes.print(rid + " " + r[0] + " " + r[1]) % BIG) % BIG, 0);
+  const wins = (key, a, b) => { const rank = Shapes.of(key).rank || (() => 0), x = [rank(a.v), a.t, a.h], y = [rank(b.v), b.t, b.h]; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+
+  function apply(batch) { // batch: [[key, [[record id, time, value or null], …]], …]
+    scan();
+    const changed = [];
+    for (const [key, recs] of batch) {
+      if (typeof key !== "string" || !Shapes.of(key) || !Array.isArray(recs)) continue;
+      const raw = localStorage.getItem(key); let cur; try { cur = Shapes.split(key, raw); } catch { continue; }
+      const meta = { ...(metas[key] || {}) }; let hit = false;
+      for (const r of recs) {
+        if (!Array.isArray(r) || typeof r[0] !== "string" || r[0].includes("__proto__") || !Number.isSafeInteger(r[1]) || r[1] > Date.now() + 86400000) continue;
+        const [rid, t, v = null] = r, h = v === null ? 0 : Shapes.print(JSON.stringify(v)), old = Object.hasOwn(meta, rid) ? meta[rid] : null;
+        if (old && !wins(key, { v, t, h }, { v: cur.get(rid), t: old[0], h: old[1] })) continue;
+        if (!old || old[1] !== h) hit = true;
+        if (v === null) cur.delete(rid); else cur.set(rid, v);
+        meta[rid] = [t, h, 0]; clock = Math.max(clock, t);
+      }
+      if (hit) {
+        try {
+          const joined = Shapes.of(key).join(cur, raw === null ? null : Shapes.read(key, raw)), text = !cur.size && raw === null ? null : Shapes.write(key, joined);
+          if (text === null) localStorage.removeItem(key); else localStorage.setItem(key, text);
+          const kept = Shapes.split(key, text);
+          for (const rid of cur.keys()) if (!kept.has(rid)) meta[rid] = [tick(), 0, 1]; // a full list drops its oldest entries
+          last[key] = text; changed.push(key); problem = "";
+        } catch { problem = "This device is out of space, so some things can't sync to it."; continue; }
+      }
+      metas[key] = meta; keep(key);
+    }
+    if (changed.length) onData(changed);
+  }
+
+  // ---- Sending
+  let flushing = false, flushTimer = null, helloTimer = null, lastHello = 0;
+  const flushSoon = (ms = 1200) => { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); };
+  const helloSoon = ms => { if (helloTimer) return; helloTimer = setTimeout(() => { helloTimer = null; hello(); }, Math.max(ms, lastHello + 8000 - Date.now())); };
+  // Packs records into messages small enough for every relay.
+  async function* pieces(batch) {
+    const g = group; let part = [], size = 0;
+    const flat = batch.flatMap(([key, recs]) => recs.map(r => [key, r]));
+    async function* cut(rows) {
+      const by = new Map(); rows.forEach(([k, r]) => by.set(k, [...(by.get(k) || []), r]));
+      if (rows.length > 400) { const mid = rows.length >> 1; yield* cut(rows.slice(0, mid)); yield* cut(rows.slice(mid)); return; }
+      const bytes = await seal(unb64(g.secret), "data", { k: "d", f: me.id, r: [...by] });
+      if (bytes.length <= PIECE) yield { rows, bytes };
+      else if (rows.length > 1) { const mid = rows.length >> 1; yield* cut(rows.slice(0, mid)); yield* cut(rows.slice(mid)); }
+      else yield { rows, bytes: null }; // one record too big for any relay
+    }
+    for (const row of flat) { const n = JSON.stringify(row).length; if (part.length && size + n > 90000) { yield* cut(part); part = []; size = 0; } part.push(row); size += n; }
+    if (part.length) yield* cut(part);
+  }
+  function records(key, only) {
+    const vals = Shapes.split(key, localStorage.getItem(key)), meta = metas[key] || {};
+    return Object.entries(meta).filter(([, r]) => !only || r[2]).map(([rid, r]) => [rid, r[0], r[1] === 0 ? null : vals.get(rid)]).filter(r => r[2] !== undefined);
+  }
+  async function flush() {
+    clearTimeout(flushTimer); if (flushing || !group || !leader) return;
+    scan(); if (!pending()) return say();
+    flushing = true; say(); let failed = false;
+    try {
+      const g = group, addr = await place(unb64(g.secret), "data"), batch = Object.keys(metas).map(key => [key, records(key, true)]).filter(([, r]) => r.length);
+      for await (const { rows, bytes } of pieces(batch)) {
+        if (group !== g) return;
+        if (bytes && !await post(addr, bytes, 30)) { failed = true; break; }
+        if (!bytes) problem = "Something saved here is too big to sync.";
+        for (const [key, [rid, t]] of rows) { const m = metas[key] && metas[key][rid]; if (m && m[0] === t) m[2] = 0; keep(key); }
+        await wait(300);
+      }
+    } catch (e) { failed = true; } finally { flushing = false; }
+    if (failed) flushSoon(15000); else { if (scan() || pending()) flushSoon(); helloSoon(4000); }
+    say();
+  }
+  const digests = () => Object.fromEntries(Object.entries(metas).map(([k, m]) => [k, digest(m)]));
+  // Says "I'm here, and this is a fingerprint of what I have". If two devices' fingerprints differ, they swap everything.
+  async function hello() {
+    if (!group || !leader || !lines.some(l => l.up)) return;
+    lastHello = Date.now(); scan();
+    const people = Object.fromEntries(Object.entries(group.devices).map(([id, d]) => [id, [d.name, d.pub]]));
+    await post(await place(unb64(group.secret), "hello"), await seal(unb64(group.secret), "hello", { k: "h", f: me.id, n: me.name, t: Date.now(), g: digests(), d: people }), 3);
+  }
+  const dumped = new Map(); let dumping = false;
+  async function dump(keys) {
+    if (dumping) return; dumping = true;
+    try {
+      const g = group, addr = await place(unb64(g.secret), "data");
+      for await (const { bytes } of pieces(keys.map(k => [k, records(k)]).filter(([, r]) => r.length))) { if (group !== g) return; if (bytes) await post(addr, bytes, 30); await wait(300); }
+      helloSoon(3000);
+    } finally { dumping = false; }
+  }
+  const inbox = []; let inTimer = null;
+  function onDataMessage(m) {
+    if (m.k !== "d" || m.f === me.id || !Array.isArray(m.r)) return;
+    inbox.push(...m.r); heard = Date.now();
+    if (!inTimer) inTimer = setTimeout(() => { inTimer = null; if (group) apply(inbox.splice(0)); say(); }, 150);
+  }
+  async function onHello(m) {
+    if (m.k === "b" && group.devices[m.f] && m.f !== me.id) { delete group.devices[m.f]; await saveGroup(); return say(); }
+    if (m.k !== "h" || m.f === me.id || typeof m.n !== "string") return;
+    let grew = false;
+    for (const [id, d] of Object.entries(m.d || {})) if (!group.devices[id] && Array.isArray(d) && /^[\w-]{80,100}$/.test(d[1]) && /^[0-9a-f]{16}$/.test(id) && Date.now() - m.t < 120000 && !(group.gone || []).includes(id)) { group.devices[id] = { name: String(d[0]).slice(0, 40), pub: d[1], seen: 0 }; grew = true; }
+    const d = group.devices[m.f]; if (!d) return;
+    if (m.t > (d.seen || 0)) { d.seen = Math.min(m.t, Date.now()); d.name = m.n.slice(0, 40); await saveGroup(); }
+    say();
+    if (Date.now() - m.t > 90000 || !m.g) return; // an old hello: that device may have changed since
+    await wait(2500);
+    if (!group || flushing || dumping || inbox.length || pending()) { if (group) helloSoon(6000); return; }
+    const mine = digests(), off = [...new Set([...Object.keys(mine), ...Object.keys(m.g)])].filter(k => Shapes.of(k) && (mine[k] || 0) !== (m.g[k] || 0));
+    if (!off.length && !grew) return;
+    helloSoon(2000);
+    const todo = off.filter(k => { const sig = m.f + k + "|" + mine[k] + "|" + m.g[k]; const [t, n] = dumped.get(sig) || [0, 0]; if (!metas[k] || Date.now() - t < (m.g[k] ? 20000 * 4 ** n : 15000)) return false; dumped.set(sig, [Date.now(), Date.now() - t > 3600000 ? 1 : n + 1]); return true; }); // waits longer each time, so two devices can never talk in circles
+    if (todo.length) await dump(todo);
+  }
+
+  // ---- The group: one shared secret, plus who's in it
+  const saveGroup = () => Kv.set("group", group);
+  async function tune() { // listen in the right places
+    for (const n of ["data", "hello", "rekey"]) deaf(n);
+    if (!group) return;
+    const s = unb64(group.secret), since = Math.floor((group.last || Date.now() - 3600000) / 1000) - 2 * 86400;
+    listen("rekey", { "#p": [await place(s, "rekey")], limit: 5 }, opened(s, "rekey", onRekey));
+    listen("data", { "#p": [await place(s, "data")], since, limit: 500 }, opened(s, "data", onDataMessage));
+    listen("hello", { "#p": [await place(s, "hello")], since: Math.floor(Date.now() / 1000) - 3 * 86400, limit: 40 }, opened(s, "hello", onHello));
+  }
+  async function useGroup(g, joined) {
+    group = g; problem = "";
+    if (joined !== undefined) { // starting fresh: forget old bookkeeping. What a newcomer already had only fills gaps.
+      metas = {}; last = {}; group.gen = hex(rand(8)); await saveGroup();
+      for (const k of await Kv.keys()) if (String(k).startsWith("meta:")) await Kv.del(k);
+      metas = {}; last = {}; clock = Date.now(); localStorage.setItem(ON, group.gen); wiped = false; scan(joined ? 1 : 0);
+    }
+    await saveGroup(); await tune(); dialAll(); say();
+    if (lines.some(l => l.up)) { flushSoon(300); helloSoon(1500); }
+  }
+  async function drop(why) {
+    group = null; metas = {}; last = {}; note = why || ""; localStorage.removeItem(ON);
+    for (const k of await Kv.keys()) if (k === "group" || String(k).startsWith("meta:")) await Kv.del(k);
+    await tune(); if (!wanted_()) hangUp(); say();
+  }
+  async function onRekey(m) {
+    if (m.k !== "k" || m.f === me.id || !group) return;
+    const from = group.devices[m.f]; if (!from) return;
+    if (!m.box || !m.box[me.id]) return drop("Another device removed this one, so it stopped syncing. What's saved here is still here.");
+    const g = await unseal(await between(from.pub), "rekey", unb64(m.box[me.id]));
+    if (typeof g.secret === "string" && g.devices && g.devices[me.id]) await useGroup({ secret: g.secret, devices: g.devices, gone: g.gone || [], last: Date.now(), gen: group.gen });
+  }
+  async function removeDevice(id) { // the others get a new secret, so the removed one can't read anything from now on
+    await flush();
+    const devices = { ...group.devices }; delete devices[id];
+    const next = { secret: b64(rand(32)), devices, gone: [...(group.gone || []), id].slice(-50) }, box = {};
+    for (const [d, x] of Object.entries(devices)) if (d !== me.id) box[d] = b64(await seal(await between(x.pub), "rekey", next));
+    if (!await post(await place(unb64(group.secret), "rekey"), await seal(unb64(group.secret), "rekey", { k: "k", f: me.id, box }), 90)) throw new Error("couldn't reach the relays. Check your internet and try again.");
+    await useGroup({ ...next, last: Date.now(), gen: group.gen });
+  }
+  async function leave() {
+    if (!group) return;
+    await flush().catch(() => {});
+    await post(await place(unb64(group.secret), "hello"), await seal(unb64(group.secret), "hello", { k: "b", f: me.id }), 3).catch(() => {});
+    await drop();
+  }
+
+  // ---- Adding a device. The QR code holds a one-time secret and a fingerprint of this device's key. The new device
+  // answers through the relays, both screens show the same 6 numbers, and nothing is shared until you press Allow.
+  const pairPlace = (s, what) => sha("pfm pair " + what + " " + b64(s)).then(hex);
+  const pairDigits = async (s, d) => { const h = await sha("pfm pair code " + b64(s) + d.id + d.pub); return String(((h[0] << 16 | h[1] << 8 | h[2]) * 256 + h[3]) % 1000000).padStart(6, "0"); };
+  async function hostStart() {
+    hostStop();
+    const s = rand(32), print = (await sha(unb64(me.pub))).slice(0, 16), all = new Uint8Array(48); all.set(s); all.set(print, 32);
+    const h = host = { code: b64(all), until: Date.now() + 5 * 60000, guest: null };
+    h.timer = setTimeout(() => { if (host === h) { hostStop(); say(); } }, 5 * 60000);
+    listen("pair", { "#p": [await pairPlace(s, "ask")], limit: 5 }, opened(s, "pair ask", async m => {
+      if (host !== h || h.guest || !/^[0-9a-f]{16}$/.test(m.id) || !/^[\w-]{80,100}$/.test(m.pub) || typeof m.name !== "string") return;
+      h.guest = { id: m.id, name: m.name.slice(0, 40), pub: m.pub }; h.guest.digits = await pairDigits(s, h.guest); say();
+    }));
+    h.s = s; dialAll(); say(); return h.code;
+  }
+  function hostStop() { if (host) clearTimeout(host.timer); host = null; deaf("pair"); if (!wanted_()) hangUp(); }
+  async function hostAllow(extra) {
+    const h = host, guest = h && h.guest; if (!guest) return;
+    const fresh = !group, mine = { name: me.name, pub: me.pub, seen: Date.now() };
+    const g = fresh ? { secret: b64(rand(32)), devices: { [me.id]: mine }, gone: [], last: Date.now() } : group;
+    const devices = { ...g.devices, [guest.id]: { name: guest.name, pub: guest.pub, seen: Date.now() } };
+    const box = b64(await seal(await between(guest.pub), "pair box", { secret: g.secret, devices, gone: g.gone || [], ...extra }));
+    if (!await post(await pairPlace(h.s, "answer"), await seal(h.s, "pair answer", { pub: me.pub, box }), .02)) throw new Error("couldn't reach the relays. Check your internet and try again.");
+    if (fresh) await useGroup({ ...g, devices }, false); else { group.devices = devices; await saveGroup(); }
+    host = null; clearTimeout(h.timer); deaf("pair"); helloSoon(2000); say();
+  }
+  const readCode = text => { const m = /(?:#pair=|^)([\w-]{64})$/.exec(String(text).trim()); return m ? m[1] : null; };
+  async function join(text) {
+    const code = readCode(text); if (!code) throw new Error("that isn't a code from Connect a device.");
+    joinStop();
+    const all = unb64(code), s = all.slice(0, 32), print = hex(all.slice(32)), j = joining = { digits: await pairDigits(s, me), until: Date.now() + 5 * 60000 };
+    return new Promise((ok, no) => {
+      j.stop = why => { clearInterval(j.again); clearTimeout(j.timer); if (joining === j) joining = null; deaf("pair-answer"); if (!wanted_()) hangUp(); say(); if (why) no(new Error(why)); };
+      j.timer = setTimeout(() => j.stop("that took too long. Make a new code and try again."), 5 * 60000);
+      (async () => {
+        listen("pair-answer", { "#p": [await pairPlace(s, "answer")], limit: 5 }, opened(s, "pair answer", async m => {
+          if (joining !== j || hex((await sha(unb64(m.pub))).slice(0, 16)) !== print) return; // not the device that made the code
+          const g = await unseal(await between(m.pub), "pair box", unb64(m.box));
+          if (!g.secret || !g.devices || !g.devices[me.id]) return;
+          j.stop(); await Past.take("Before connecting to your other devices");
+          await useGroup({ secret: g.secret, devices: g.devices, gone: g.gone || [], last: Date.now() }, true);
+          ok(g);
+        }));
+        const ask = async () => { if (joining === j) await post(await pairPlace(s, "ask"), await seal(s, "pair ask", { id: me.id, name: me.name, pub: me.pub }), .02); };
+        dialAll(); say(); setTimeout(ask, 1200); j.again = setInterval(ask, 8000);
+      })().catch(e => j.stop(e.message));
+    });
+  }
+  function joinStop() { if (joining) joining.stop("stopped."); }
+
+  // ---- Start
+  function state() {
+    const up = lines.filter(l => l.up).length;
+    return { ready: !!me, leader, on: !!group, me: me && { id: me.id, name: me.name }, devices: group ? group.devices : {}, host: host && { code: host.code, until: host.until, guest: host.guest }, joining: joining && { digits: joining.digits }, up, sending: !!group && (flushing || pending()), problem, note };
+  }
+  async function rename(name) { me.name = name.slice(0, 40) || me.name; await Kv.set("me", me); if (group) { group.devices[me.id].name = me.name; await saveGroup(); helloSoon(500); } say(); }
+  function guessName() {
+    const u = navigator.userAgent;
+    return window.pfmDesktop ? "Windows app" : /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android phone" : (/Edg\//.test(u) ? "Edge" : /Firefox/.test(u) ? "Firefox" : /Chrome/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "Browser") + (/Windows/.test(u) ? " on Windows" : /Mac/.test(u) ? " on Mac" : "");
+  }
+  async function begin() {
+    leader = true;
+    me = await Kv.get("me");
+    if (!me) {
+      const pair = await crypto.subtle.generateKey(CURVE, false, ["deriveBits"]);
+      me = { id: hex(rand(8)), name: guessName(), priv: pair.privateKey, pub: b64(await crypto.subtle.exportKey("raw", pair.publicKey)) };
+      await Kv.set("me", me);
+    }
+    const g = await Kv.get("group");
+    if (g) {
+      // The browser wiped the site's normal storage but not this: that isn't you deleting everything, so ask for it back.
+      if (!g.gen || localStorage.getItem(ON) !== g.gen) await useGroup({ ...g, last: Date.now() - 30 * 86400000 }, true);
+      else {
+        for (const k of await Kv.keys()) if (String(k).startsWith("meta:")) { const key = String(k).slice(5); const m = await Kv.get(k);
+          // Something that's gone since last time was lost, not deleted: you can't delete things while the site is closed.
+          if (Shapes.of(key) && m && m.gen === g.gen && localStorage.getItem(key) !== null) metas[key] = m.recs;
+        }
+        clock = Math.max(0, ...Object.values(metas).flatMap(m => Object.values(m).map(r => r[0])));
+        await useGroup(g);
+      }
+    }
+    setInterval(() => { if (!group) return; if (scan()) { flushSoon(); say(); } }, 1500);
+    setInterval(() => { if (!group) return; if (lines.some(l => l.up)) { group.last = Date.now(); saveGroup().catch(() => {}); } dialAll(); if (pending()) flushSoon(500); if (Date.now() - lastHello > 4 * 60000) helloSoon(500); }, 60000);
+    window.addEventListener("online", dialAll); document.addEventListener("visibilitychange", () => { if (!document.hidden && group) { dialAll(); helloSoon(500); } });
+    say(); Past.daily();
+  }
+  function start(change, data) {
+    onChange = change; onData = data;
+    if (!window.indexedDB || !window.crypto || !crypto.subtle || !window.CompressionStream || !navigator.locks) { problem = "This browser is too old for sync."; return say(); }
+    // Only one open tab does the syncing. The others take over when it closes.
+    navigator.locks.request("pfm-sync", () => begin().then(() => new Promise(() => {}), e => { problem = "Sync couldn't start: " + e.message; say(); return new Promise(() => {}); }));
+    window.addEventListener("storage", e => { if (!leader && e.key && Shapes.of(e.key)) onData([e.key]); });
+    say();
+  }
+  return { start, state, hostStart, hostStop: () => { hostStop(); say(); }, hostAllow, join, joinStop, readCode, removeDevice, leave, rename, now: () => { dialAll(); flushSoon(0); helloSoon(0); } };
+})();
+
+// --- Go back in time: a copy of your saved things from each of the last 7 days, kept only on this device.
+const Past = (() => {
+  const SKIP = /^pfm_(?:appeal_tags|banpage|appeals_gone)_v1/; // your appeals link and what players were told stay as they are
+  const keys = () => Shapes.keys().filter(k => !SKIP.test(k));
+  async function take(why, id = "snap:x" + Date.now()) {
+    const data = Object.fromEntries(keys().map(k => [k, localStorage.getItem(k)]));
+    if (Object.keys(data).length) await Kv.set(id, { t: Date.now(), why, data });
+    const all = (await Kv.keys()).map(String), days = all.filter(k => /^snap:\d{4}/.test(k)).sort(), extra = all.filter(k => k.startsWith("snap:x")).sort();
+    for (const k of [...days.slice(0, -7), ...extra.slice(0, -3)]) await Kv.del(k);
+  }
+  async function daily() {
+    const d = new Date(), id = "snap:" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    try { if (!(await Kv.get(id))) await take("", id); } catch {}
+    setTimeout(daily, 3600000);
+  }
+  const list = async () => { const out = []; for (const k of (await Kv.keys()).map(String).filter(k => k.startsWith("snap:"))) { const s = await Kv.get(k); if (s) out.push({ id: k, t: s.t, why: s.why, keys: Object.keys(s.data).length }); } return out.sort((a, b) => b.t - a.t); };
+  async function restore(id) {
+    const s = await Kv.get(id); if (!s) throw new Error("that copy isn't there anymore.");
+    await take("Before you went back");
+    swapStore({ ...Object.fromEntries(keys().map(k => [k, null])), ...s.data });
+    return s;
+  }
+  return { take, daily, list, restore };
+})();
+
+// --- Draws a QR code. Small on purpose: byte mode, medium error correction, sizes 1 to 10.
+function qrCode(text) {
+  const ECC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5], TOTAL = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346], data = new TextEncoder().encode(text);
+  let v = 1; while (v <= 10 && (TOTAL[v - 1] - ECC[v - 1] * BLOCKS[v - 1]) * 8 < 4 + (v < 10 ? 8 : 16) + data.length * 8) v++;
+  if (v > 10) throw new Error("Too long for a QR code.");
+  const ecc = ECC[v - 1], blocks = BLOCKS[v - 1], total = TOTAL[v - 1], room = total - ecc * blocks, bits = [], put = (n, len) => { for (let i = len - 1; i >= 0; i--) bits.push(n >> i & 1); };
+  put(4, 4); put(data.length, v < 10 ? 8 : 16); data.forEach(b => put(b, 8)); put(0, Math.min(4, room * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const bytes = []; for (let i = 0; i < bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8).join(""), 2)); for (let p = 236; bytes.length < room; p ^= 253) bytes.push(p);
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >>> 7) * 285; z ^= (y >>> i & 1) * x; } return z; };
+  const gen = Array(ecc).fill(0); gen[ecc - 1] = 1; for (let i = 0, r = 1; i < ecc; i++, r = mul(r, 2)) for (let j = 0; j < ecc; j++) { gen[j] = mul(gen[j], r); if (j + 1 < ecc) gen[j] ^= gen[j + 1]; }
+  const short = blocks - total % blocks, len = Math.floor(total / blocks), parts = [];
+  for (let i = 0, k = 0; i < blocks; i++) { const d = bytes.slice(k, k += len - ecc + (i < short ? 0 : 1)), r = Array(ecc).fill(0); for (const b of d) { const f = b ^ r.shift(); r.push(0); gen.forEach((g, j) => { r[j] ^= mul(g, f); }); } parts.push([d, r]); }
+  const out = []; for (let i = 0; i <= len - ecc; i++) parts.forEach(([d]) => { if (i < d.length) out.push(d[i]); }); for (let i = 0; i < ecc; i++) parts.forEach(([, r]) => out.push(r[i]));
+  const n = v * 4 + 17, m = Array.from({ length: n }, () => Array(n).fill(false)), fixed = Array.from({ length: n }, () => Array(n).fill(false)), set = (x, y, on) => { m[y][x] = !!on; fixed[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const eye = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+  eye(3, 3); eye(n - 4, 3); eye(3, n - 4);
+  const align = []; if (v > 1) { const c = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (c * 2 - 2)) * 2; for (let p = n - 7; align.length < c - 1; p -= step) align.unshift(p); align.unshift(6); }
+  align.forEach((x, i) => align.forEach((y, j) => { const e = align.length - 1; if (!(i === 0 && j === 0) && !(i === 0 && j === e) && !(i === e && j === 0)) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  const format = mask => { let r = mask; for (let i = 0; i < 10; i++) r = r << 1 ^ (r >>> 9) * 1335; const b = (mask << 10 | r) ^ 21522, at = i => b >>> i & 1; for (let i = 0; i <= 5; i++) set(8, i, at(i)); set(8, 7, at(6)); set(8, 8, at(7)); set(7, 8, at(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, at(i)); for (let i = 0; i < 8; i++) set(n - 1 - i, 8, at(i)); for (let i = 8; i < 15; i++) set(8, n - 15 + i, at(i)); set(8, n - 8, 1); };
+  format(0);
+  if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = r << 1 ^ (r >>> 11) * 7973; const b = v << 12 | r; for (let i = 0; i < 18; i++) { const a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, b >>> i & 1); set(c, a, b >>> i & 1); } }
+  let i = 0; for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) { const x = right - j, y = (right + 1 & 2) === 0 ? n - 1 - vert : vert; if (!fixed[y][x] && i < out.length * 8) { m[y][x] = !!(out[i >>> 3] >>> 7 - (i & 7) & 1); i++; } } }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fixed[y][x] && (x + y) % 2 === 0) m[y][x] = !m[y][x];
+  return m;
+}
+
+// --- Reads text and QR codes from pictures. The readers are other people's code, so they run in a sandboxed frame that
+// can't see this page, what's saved here or your key. All it gets is the picture.
+const Reader = (() => {
+  let frame = null, ready = null, id = 0, progress = null; const jobs = new Map();
+  window.addEventListener("message", e => {
+    if (!frame || e.source !== frame.contentWindow || !e.data) return;
+    const m = e.data;
+    if (m.pfmReader === "ready") frame.pfmReady();
+    if (m.pfmReader === "progress" && progress) progress(m);
+    if (m.pfmReader === "answer" && jobs.has(m.id)) { const [ok, no] = jobs.get(m.id); jobs.delete(m.id); if (m.error) no(new Error("the picture couldn't be read. Check your internet and try again.")); else ok(m); }
+  });
+  const load = () => ready || (ready = new Promise((ok, no) => {
+    frame = document.createElement("iframe"); frame.setAttribute("sandbox", "allow-scripts"); frame.title = "Picture reader"; frame.hidden = true; frame.src = "reader/index.html";
+    const t = setTimeout(() => { frame.remove(); frame = null; ready = null; no(new Error("the picture reader didn't load. Check that the reader folder is on your site.")); }, 20000);
+    frame.pfmReady = () => { clearTimeout(t); ok(); };
+    document.body.append(frame);
+  }));
+  async function ask(msg, move = []) { await load(); const n = ++id; return new Promise((ok, no) => { jobs.set(n, [ok, no]); setTimeout(() => { if (jobs.delete(n)) no(new Error("reading that picture took too long. Try a smaller part of it.")); }, 90000); frame.contentWindow.postMessage({ ...msg, id: n }, "*", move); }); }
+  return {
+    text: async (pic, small, onStep) => { progress = onStep || null; try { const p = await createImageBitmap(pic); return (await ask({ pfmReader: "text", pic: p, small }, [p])).lines; } finally { progress = null; } },
+    qr: async image => (await ask({ pfmReader: "qr", data: image.data, width: image.width, height: image.height })).text
+  };
+})();
+
+// --- Your devices
+const noteDirty = () => S.pid && $("mod-notes").value !== noteBase;
+let dataTimer = null; const dataKeys = new Set();
+function dataArrived(keys) { // another device changed something: show it without touching what you're typing
+  keys.forEach(k => dataKeys.add(k)); clearTimeout(dataTimer);
+  dataTimer = setTimeout(() => {
+    const got = part => [...dataKeys].some(k => k.startsWith("pfm_" + part + "_v1")), mine = document.activeElement, quiet = fn => { try { fn(); } catch {} };
+    const tags = got("appeal_tags"), notes = got("notes"), names = got("names"), ev = got("evasion"); dataKeys.clear();
+    if (ev) evasionList = null;
+    renderBackup(); if (!S.title) { renderWaiting(); return; }
+    [renderHistory, renderWatchlist, renderTagged, renderBundles, renderBanPage, renderPause, renderAppealsTab, renderLeaderboard].forEach(quiet);
+    if (names && !(mine && /^nc-/.test(mine.id))) quiet(renderNameSettings);
+    if (tags) { relaySeen.clear(); quiet(checkForAppeals); }
+    if (S.pid) { [renderStrikes, renderAlts, renderTags, renderPlayerHistory, updateWatchButton, renderRiskFlags, renderSentAppeal, renderAppeal].forEach(quiet); if (notes && !noteDirty()) loadNoteForCurrentPlayer(); }
+    if (Streamer.on()) Streamer.learnTitle();
+  }, 300);
+}
+let syCam = null, syShown = "";
+const agoText = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 2 ? "Online now" : m < 60 ? "Synced " + m + " minutes ago" : m < 1440 ? "Synced " + plural(Math.floor(m / 60), "hour") + " ago" : "Synced " + plural(Math.floor(m / 1440), "day") + " ago"; };
+function syncLight(s) {
+  if (!s.on) return ["", ""];
+  if (s.problem) return ["bad", s.problem];
+  if (navigator.onLine === false || !s.up) return ["wait", "Can't reach your other devices right now. It keeps trying."];
+  return s.sending ? ["busy", "Sending changes to your other devices"] : ["good", "Everything is synced"];
+}
+function renderSync(s = Sync.state()) {
+  const now = JSON.stringify([s, navigator.onLine, Math.floor(Date.now() / 60000)]); if (now === syShown) return; syShown = now;
+  const [light, text] = syncLight(s), busy = !!(s.host || s.joining), other = !s.leader && !s.problem;
+  for (const el of [$("sync-dot"), $("tb-sync")]) { el.className = "sync-dot " + light + (light ? "" : " hidden"); el.title = text; el.setAttribute("aria-label", text || "Sync is off"); }
+  $("sy-state").textContent = other ? "Sync runs in the other tab you have open. Close that one to change things here." : s.problem && !s.on ? s.problem : s.on ? text + "." : s.note || "Keep strikes, notes, tags, history, bundles and appeals the same on your PC, app and phone.";
+  $("sy-state").className = "note" + (light === "bad" ? " bad" : "");
+  const rows = !s.on ? "" : Object.entries(s.devices).sort(([a], [b]) => (b === s.me.id) - (a === s.me.id)).map(([id, d]) => `<li><div><strong>${esc(d.name)}</strong><span class="note">${id === s.me.id ? "This device" : d.seen ? agoText(d.seen) : "Not synced yet"}</span></div>${id === s.me.id || other ? "" : `<button type="button" class="danger ghost" data-remove="${esc(id)}">Hold to remove</button>`}</li>`).join("");
+  if ($("sy-list").querySelector(".holding")) syShown = ""; // never swap a button out from under your finger
+  else if ($("sy-list").dataset.rows !== rows) {
+    $("sy-list").dataset.rows = rows; $("sy-list").innerHTML = rows;
+    $("sy-list").querySelectorAll("[data-remove]").forEach(b => makeHoldToConfirm(b, { canStart: () => b.dataset.remove, onConfirm: id => run("Remove device", async () => { await Sync.removeDevice(id); log("Removed a device from sync", "warn"); Say.open("Removed. If you lost that device, change your PlayFab secret key too.", [], 9000); }) }));
+  }
+  $("sy-actions").classList.toggle("hidden", busy || other || !s.ready);
+  $("sy-leave").classList.toggle("hidden", !s.on);
+  $("sy-name-wrap").classList.toggle("hidden", !s.ready || other);
+  if (s.me && document.activeElement !== $("sy-name")) $("sy-name").value = s.me.name;
+  $("sy-host").classList.toggle("hidden", !s.host);
+  if (s.host) {
+    const link = SYNC_URL + "#pair=" + s.host.code;
+    if ($("sy-qr").dataset.code !== s.host.code) { $("sy-qr").dataset.code = s.host.code; drawQr($("sy-qr"), link); }
+    $("sy-wait").classList.toggle("hidden", !!s.host.guest); $("sy-guest").classList.toggle("hidden", !s.host.guest);
+    if (s.host.guest) { $("sy-guest-name").textContent = s.host.guest.name; $("sy-guest-code").textContent = s.host.guest.digits.replace(/(...)/, "$1 "); }
+    $("sy-keys").disabled = !getProfiles().length;
+  }
+  $("sy-joining").classList.toggle("hidden", !s.joining);
+  if (s.joining) $("sy-join-code").textContent = s.joining.digits.replace(/(...)/, "$1 ");
+  if (busy) $("sy-enter").classList.add("hidden");
+}
+const SYNC_URL = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/index\.html$/, "") : "https://drpepperfr.github.io/playfabmanager/";
+function drawQr(canvas, text) {
+  const m = qrCode(text), n = m.length + 8, k = Math.ceil(560 / n); canvas.width = canvas.height = n * k;
+  const x = canvas.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, n * k, n * k); x.fillStyle = "#000";
+  m.forEach((row, r) => row.forEach((on, c) => { if (on) x.fillRect((c + 4) * k, (r + 4) * k, k, k); }));
+}
+$("sy-add").onclick = () => run("Connect a device", async () => { $("sy-enter").classList.add("hidden"); $("sy-keys").checked = false; await Sync.hostStart(); $("sy-host").scrollIntoView({ block: "center" }); });
+$("sy-host-stop").onclick = $("sy-no").onclick = () => Sync.hostStop();
+$("sy-copy").onclick = () => copyText(Sync.state().host.code);
+$("sy-yes").onclick = () => run("Connect a device", async () => {
+  const keys = $("sy-keys").checked && getProfiles().map(p => [p.label, p.title, p.key]), name = Sync.state().host.guest.name;
+  $("sy-yes").disabled = true;
+  try { await Sync.hostAllow({ admin: getAdminName(), ...(keys && keys.length && { keys }) }); } finally { $("sy-yes").disabled = false; }
+  log("Connected " + name, "ok"); Say.open(name + " is connected. Keep this open for a minute while it copies everything over.", [], 9000);
+});
+$("sy-use").onclick = () => { $("sy-enter").classList.toggle("hidden"); if (!$("sy-enter").classList.contains("hidden")) $("sy-code").focus({ preventScroll: true }); };
+async function joinWith(text) {
+  if (Sync.state().on && !confirm("This device already syncs with others. Leave those and connect to the new one?")) return;
+  closeCam();
+  await run("Connect this device", async () => {
+    const g = await Sync.join(text); $("sy-code").value = ""; $("sy-enter").classList.add("hidden");
+    if (typeof g.admin === "string" && g.admin && !getAdminName()) { localStorage.setItem(ADMIN_NAME_KEY, g.admin.slice(0, 60)); $("admin-name").value = getAdminName(); }
+    let added = 0;
+    if (Array.isArray(g.keys)) {
+      const have = getProfiles(), fresh = g.keys.filter(p => Array.isArray(p) && p.length === 3 && p.every(v => typeof v === "string") && /^[A-Za-z0-9]{1,40}$/.test(p[1]) && p[2] && !have.some(x => x.title.toUpperCase() === p[1].toUpperCase())).slice(0, 100);
+      added = fresh.length; if (added) { setProfiles([...have, ...fresh.map(([label, title, key], n) => ({ id: Date.now().toString(36) + n, label: label || title, title, key }))]); renderProfiles(); }
+    }
+    log("This device now syncs with your others", "ok");
+    Say.open("Connected. Your saved things show up here in a moment." + (added ? " Your saved PlayFabs are here too." : ""), [], 9000);
+  });
+}
+$("sy-go").onclick = () => joinWith($("sy-code").value);
+$("sy-code").addEventListener("keydown", e => { if (e.key === "Enter") joinWith($("sy-code").value); });
+$("sy-join-stop").onclick = () => Sync.joinStop();
+$("sy-name").addEventListener("change", () => run("Rename device", () => Sync.rename($("sy-name").value.trim())));
+makeHoldToConfirm($("sy-leave"), { canStart: () => Sync.state().on, onConfirm: () => run("Stop syncing", async () => { await Sync.leave(); log("This device stopped syncing", "warn"); }) });
+for (const el of [$("sync-dot"), $("tb-sync")]) el.onclick = () => $("devices").scrollIntoView({ block: "center" });
+
+function closeCam() { if (!syCam) return; syCam.on = false; syCam.stream.getTracks().forEach(t => t.stop()); syCam = null; $("sy-video").classList.add("hidden"); $("sy-video").srcObject = null; $("sy-cam").textContent = "Scan with camera"; }
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window.pfmDesktop) $("sy-cam").classList.add("hidden");
+$("sy-cam").onclick = () => run("Camera", async () => {
+  if (syCam) return closeCam();
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } } }); } catch { throw new Error("the camera didn't open. Allow it for this site, or paste the code instead."); }
+  const cam = syCam = { on: true, stream }, v = $("sy-video"), c = document.createElement("canvas");
+  v.srcObject = stream; v.classList.remove("hidden"); $("sy-cam").textContent = "Stop camera"; await v.play();
+  while (cam.on) {
+    if (v.videoWidth) {
+      const k = Math.min(1, 720 / v.videoWidth); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(v, 0, 0, c.width, c.height);
+      const text = await Reader.qr(x.getImageData(0, 0, c.width, c.height)); if (!cam.on) return;
+      if (Sync.readCode(text)) { closeCam(); joinWith(text); return; }
+    }
+    await new Promise(r => setTimeout(r, 180));
+  }
+});
+
+// Opened from the QR code. Nothing happens until it's allowed here: a link alone must never connect anything.
+const pairFromLink = Sync.readCode((/#pair=([\w-]{64})$/.exec(location.hash) || [])[1] || "");
+if (pairFromLink) {
+  history.replaceState(null, "", location.pathname + location.search);
+  $("pair-ask").showModal();
+  const phone = /iPhone|iPad|Android/.test(navigator.userAgent), inApp = document.documentElement.classList.contains("app");
+  $("pair-icon").classList.toggle("hidden", !phone || inApp);
+  $("pair-yes").onclick = () => { $("pair-ask").close(); $("devices").scrollIntoView({ block: "center" }); joinWith(pairFromLink); };
+  $("pair-copy").onclick = () => copyText(pairFromLink);
+  $("pair-no").onclick = () => $("pair-ask").close();
+}
+
+// --- Go back in time
+async function renderPast() {
+  const list = await Past.list().catch(() => []);
+  $("past-list").innerHTML = list.map(s => `<li><div><strong>${esc(new Date(s.t).toLocaleString([], { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }))}</strong>${s.why ? `<span class="note">${esc(s.why)}</span>` : ""}</div><button type="button" class="ghost" data-past="${esc(s.id)}">Hold to go back</button></li>`).join("") || `<li><span class="note">The first copy is made once you have something saved.</span></li>`;
+  $("past-list").querySelectorAll("[data-past]").forEach(b => makeHoldToConfirm(b, { canStart: () => b.dataset.past, onConfirm: id => run("Go back", async () => {
+    const s = await Past.restore(id);
+    log("Went back to " + new Date(s.t).toLocaleString(), "warn"); Sync.now(); afterSwap("Went back to " + new Date(s.t).toLocaleString() + "."); renderPast();
+    Say.open("Went back to " + new Date(s.t).toLocaleString() + ". Changed your mind? Pick Before you went back.", [], 9000);
+  }) }));
+}
+$("past-wrap").addEventListener("toggle", () => { if ($("past-wrap").open) renderPast(); });
+
+Sync.start(s => renderSync(s), dataArrived);
+setInterval(() => renderSync(), 5000); window.addEventListener("online", () => renderSync()); window.addEventListener("offline", () => renderSync());
+
+// --- Find a player from a screenshot. It only ever fills in who the player might be; you check it and do the rest.
+const Shot = (() => {
+  const fold = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").replace(/[0q]/g, "o").replace(/[1i|]/g, "l").replace(/5/g, "s").replace(/8/g, "b").replace(/2/g, "z").replace(/rn/g, "m").replace(/vv/g, "w");
+  function near(a, b) { // 1 is the same, 0 is nothing alike
+    const n = Math.max(a.length, b.length); if (!n || Math.abs(a.length - b.length) > n * .3) return 0;
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+    return 1 - row[b.length] / n;
+  }
+  const HEX = { O: "0", Q: "0", I: "1", L: "1", S: "5", Z: "2", G: "6", "|": "1", "!": "1" };
+  function pick(lines) {
+    const ids = new Set(), texts = new Map(), add = (t, sure) => { t = t.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""); if (t.length >= 3 && t.length <= 25 && /\p{L}/u.test(t)) texts.set(t, Math.max(texts.get(t) || 0, sure)); };
+    for (const l of lines) {
+      for (const w of l.words) {
+        const raw = w.text.toUpperCase().replace(/[^0-9A-Z|!]/g, ""), id = raw.replace(/[OQILSZG|!]/g, c => HEX[c]);
+        if (/^[0-9A-F]{14,16}$/.test(id) && /[A-F]/.test(id) && (id.match(/\d/g) || []).length >= 3) { ids.add(id); continue; }
+        add(w.text, w.sure);
+      }
+      const plain = l.words.filter(w => w.text.replace(/[^\p{L}\p{N}]/gu, "").length);
+      for (let i = 0; i < plain.length; i++) for (let n = 2; n <= 3 && i + n <= plain.length; n++) add(plain.slice(i, i + n).map(w => w.text).join(" "), Math.min(...plain.slice(i, i + n).map(w => w.sure)) - 8);
+    }
+    const known = new Map(seenPlayers().map(p => [p.pid, p.name])); Object.entries(getJoined()).forEach(([pid, p]) => { if (p.name && !known.has(pid)) known.set(pid, p.name); });
+    const folded = [...texts].map(([t, sure]) => [fold(t), t, sure]).filter(x => x[0].length >= 3), players = [];
+    for (const [pid, name] of known) { const f = fold(name); if (f.length < 3) continue; let best = 0; for (const [t] of folded) { best = Math.max(best, t === f ? 1 : f.length >= 5 ? near(t, f) : 0); if (best === 1) break; } if (best >= .72) players.push({ pid, name, score: best }); }
+    players.sort((a, b) => b.score - a.score);
+    const COMMON = /^(leaderboards?|scoreboard|top|the|and|you|player|players|name|online|score|rank|level|settings|menu|room|lobby|region|leave|join|report|mute|friends?|kills?|deaths?|ping|fps|voice|chat|code|server|public|private|back|next|page|play|quit|mode|time|team|red|blue|green)$/i;
+    const taken = new Set(players.filter(p => p.score === 1).map(p => fold(p.name)));
+    const guesses = [...texts].filter(([t, sure]) => sure > 35 && !COMMON.test(t) && !taken.has(fold(t))).sort((a, b) => (b[1] + (/\d/.test(b[0]) ? 6 : 0) + (b[0].includes(" ") ? -6 : 0)) - (a[1] + (/\d/.test(a[0]) ? 6 : 0) + (a[0].includes(" ") ? -6 : 0))).map(([t]) => t).slice(0, 10);
+    return { ids: [...ids].slice(0, 6), players: players.slice(0, 6), guesses };
+  }
+  const read = async (blob, small, step) => pick(await Reader.text(blob, small, step));
+  // Same list in the window here and in the mini window: people you know first, then IDs, then plain guesses.
+  const choices = r => [...r.players.map(p => ({ q: p.pid, name: p.name, hint: p.score === 1 ? "" : "Did you mean this player?" })), ...r.ids.map(id => ({ q: id, name: id, hint: "Player ID" })), ...r.guesses.map(g => ({ q: g, name: g, hint: "Read from the picture" }))];
+
+  // Fonts make some letters look the same, so if a name isn't found, the usual mix-ups are tried too.
+  async function find(q) {
+    const swap = { O: "0", 0: "O", o: "0", I: "l", l: "I", 1: "l", 5: "S", S: "5", 8: "B", B: "8" }, tries = [q];
+    if (!/^[0-9A-F]{14,16}$/.test(q)) for (let i = 0; i < q.length && tries.length < 7; i++) if (swap[q[i]]) tries.push(q.slice(0, i) + swap[q[i]] + q.slice(i + 1));
+    let last; for (const t of tries) { try { return await lookup(t); } catch (e) { last = last || e; if (!/not found/i.test(e.message)) break; } }
+    throw last;
+  }
+
+  // ---- The window
+  let file = null, pic = null, box = null, drag = null, turn = 0;
+  const cv = $("shot-pic");
+  function paint() {
+    if (!pic) return; const x = cv.getContext("2d"); x.drawImage(pic, 0, 0, cv.width, cv.height);
+    if (box) { const [a, b, w, h] = box; x.fillStyle = "rgba(7,4,15,.62)"; x.beginPath(); x.rect(0, 0, cv.width, cv.height); x.rect(a, b, w, h); x.fill("evenodd"); x.strokeStyle = "#b18aff"; x.lineWidth = Math.max(2, cv.width / 500); x.strokeRect(a, b, w, h); }
+  }
+  async function open(blob) {
+    if (!S.title) { Say.open("Connect first, then add the screenshot."); return; }
+    if (blob.size > 40e6) { Say.open("That picture is too big."); return; }
+    let p; try { p = await createImageBitmap(blob); } catch { Say.open("That picture couldn't be opened."); return; }
+    if (pic) pic.close();
+    file = blob; pic = p; box = null; const k = Math.min(1, 1600 / Math.max(p.width, p.height)); cv.width = p.width * k; cv.height = p.height * k;
+    $("shot-list").replaceChildren(); $("shot-notes").classList.toggle("hidden", !S.pid); if (S.pid) $("shot-notes").textContent = "Just save it to " + (nameOf(S.info) || S.pid) + "'s notes";
+    Ctx.close(); if (!$("shot").open) $("shot").showModal(); paint(); go();
+  }
+  async function crop() {
+    if (!box) return file;
+    const k = pic.width / cv.width, [x, y, w, h] = box.map(v => Math.round(v * k)), c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h);
+    c.getContext("2d").drawImage(pic, x, y, w, h, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, "image/png"));
+  }
+  async function go() {
+    const mine = ++turn, out = $("shot-state"), list = $("shot-list"); list.replaceChildren(); out.textContent = "Reading the picture…"; out.className = "note";
+    try {
+      const r = await read(await crop(), !!box, m => { if (mine === turn && /load|init/.test(m.what)) out.textContent = "Getting the reader ready. The first time takes longer…"; });
+      if (mine !== turn) return;
+      const all = choices(r);
+      out.textContent = all.length ? "Pick the right player. Reading isn't perfect, so check the name before you do anything." : "Couldn't find a name. Drag a box around just the name, or use a clearer picture.";
+      list.replaceChildren(...all.map(c => { const b = document.createElement("button"), s = document.createElement("strong"); b.type = "button"; b.className = "ghost"; s.textContent = c.name; b.append(s); if (c.hint) { const i = document.createElement("span"); i.textContent = c.hint; b.append(i); } b.onclick = () => choose(c); return b; }));
+    } catch (e) { if (mine === turn) { out.textContent = e.message[0].toUpperCase() + e.message.slice(1); out.className = "note bad"; } }
+  }
+  async function choose(c) {
+    const keepIt = $("shot-keep").checked, blob = file, out = $("shot-state"), title = S.title; out.className = "note"; out.textContent = "Looking up " + c.name + "…";
+    let u; try { u = await find(c.q); } catch (e) { out.textContent = /not found/i.test(e.message) ? "No player has exactly the name " + c.name + ". Try another one, or drag a box around the name." : e.message; out.className = "note bad"; return; }
+    if (S.title !== title || !$("shot").open) return;
+    $("shot").close();
+    await run("Lookup", async () => { await performLookup(u.PlayFabId); $("player").scrollIntoView(); });
+    if (keepIt && S.pid === u.PlayFabId) savePic(blob);
+  }
+  const at = e => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(cv.width, (e.clientX - r.left) * cv.width / r.width)), Math.max(0, Math.min(cv.height, (e.clientY - r.top) * cv.height / r.height))]; };
+  cv.addEventListener("pointerdown", e => { if (e.button) return; e.preventDefault(); drag = at(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const p = at(e); box = [Math.min(drag[0], p[0]), Math.min(drag[1], p[1]), Math.abs(p[0] - drag[0]), Math.abs(p[1] - drag[1])]; paint(); });
+  const drop = () => { if (!drag) return; drag = null; const min = cv.width / 80; if (box && (box[2] < min || box[3] < min / 2)) box = null; paint(); go(); };
+  cv.addEventListener("pointerup", drop); cv.addEventListener("pointercancel", drop);
+  $("shot").addEventListener("close", () => { turn++; });
+  $("shot").addEventListener("click", e => { if (e.target === $("shot")) $("shot").close(); });
+  $("shot-close").onclick = () => $("shot").close();
+  $("shot-notes").onclick = () => { $("shot").close(); savePic(file); };
+  $("shot-open").onclick = () => $("shot-file").click();
+  $("shot-file").onchange = () => { const f = $("shot-file").files[0]; $("shot-file").value = ""; if (f) open(f); };
+  // Drop a picture anywhere on the page
+  const pics = d => d && [...d.types].includes("Files");
+  document.addEventListener("dragover", e => { if (pics(e.dataTransfer)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+  document.addEventListener("drop", e => { if (!pics(e.dataTransfer)) return; e.preventDefault(); if (Panic.on()) return; const f = [...e.dataTransfer.files].find(x => /^image\/(png|jpeg|webp|gif|bmp)$/.test(x.type)); if (f) open(f); else Say.open("Drop a picture to find the player in it."); });
+  return { open, read, choices, find };
 })();
 
 // --- Windows app. The program opens this same page and adds a few things a browser can't do; window.pfmDesktop is how
@@ -5287,6 +6097,7 @@ if (window.pfmDesktop) Desk = (() => {
     if (!p) return; prefs = p;
     $("dk-keep").checked = p.keep; $("dk-panic").checked = p.panic; $("dk-login").checked = p.login; $("dk-pop").checked = popups();
     $("dk-panic-note").textContent = !p.panic ? "It only works while this window is in front." : p.panicWorks ? "While the app is running, other programs won't get this key, so pick one your game doesn't use." : "Windows didn't let the app use this key everywhere. Pick a different panic key above.";
+    drawMore(p);
   }
   const set = change => d.set(change).then(draw);
   $("dk-keep").onchange = () => set({ keep: $("dk-keep").checked });
@@ -5296,6 +6107,89 @@ if (window.pfmDesktop) Desk = (() => {
   $("desk").classList.remove("hidden"); $("tb-mini").classList.remove("hidden");
   $("dk-version").textContent = "Version " + d.version + ". The site inside it updates by itself.";
   const key = () => d.panicKey(screenPrefs.panic).then(draw);
+
+  // ---- Newer versions of the program can also snip, watch for recording programs and update themselves
+  const more = !!d.update, KNOWN = { "dk-obs": ["obs64.exe", "obs32.exe"], "dk-slobs": ["streamlabs desktop.exe", "streamlabs obs.exe"], "dk-medal": ["medal.exe"] }, LIVE_OFF = "pfm_live_off";
+  const showKey = k => k.replace("Control", "Ctrl").replace(/\+/g, " + ");
+  function drawMore(p) {
+    if (!more) return;
+    $("dk-snip").checked = p.snip; $("dk-snip-name").textContent = showKey(p.snipKey);
+    $("dk-snip-note").textContent = !p.snip ? "" : p.snipWorks ? "Freezes the screen you're on so you can drag a box around a name. Your game needs to be in a window or borderless." : "Windows didn't let the app use that key. Pick a different one.";
+    $("dk-watch").checked = p.watch; $("dk-programs").classList.toggle("hidden", !p.watch);
+    const all = Object.values(KNOWN).flat(); for (const [id, list] of Object.entries(KNOWN)) $(id).checked = list.some(x => p.programs.includes(x));
+    if (document.activeElement !== $("dk-others")) $("dk-others").value = p.programs.filter(x => !all.includes(x)).join(", ");
+    if (p.live) wentLive(p.live, true);
+  }
+  let auto = "";
+  function wentLive(name, quiet) {
+    if (name) {
+      if (auto === name) return; auto = name;
+      let off = ""; try { off = sessionStorage.getItem(LIVE_OFF) || ""; } catch {}
+      if (Streamer.on() || (quiet && off === name)) return;
+      Streamer.set({ on: true }); $("st-on").checked = true; log("Streamer mode turned on because " + pretty(name) + " is open", "warn"); Say.open(pretty(name) + " is open, so streamer mode is on.", [["Turn it off", () => { try { sessionStorage.setItem(LIVE_OFF, name); } catch {} Streamer.set({ on: false }); }, true]], 8000);
+    } else if (auto) {
+      const was = auto; auto = ""; try { sessionStorage.removeItem(LIVE_OFF); } catch {}
+      if (Streamer.on()) Say.open(pretty(was) + " closed. Turn off streamer mode?", [["Turn it off", () => Streamer.set({ on: false })], ["Keep it on", null, true]], 0);
+    }
+  }
+  const pretty = n => /^obs/.test(n) ? "OBS" : /^streamlabs/.test(n) ? "Streamlabs" : /^medal/.test(n) ? "Medal" : n.replace(/\.exe$/, "");
+  function saveWatch() {
+    const extra = $("dk-others").value.split(/[,\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean).map(s => /\.exe$/.test(s) ? s : s + ".exe");
+    set({ watch: $("dk-watch").checked, programs: [...Object.entries(KNOWN).filter(([id]) => $(id).checked).flatMap(([, l]) => l), ...extra] });
+  }
+  async function snipped(pics) { // the box goes to the reader, the whole picture can become proof
+    if (Panic.on()) return;
+    openMini(); if (!mini || mini.closed) return;
+    const box = mini.document.getElementById("res"), mineNow = ++turn, title = S.title; box.replaceChildren();
+    if (!title) { put(box, "p", "Open the app and connect first, then snip again."); return; }
+    put(box, "p", "Reading the name…");
+    try {
+      const [crop, full] = await Promise.all([pics.crop, pics.full].map(u => fetch(u).then(r => r.blob()))), list = Shot.choices(await Shot.read(crop, true)).slice(0, 6);
+      if (mineNow !== turn || !mini || mini.closed || S.title !== title) return;
+      box.replaceChildren(); put(box, "p", list.length ? "Who is it?" : "Couldn't read a name there. Snip it again with a tighter box, or type it above.");
+      for (const c of list) {
+        const b = put(box, "button", hush() ? c.name.slice(0, 2) + "•••" : c.name); b.className = "pick"; if (c.hint) put(b, "span", c.hint);
+        b.onclick = async () => {
+          const u = await search(c.q, true); if (!u || S.title !== title || !mini || mini.closed) return;
+          try { await Pics.add(title, u.PlayFabId, await Pics.shrink(full)); put(box, "p", "Screenshot saved to their notes.", "ok"); if (S.pid === u.PlayFabId) renderPics(); } catch (e) { put(box, "p", "The screenshot wasn't saved: " + e.message, "bad"); }
+        };
+      }
+    } catch (e) { if (mineNow === turn && mini && !mini.closed) { box.replaceChildren(); put(box, "p", e.message[0].toUpperCase() + e.message.slice(1), "bad"); } }
+  }
+  let nextExe = "";
+  async function checkExe(asked) {
+    if (!more) return; if (asked) $("dk-update-note").textContent = "Checking…";
+    const r = await d.updateCheck(); nextExe = (r && r.next) || "";
+    $("tb-exe").classList.toggle("hidden", !nextExe); $("dk-update").textContent = nextExe ? "Update to " + nextExe : "Check for updates";
+    if (nextExe) $("dk-update-note").textContent = "The app closes, updates and opens again. Everything you saved stays."; else if (asked) $("dk-update-note").textContent = r && r.error ? "Couldn't check: " + r.error : "You have the newest version.";
+  }
+  async function updateExe() {
+    if (!nextExe) return checkExe(true);
+    const busyNow = Upd.busy(), left = Upd.drafts(); $("desk").scrollIntoView({ block: "center" });
+    if (busyNow) { $("dk-update-note").textContent = "Something is still running. Update when it's done."; return; }
+    if (left.length && !confirm("You still have something typed: " + left.join(", ") + ". Update anyway?")) return;
+    $("dk-update").disabled = $("tb-exe").disabled = true; $("dk-update-note").textContent = "Downloading…";
+    const r = await d.update();
+    if (r && r.ok) $("dk-update-note").textContent = "Installing. The app opens again by itself in a moment."; else { $("dk-update").disabled = $("tb-exe").disabled = false; $("dk-update-note").textContent = "Couldn't update: " + ((r && r.error) || "try again."); }
+  }
+  if (more) {
+    $("dk-more").classList.remove("hidden");
+    $("dk-snip").onchange = () => set({ snip: $("dk-snip").checked });
+    $("dk-watch").onchange = saveWatch; Object.keys(KNOWN).forEach(id => { $(id).onchange = saveWatch; }); $("dk-others").onchange = saveWatch;
+    $("dk-snip-go").onclick = () => d.snip(); $("dk-update").onclick = $("tb-exe").onclick = updateExe; d.onSnip(snipped);
+    let picking = false;
+    $("dk-snip-key").onclick = () => { picking = !picking; $("dk-snip-key").textContent = picking ? "Press the new key" : "Change key"; };
+    window.addEventListener("keydown", e => {
+      if (!picking || ["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); picking = false; $("dk-snip-key").textContent = "Change key"; if (e.key === "Escape") return;
+      const k = /^F\d{1,2}$/.test(e.key) ? e.key : /^Key[A-Z]$|^Digit\d$/.test(e.code) ? e.code.slice(-1) : "", combo = (e.ctrlKey ? "Control+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey ? "Shift+" : "") + k;
+      if (!k || (!/^F/.test(k) && !e.ctrlKey && !e.altKey)) { $("dk-snip-note").textContent = "Use an F key, or Ctrl or Alt with a letter or number."; return; }
+      if (combo === screenPrefs.panic) { $("dk-snip-note").textContent = "That's your panic key. Pick a different one."; return; }
+      set({ snipKey: combo });
+    }, true);
+    checkExe(); setInterval(checkExe, 6 * 3600000);
+    try { const was = localStorage.getItem("pfm_exe_seen_v1"); if (was && was !== d.version) { log("The Windows app updated to " + d.version, "ok"); setTimeout(() => Say.open("Updated to version " + d.version + "."), 1500); } localStorage.setItem("pfm_exe_seen_v1", d.version); } catch {}
+  }
 
   // ---- Pop-ups
   const openGo = name => { d.show(); wanted = name; openWanted(); };
@@ -5357,6 +6251,7 @@ button{border:0;border-radius:8px;background:#b18aff;color:#12062b;font:inherit;
 h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2;overflow-wrap:anywhere}
 #res:not(:empty){margin-top:10px;padding:10px 12px;border-radius:8px;background:#1b1332}#res strong{font-weight:500;overflow-wrap:anywhere}#res p{margin:3px 0 8px}
 .bad{color:#ff8f86}.ok{color:#6df0be}
+#res .pick{display:block;width:100%;margin-top:6px;padding:8px 10px;background:#2a1d4d;color:inherit;text-align:left;font-weight:500}#res .pick:hover{background:#3b2869}#res .pick span{display:block;font-size:12px;font-weight:400;color:#a89fc4}
 #list button{display:block;width:100%;padding:8px 10px;margin-top:4px;background:none;color:inherit;text-align:left;font-weight:400}#list button:hover{background:rgba(160,110,255,.2)}
 #list span{display:block;color:#a89fc4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .off main,.off b{visibility:hidden}</style></head><body><header><b id="state"></b><button type="button" id="x" aria-label="Close mini window">×</button></header>
@@ -5370,12 +6265,12 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
     drawMini();
   }
   const put = (parent, tag, text, cls) => { const el = parent.ownerDocument.createElement(tag); el.textContent = text; if (cls) el.className = cls; parent.append(el); return el; };
-  async function search(q) {
+  async function search(q, wide) {
     const box = mini.document.getElementById("res"), mine = ++turn, title = S.title; if (!q) { box.replaceChildren(); return; }
     box.replaceChildren(); put(box, "p", title ? "Looking…" : "Open the app and connect first.");
     if (!title) return;
     try {
-      const u = await lookup(q), bans = (await api("/Admin/GetUserBans", { PlayFabId: u.PlayFabId })).BanData || [];
+      const u = await (wide ? Shot.find(q) : lookup(q)), bans = (await api("/Admin/GetUserBans", { PlayFabId: u.PlayFabId })).BanData || [];
       if (mine !== turn || !mini || mini.closed || S.title !== title) return;
       noteJoined(title, u);
       const active = activeBans(bans), strikes = activeStrikes(title, u.PlayFabId).length, tags = (getPlayerTags()[u.PlayFabId] || { tags: [] }).tags, j = getJoined()[u.PlayFabId];
@@ -5385,6 +6280,7 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
       const more = [strikes && plural(strikes, "strike"), bans.length > active.length && plural(bans.length - active.length, "earlier ban"), isNew(u.PlayFabId) && j && ageText(j.t), tags.length && tags.join(", ")].filter(Boolean).join(" · ");
       if (more) put(box, "p", more);
       put(box, "button", "Open in the app").onclick = () => { d.show(); if (S.title === title) { $("q").value = u.PlayFabId; $("search").click(); $("find").scrollIntoView(); } };
+      return u;
     } catch (e) { if (mine === turn && mini && !mini.closed) { box.replaceChildren(); put(box, "p", Streamer.clean(e.message), "bad"); } }
   }
   function drawMini() {
@@ -5411,6 +6307,9 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
   d.on(what => {
     if (what === "panic") Panic.set(!Panic.on());
     if (what === "mini") openMini();
+    if (what.startsWith("live:")) wentLive(what.slice(5));
+    if (what.startsWith("update:")) $("dk-update-note").textContent = "Downloading, " + what.slice(7) + "%";
+    if (what === "snip-failed") Say.open("The screen couldn't be captured. Try again.");
     if (what.startsWith("go:")) { wanted = what.slice(3); openWanted(); }
   });
   d.get().then(draw); key();
@@ -5439,7 +6338,8 @@ if (Desk) renderWaiting();
     $("get-exe").href = link;
     const v = tag.replace(/^desktop-v/, "").split(".").map(Number), mine = Desk ? window.pfmDesktop.version.split(".").map(Number) : null, at = mine ? v.findIndex((n, i) => n !== (mine[i] || 0)) : 0;
     if (Desk && (at < 0 || v[at] < (mine[at] || 0))) return;
-    if (Desk) $("get-exe").textContent = "New Windows app version";
+    if (Desk && window.pfmDesktop.update) return; // it has its own update button
+    if (Desk) $("get-exe").textContent = "Get the new Windows app";
     $("get-exe").classList.remove("hidden");
   } catch {}
 })();

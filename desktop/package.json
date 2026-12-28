@@ -1,7 +1,7 @@
 {
   "name": "playfab-manager",
   "productName": "PlayFab Manager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "PlayFab Manager for Windows",
   "author": "DrPepperFr",
   "private": true,
@@ -16,10 +16,26 @@
   },
   "build": {
     "appId": "io.github.drpepperfr.playfabmanager",
-    "files": ["main.js", "preload.js", "offline.html", "icon.png"],
-    "directories": { "output": "dist" },
-    "win": { "icon": "icon.ico", "target": "nsis" },
-    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "PlayFab-Manager-Setup.${ext}" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "snip.html",
+      "snip-preload.js",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "PlayFab-Manager-Setup.${ext}"
+    },
     "electronFuses": {
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
