@@ -390,7 +390,7 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122806,
+ "build": 2026122901,
  "updates": [
   {
    "id": 20,
@@ -4006,6 +4006,8 @@ async function openFor(title, pid) {
 async function checkCommand() {
   clearPlan(); const turn = cmdTurn, title = S.title;
   try {
+    const code = /^\s*unlock\s+(\S+)\s*$/i.exec($("cmd-in").value);
+    if (code) { const good = await sha256Hex("pfm icons " + code[1].toLowerCase()) === "e7c5041968dae283d6cb8f4c2495ba621a6738eac2364c9edb0ab4902ed7d7fe"; const done = good && Desk && Desk.unlockIcons(); if (done) closeCmd(); else cmdSay(good ? "Use this in the Windows app." : "That code doesn't work.", "bad"); return; }
     const c = readCommand($("cmd-in").value);
     if (c.cmd === "stream") { Streamer.set({ on: !Streamer.on() }); closeCmd(); return; }
     if (c.cmd === "news") { closeCmd(); News.open(); return; }
@@ -6344,6 +6346,11 @@ if (window.pfmDesktop) Desk = (() => {
     $("ic-count").textContent = have === ICONS.length ? "You found all " + have + "." : "You have " + have + " of " + ICONS.length + ". You get one when it shows up on your status.";
     $("ic-grid").innerHTML = [...ICONS].reverse().map(x => ic.found[x.id] ? `<li${x.id === icNow && rpOn() ? ' class="ic-now"' : ""}><img src="${icPic(x, true)}" alt="">${esc(x.name)}<small>${x.id === icNow && rpOn() ? "On now" : esc(new Date(ic.found[x.id]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</small></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`).join("");
   }
+  function unlockIcons() {
+    if (!d || !d.presence) return false;
+    for (const x of ICONS) if (!ic.found[x.id]) ic.found[x.id] = Date.now();
+    icKeep(); setTimeout(openIcons, 50); return true;
+  }
   function openIcons() {
     $("ic-off").innerHTML = ICONS.filter(x => x.holiday).reverse().map(x => `<label class="tick"><input type="checkbox" value="${x.id}"${ic.off.includes(x.id) ? "" : " checked"}>${esc(x.name)}</label>`).join("");
     drawIcons(); if (!$("icons").open) $("icons").showModal(); $("icons").scrollTop = 0; $("ic-h").focus({ preventScroll: true });
@@ -6548,7 +6555,7 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
     if (what.startsWith("go:")) { wanted = what.slice(3); openWanted(); }
   });
   d.get().then(draw); key();
-  return {
+  return { unlockIcons,
     key, appeals, draw: drawMini,
     count(n) { count = n; send(); },
     bar(b, stream) { bulk = b; send(); const c = b ? "#991b1b" : stream ? "#a16207" : "#4c1d95"; if (c !== color) { color = c; d.bar(c); } }
