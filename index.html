@@ -279,6 +279,11 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 .rp-card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px 14px;max-width:340px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#07040f;font-size:14px;line-height:1.45}
 .rp-card img{border-radius:12px}.rp-card strong,.rp-card span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-card strong{font-weight:500;font-size:15px}.rp-card span{color:var(--mute)}.rp-card span:empty{display:none}#rp-v-time{font-variant-numeric:tabular-nums}
 .rp-card a{grid-column:1/-1;padding:8px;border-radius:8px;background:#2a1d4d;color:var(--ink);text-align:center;text-decoration:none;font-weight:500}.rp-card a+a{margin-top:-4px}.rp-card a:hover{background:#3b2869}
+#icons{width:min(660px,calc(100vw - 24px));max-height:86vh;overflow:auto;margin:auto;padding:24px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}#icons::backdrop{background:rgba(4,2,10,.72)}
+#icons h2{margin:0 0 4px;outline:0}#icons h3{margin:24px 0 2px;font-size:15px;font-weight:500}#icons .actions{margin-top:20px}
+#ic-grid{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px}#ic-grid li{text-align:center;font-size:13.5px;line-height:1.35}
+#ic-grid img,#ic-grid .ic-no{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 8px;border-radius:18px}#ic-grid .ic-no{box-sizing:border-box;background:#000;border:1px solid var(--line);color:var(--mute);font-size:28px;font-weight:500}
+#ic-grid small{display:block;color:var(--mute);font-size:12.5px}#ic-grid .ic-now img{outline:2px solid var(--accent);outline-offset:3px}#ic-off{display:flex;flex-wrap:wrap;gap:0 20px}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -385,8 +390,19 @@ a{color:var(--accent)}
 </style>
 <script type="application/json" id="updates">
 {
- "build": 2026122805,
+ "build": 2026122806,
  "updates": [
+  {
+   "id": 20,
+   "date": "2026-12-28",
+   "title": "Windows app 1.3: Discord status icons",
+   "items": [
+    "The picture on your Discord status changes for holidays, late nights, early mornings, long sessions and weekends.",
+    "Every day there's a tiny chance of a gold or rainbow icon.",
+    "Collect all 14 in your icon collection. You can turn off any holiday you don't want.",
+    "With version 1.3, clicking the picture on someone's status opens the website."
+   ]
+  },
   {
    "id": 19,
    "date": "2026-12-28",
@@ -669,6 +685,15 @@ var Intro = (function () {
   <div id="pair-icon"><p class="note">Using the icon on your Home Screen? Press Copy code, open the app from its icon, then paste it under Your devices, I have a code.</p><div class="actions"><button type="button" id="pair-copy" class="ghost">Copy code</button></div></div>
   <div class="actions"><button type="button" id="pair-yes">Connect</button><button type="button" id="pair-no" class="ghost">Not now</button></div>
 </dialog>
+<dialog id="icons" aria-labelledby="ic-h">
+  <h2 id="ic-h" tabindex="-1">Icon collection</h2>
+  <p class="note" id="ic-count"></p>
+  <ul id="ic-grid"></ul>
+  <h3>Holidays</h3>
+  <p class="note">Untick any you don't want on your status.</p>
+  <div id="ic-off"></div>
+  <div class="actions"><button type="button" id="ic-close">Close</button></div>
+</dialog>
 <dialog id="pic-view" aria-label="Picture from notes">
   <img id="pic-big" alt="Picture from this player's notes">
   <p class="note" id="pic-info"></p>
@@ -759,8 +784,9 @@ var Intro = (function () {
             <p class="note" id="rp-nums-note" role="status" style="margin:6px 0 0"></p>
             <div class="actions hidden" id="rp-setup-wrap" style="margin-top:8px"><button type="button" id="rp-setup" class="ghost">Set up counting</button></div>
             <p style="margin:16px 0 8px;font-weight:500">What other people see</p>
-            <div class="rp-card"><img src="app-icon-192.png" alt="" width="72" height="72"><div><strong>PlayFab Manager</strong><span id="rp-v-details"></span><span id="rp-v-state"></span><span id="rp-v-time"></span></div><a id="rp-v-b1" target="_blank" rel="noopener noreferrer"></a><a id="rp-v-b2" target="_blank" rel="noopener noreferrer"></a></div>
+            <div class="rp-card"><img id="rp-v-pic" src="app-icon-192.png" alt="" width="72" height="72"><div><strong>PlayFab Manager</strong><span id="rp-v-details"></span><span id="rp-v-state"></span><span id="rp-v-time"></span></div><a id="rp-v-b1" target="_blank" rel="noopener noreferrer"></a><a id="rp-v-b2" target="_blank" rel="noopener noreferrer"></a></div>
             <p class="note" style="margin-top:8px">Discord hides the two buttons from you, but everyone else gets them.</p>
+            <div class="actions" style="margin-top:12px"><button type="button" id="ic-open" class="ghost">Icon collection</button></div>
           </div></div>
         <div class="actions" style="margin-top:20px"><button type="button" id="dk-update">Check for updates</button></div>
         <p class="note" id="dk-update-note" role="status"></p>
@@ -4943,7 +4969,7 @@ const Panic = (() => {
     on = next;
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch {} // still covered after a refresh
     if (on) {
-      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("pic-view").open) $("pic-view").close();
+      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("icons").open) $("icons").close(); if ($("pic-view").open) $("pic-view").close();
       document.querySelectorAll(".holding").forEach(b => b.dispatchEvent(new Event("blur"))); // let go of anything being held
       if (!$("panic").open) $("panic").showModal();
       $("panic").focus();
@@ -6271,10 +6297,62 @@ if (window.pfmDesktop) Desk = (() => {
     if (where === "player" && S.pid) return ["Viewing a player"];
     return [{ bulk: "Setting up a bulk action", names: "Checking player names", history: "Looking through history" }[where] || "Managing players"];
   }
+  // ---- The picture. Listed rarest first, and the first one that fits is shown.
+  const IC = "pfm_icons_v1", SITE_ = "https://drpepperfr.github.io/playfabmanager/", MARATHON = 3 * 3600000;
+  function easter(y) { // the Sunday, worked out from the year
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, f = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - c % 4) % 7, g = Math.floor((a + 11 * e + 22 * f) / 451), n = e + f - 7 * g + 114;
+    return Math.floor(n / 31) * 100 + n % 31 + 1;
+  }
+  const md_ = t => (t.getMonth() + 1) * 100 + t.getDate();
+  const ICONS = [
+    { id: "rainbow", name: "Rainbow", fits: () => ic.roll.id === "rainbow" },
+    { id: "gold", name: "Gold", fits: () => ic.roll.id === "gold" },
+    { id: "friday-13th", name: "Friday the 13th", holiday: true, fits: t => t.getDay() === 5 && t.getDate() === 13 },
+    { id: "new-year", name: "New Year's", holiday: true, fits: t => [1231, 101].includes(md_(t)) },
+    { id: "valentines", name: "Valentine's Day", holiday: true, fits: t => md_(t) === 214 },
+    { id: "st-patricks", name: "St. Patrick's Day", holiday: true, fits: t => md_(t) === 317 },
+    { id: "easter", name: "Easter", holiday: true, fits: t => md_(t) === easter(t.getFullYear()) },
+    { id: "marathon", name: "Marathon", fits: () => awake && Date.now() - awake >= MARATHON },
+    { id: "early-bird", name: "Early bird", fits: t => t.getHours() >= 5 && t.getHours() < 7 },
+    { id: "night-owl", name: "Night owl", fits: t => t.getHours() < 5 },
+    { id: "weekend", name: "Weekend mode", fits: t => [0, 6].includes(t.getDay()) },
+    { id: "halloween", name: "Halloween", holiday: true, fits: t => t.getMonth() === 9, day: 1031 },
+    { id: "winter", name: "Winter", holiday: true, fits: t => [11, 0, 1].includes(t.getMonth()), day: 1225 },
+    { id: "classic", name: "Classic", fits: () => true }
+  ];
+  const icSaved = readStore(IC, {}) || {}, ic = { found: { ...icSaved.found }, off: Array.isArray(icSaved.off) ? icSaved.off : [], roll: { ...icSaved.roll } }, icKeep = () => { try { writeStore(IC, ic); } catch {} };
+  const icPic = (x, small) => x.id === "classic" ? "app-icon-" + (small ? 192 : 512) + ".png" : "icons/" + x.id + ".png";
+  // Hours in a row: 20 minutes without touching anything starts it over. Kept for this window, so updating doesn't lose it.
+  let awake = 0, lastTouch = 0, icNow = "";
+  try { [awake, lastTouch] = JSON.parse(sessionStorage.getItem("pfm_awake_v1")) || [0, 0]; } catch {}
+  function touched() {
+    const now = Date.now(); if (now - lastTouch < 5000 && now >= lastTouch) return;
+    if (!awake || now - lastTouch > 1200000 || now < lastTouch) awake = now;
+    lastTouch = now; try { sessionStorage.setItem("pfm_awake_v1", JSON.stringify([awake, lastTouch])); } catch {}
+  }
+  function pickIcon() {
+    const t = new Date(), day = t.getFullYear() * 10000 + md_(t);
+    if (awake && Date.now() - lastTouch > 1200000) awake = 0;
+    if (rpOn() && ic.roll.day !== day) { const n = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; ic.roll = { day, id: n < .01 ? "rainbow" : n < .05 ? "gold" : "" }; icKeep(); } // once a day: 1 in 100, then 1 in 25
+    const rare = x => ["gold", "rainbow"].includes(x.id), fit = ICONS.filter(x => !(x.holiday && ic.off.includes(x.id)) && (ic.roll.day === day || !rare(x)) && x.fits(t)), x = rare(fit[0]) ? fit[0] : fit.find(x => x.day === md_(t)) || fit[0];
+    if (rpOn() && !ic.found[x.id]) { ic.found[x.id] = Date.now(); icKeep(); if (x.id !== "classic") Say.open("New icon: " + x.name + ". It's on your Discord status now.", [["Icon collection", openIcons, true]]); }
+    if (icNow !== x.id) { icNow = x.id; $("rp-v-pic").src = icPic(x, true); if ($("icons").open) drawIcons(); }
+    return x;
+  }
+  function drawIcons() {
+    const have = ICONS.filter(x => ic.found[x.id]).length;
+    $("ic-count").textContent = have === ICONS.length ? "You found all " + have + "." : "You have " + have + " of " + ICONS.length + ". You get one when it shows up on your status.";
+    $("ic-grid").innerHTML = [...ICONS].reverse().map(x => ic.found[x.id] ? `<li${x.id === icNow && rpOn() ? ' class="ic-now"' : ""}><img src="${icPic(x, true)}" alt="">${esc(x.name)}<small>${x.id === icNow && rpOn() ? "On now" : esc(new Date(ic.found[x.id]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</small></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`).join("");
+  }
+  function openIcons() {
+    $("ic-off").innerHTML = ICONS.filter(x => x.holiday).reverse().map(x => `<label class="tick"><input type="checkbox" value="${x.id}"${ic.off.includes(x.id) ? "" : " checked"}>${esc(x.name)}</label>`).join("");
+    drawIcons(); if (!$("icons").open) $("icons").showModal(); $("icons").scrollTop = 0; $("ic-h").focus({ preventScroll: true });
+  }
   function rpNow() {
+    const pic = pickIcon();
     const [what, more] = doing(), all = S.title && nums.title === S.title ? picked().filter(k => nums.got[k] > 0).map(k => NUMS[k].say(nums.got[k].toLocaleString("en-US"))) : [];
     const extra = [gameName(), all[Math.floor(Date.now() / 30000) % (all.length || 1)]].filter(Boolean); // all of them at once gets cut off, so they take turns
-    return { id: RP_ID, details: extra.length && more ? what + ", " + more.toLowerCase() : what, state: extra.length ? extra.join(" · ") : more, ...(rpStart && { start: rpStart }), image: "https://drpepperfr.github.io/playfabmanager/app-icon-512.png", imageText: "PlayFab Manager", buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] };
+    return { id: RP_ID, details: extra.length && more ? what + ", " + more.toLowerCase() : what, state: extra.length ? extra.join(" · ") : more, ...(rpStart && { start: rpStart }), image: SITE_ + icPic(pic), imageText: pic.id === "classic" ? "PlayFab Manager" : pic.name, link: SITE_, buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] };
   }
   function drawPreview(p) {
     const put_ = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; }, s = rpStart ? Math.max(0, Math.floor((Date.now() - rpStart) / 1000)) : 0, two = n => String(n).padStart(2, "0");
@@ -6308,6 +6386,9 @@ if (window.pfmDesktop) Desk = (() => {
       if (v && !gameName()) $("rp-nums-note").textContent = "That has your title ID in it, so it won't be shown."; else drawNums();
     });
     $("rp-setup").onclick = () => countPlayers(true);
+    for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) window.addEventListener(e, touched, { passive: true, capture: true });
+    $("ic-open").onclick = openIcons; $("ic-close").onclick = () => $("icons").close();
+    $("ic-off").onchange = e => { const id = e.target.value; ic.off = ic.off.filter(x => x !== id); if (!e.target.checked) ic.off.push(id); icKeep(); presence(); };
   }
   let nextExe = "";
   async function checkExe(asked) {
