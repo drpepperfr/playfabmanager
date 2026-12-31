@@ -9,6 +9,20 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PlayFab Manager", "url": "https://drpepperfr.github.io/playfabmanager/", "description": "Free PlayFab admin tool. Look up players, ban and unban, give and remove items, run bulk actions and answer ban appeals, in your browser or as a Windows app.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web, Windows", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236d28d9'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EPF%3C/text%3E%3C/svg%3E">
 
+<script>
+// The demo runs this same page on made-up players (see demo.js). It's only loaded when someone asked for it.
+(function () {
+  var on = false; try { if (/[?&]demo(=|&|$)/.test(location.search)) sessionStorage.setItem("pfm_demo", "1"); on = sessionStorage.getItem("pfm_demo") === "1"; } catch (e) {}
+  if (!on || /[?&]win=/.test(location.search)) return;
+  document.documentElement.classList.add("demo"); document.write('<script src="demo.js?v=1"><\/script>');
+})();
+</script>
+<script>
+if (document.documentElement.classList.contains("demo") && !window.PFM_DEMO) { // it couldn't get its own storage, so don't pretend
+  document.documentElement.classList.remove("demo"); try { sessionStorage.removeItem("pfm_demo"); } catch (e) {}
+}
+</script>
+
 <!-- Discord / Open Graph embed -->
 <meta property="og:title" content="PlayFab Manager">
 <meta property="og:description" content="Look up players, manage bans, items & inventory.">
@@ -316,6 +330,8 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 .sw-mark{position:absolute;top:20px;right:20px;margin:0;padding:6px 14px;border-radius:9px;font-weight:600;font-size:18px;opacity:0}.sw-mark.no{background:var(--danger);color:#2a0606}.sw-mark.ok{background:var(--ok);color:#03200f}#sw-card.no .sw-mark.no,#sw-card.ok .sw-mark.ok{opacity:1}#sw-hold{margin-top:20px}#sw-hold button{width:100%;padding:16px}#sw-empty{margin:0;position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:20px}#sw-empty.hidden{display:none}
 #sw-undo{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-radius:10px;background:var(--panel-2)}#sw-undo.hidden{display:none}#sw-tools{margin:0;display:grid;grid-template-columns:repeat(4,1fr)}#sw-tools.hidden{display:none}#sw-tools button{padding:12px 6px}.sw-tip{margin:0;text-align:center}
 #news-video{display:block;width:100%;aspect-ratio:16/9;margin:14px 0 16px;border-radius:12px;background:#07040f;cursor:pointer}#news-video.hidden{display:none}
+#demo-bar{display:none}.demo #demo-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:10px 0 20px;padding:12px 14px 12px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--panel-2)}#demo-bar p{margin:0}
+.demo :is(#demo-try,#stats,#desk,[data-go="stats"],#get-exe,#remember-wrap,#devices){display:none!important}#demo-try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}#demo-try p{margin:0}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -476,8 +492,17 @@ if (/[?&]win=appeals(&|$)/.test(location.search) && window.opener) document.docu
 </script>
 <script type="application/json" id="updates">
 {
- "build": 2026123101,
+ "build": 2026123102,
  "updates": [
+  {
+   "id": 24,
+   "date": "2026-12-31",
+   "title": "Try the demo",
+   "items": [
+    "New demo with made-up players. Try bans, items, appeals and reports without a secret key. The button is in the Connect box.",
+    "There's a privacy page now that says what gets saved and where it goes. It's linked at the bottom."
+   ]
+  },
   {
    "id": 23,
    "date": "2026-12-31",
@@ -872,6 +897,7 @@ var Intro = (function () {
   <div id="cmd-plan" class="hidden"><strong id="cmd-title"></strong><dl class="facts" id="cmd-facts"></dl><button type="button" id="cmd-go">Hold to confirm</button></div>
 </dialog>
 <main class="wrap">
+  <div id="demo-bar" role="status"><p><strong>You're in the demo.</strong> Every player here is made up, and nothing you do is real. Try looking up TurboWaffle or KangaDash.</p><button type="button" id="demo-leave" class="ghost">Leave demo</button></div>
   <div class="top">
   <header class="hero">
     <h1>PlayFab Manager</h1>
@@ -890,12 +916,13 @@ var Intro = (function () {
     </div>
     <div class="row" style="margin-top:12px">
       <div><label for="label">Save as (optional label)</label><input id="label" placeholder="e.g. Production"></div>
-      <div style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><input type="checkbox" id="remember" style="width:auto"><label for="remember" style="margin:0;color:var(--ink)">Remember this title on this device</label></div>
+      <div id="remember-wrap" style="display:flex;align-items:center;gap:8px;padding-bottom:9px"><input type="checkbox" id="remember" style="width:auto"><label for="remember" style="margin:0;color:var(--ink)">Remember this title on this device</label></div>
     </div>
     <div class="row" style="margin-top:12px">
       <div><label for="admin-name">Your name or initials (shown in the log & Discord posts)</label><input id="admin-name" placeholder="e.g. Jordan" autocomplete="off"></div>
     </div>
     <p class="note ok hidden" id="aa-waiting" role="status"></p>
+    <div id="demo-try"><button type="button" id="demo-go" class="ghost">Try the demo</button><p class="note">See how it works with made-up players. You don't need a key.</p></div>
     <p class="note" id="conn-state">Not connected. Find both values in PlayFab Game Manager under Settings, then Title settings, then Secret keys.</p>
     <div id="profiles-wrap" class="hidden" style="margin-top:14px">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4Z"/></svg><h2>Saved on this device</h2></div>
@@ -1447,7 +1474,7 @@ var Intro = (function () {
     <div><h3>Use it anywhere</h3><p>It works in your browser, on your phone and as a Windows app, and your devices can stay in sync.</p></div>
     <div><h3>Is it safe?</h3><p>Your secret key goes straight from your browser to PlayFab. There's no server in the middle and no account to make. If you choose to save a title, its key stays in your browser.</p></div>
   </div>
-  <p class="note">PlayFab Manager is a free fan-made tool. It isn't made by or connected to Microsoft or PlayFab.</p>
+  <p class="note">PlayFab Manager is a free fan-made tool. It isn't made by or connected to Microsoft or PlayFab. <a href="privacy.html">Privacy</a></p>
 </section>
 </main>
 </div>
@@ -2980,7 +3007,7 @@ let lastActivity = Date.now();
   window.addEventListener(evt, () => { lastActivity = Date.now(); }, { passive: true })
 );
 setInterval(() => {
-  if (S.key && !SECOND && Date.now() - lastActivity > INACTIVITY_LIMIT_MS) {
+  if (S.key && !SECOND && !window.PFM_DEMO && Date.now() - lastActivity > INACTIVITY_LIMIT_MS) {
     disconnectAll("Auto-locked after 10 minutes of inactivity. Reconnect to continue.");
     log("Auto-locked after 10 minutes of inactivity", "warn");
   }
@@ -7814,6 +7841,21 @@ if (new URLSearchParams(location.search).has("go")) {
   const u = new URL(location.href); u.searchParams.delete("go"); history.replaceState(null, "", u.pathname + u.search + u.hash);
 }
 if (window.launchQueue) launchQueue.setConsumer(p => { if (p.targetURL) readGo(p.targetURL); });
+
+// --- Demo: made-up players and a pretend PlayFab (demo.js). Leaving it loads the page again with your real storage.
+(() => {
+  const FLAG = "pfm_demo_used";
+  const go = on => { try { if (on) sessionStorage.setItem("pfm_demo", "1"); else sessionStorage.removeItem("pfm_demo"); } catch { return alert("Your browser is blocking storage for this site, so the demo can't start."); } location.replace(location.pathname); };
+  $("demo-go").onclick = () => { if (S.key && !confirm("This disconnects " + S.title + " in this tab. Start the demo?")) return; try { localStorage.setItem(FLAG, "1"); } catch {} go(true); };
+  $("demo-leave").onclick = () => go(false);
+  if (!window.PFM_DEMO) { // clear out what an earlier demo kept in this browser
+    try { if (localStorage.getItem(FLAG)) { ["pfm_sent", "pfm_pictures", "pfm_sync", "pfm_clips"].forEach(n => indexedDB.deleteDatabase("demo_" + n)); localStorage.removeItem(FLAG); } } catch {}
+    return;
+  }
+  const start = () => { $("title").value = PFM_DEMO.title; $("key").value = "demo"; $("connect").click(); };
+  Intro.then(() => setTimeout(start, 50));
+  $("disconnect").addEventListener("click", () => { $("title").value = PFM_DEMO.title; $("key").value = "demo"; });
+})();
 </script>
 </body>
 </html>
