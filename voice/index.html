@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<!-- Opened by the site in a sandboxed frame. It gets sound, sends back words, and may only load its own files. Nothing you say leaves this device. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'self' blob: data:">
+<title>Voice</title>
+</head>
+<body>
+<script>
+var base = location.href.replace(/[^/]*$/, ""), PARTS = ["model-1.bin", "model-2.bin", "model-3.bin", "model-4.bin", "model-5.bin"], SIZE = 41184862, worker = null, loaded = null, n = 0, live = "", free = "", heard = null, extra = "", ending = false, tell = function (x) { parent.postMessage(Object.assign({ pfmVoice: true }, x), "*"); };
+async function load() {
+  var code = await fetch(base + "worker.js"); if (!code.ok) throw new Error("missing files");
+  var parts = [], got = 0, said = -1;
+  for (var p of PARTS) {
+    var r = await fetch(base + p); if (!r.ok) throw new Error("missing files");
+    var rd = r.body.getReader(); for (;;) { var x = await rd.read(); if (x.done) break; parts.push(x.value); got += x.value.length; var at = Math.min(99, Math.floor(got / SIZE * 100)); if (at !== said) { said = at; tell({ loading: at }); } }
+  }
+  if (got !== SIZE) throw new Error("the download came out wrong");
+  tell({ loading: 100 });
+  var model = URL.createObjectURL(new Blob(parts, { type: "application/gzip" })); parts = null;
+  worker = new Worker(URL.createObjectURL(new Blob([await code.text()], { type: "text/javascript" })));
+  await new Promise(function (ok, no) {
+    worker.onerror = function (e) { no(new Error(e.message || "didn't start")); };
+    worker.onmessage = function (e) {
+      var m = e.data || {}; if (m.event === "load") { URL.revokeObjectURL(model); return m.result ? ok() : no(new Error("didn't start")); }
+      if (m.event === "error") { tell({ error: String(m.error || "") }); return no(new Error(String(m.error || "didn't start"))); }
+      // Two readers hear the same thing: one only knows the commands and your players' names, the other knows all of English.
+      if (m.recognizerId === live) {
+        if (m.event === "partialresult" && m.result && m.result.partial) tell({ partial: m.result.partial.replace(/\[unk\]/g, "…") });
+        if (m.event === "result" && m.result && heard === null) { heard = m.result.text || ""; worker.postMessage({ action: "retrieveFinalResult", recognizerId: free }); }
+      } else if (m.recognizerId === free && m.event === "result" && m.result) {
+        if (m.result.text) extra = (extra + " " + m.result.text).trim();
+        if (heard !== null) { if (!heard && !extra && !ending) { heard = null; return; } tell({ text: heard, plain: extra }); heard = ""; }
+      }
+    };
+    worker.postMessage({ action: "set", key: "logLevel", value: -1 }); worker.postMessage({ action: "load", modelUrl: model });
+  });
+}
+addEventListener("message", async function (e) {
+  if (e.source !== parent || !e.data || !e.data.pfmVoice) return; var m = e.data;
+  try {
+    if (m.do === "load") { await (loaded || (loaded = load().catch(function (x) { loaded = null; throw x; }))); tell({ ready: true }); }
+    if (m.do === "start") { await loaded; live = "r" + ++n; free = "f" + n; heard = null; extra = ""; ending = false; worker.postMessage({ action: "create", recognizerId: live, sampleRate: m.rate, grammar: JSON.stringify(m.words.concat("[unk]")) }); worker.postMessage({ action: "create", recognizerId: free, sampleRate: m.rate }); tell({ started: true }); }
+    if (m.do === "sound" && live) { var d = m.data; for (var i = 0; i < d.length; i++) d[i] *= 32768; var twin = d.slice(); worker.postMessage({ action: "audioChunk", data: twin, recognizerId: free, sampleRate: m.rate }, [twin.buffer]); worker.postMessage({ action: "audioChunk", data: d, recognizerId: live, sampleRate: m.rate }, [d.buffer]); }
+    if (m.do === "stop" && live) ending = true, worker.postMessage({ action: "retrieveFinalResult", recognizerId: live });
+    if (m.do === "drop" && live) { worker.postMessage({ action: "remove", recognizerId: live }); worker.postMessage({ action: "remove", recognizerId: free }); live = free = ""; }
+  } catch (x) { tell({ failed: String(x && x.message || x) }); }
+});
+tell({ hello: true });
+</script>
+</body>
+</html>
