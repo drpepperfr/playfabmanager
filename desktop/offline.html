@@ -30,20 +30,56 @@ button:focus-visible{outline:3px solid #f5f1ff;outline-offset:3px}
 <body>
 <div class="drag"></div>
 <main>
-  <div class="scene" aria-hidden="true"><div class="tile">PF</div></div>
+  <div class="scene" aria-hidden="true"><div class="tile nn-tile">PF</div></div>
   <h1>No internet</h1>
   <p>Check your connection. This page opens again by itself as soon as you're back online.</p>
   <button type="button" id="again">Try again</button>
   <p id="note" role="status"></p>
 </main>
 <script>
+// The secret game on the no internet screen: jump the ban hammers. Starts when someone presses the PF logo.
+var PfGame = (function () {
+  var c = null, x, raf = 0, on = false, over = false, y, v, t, last, stuff, score, best = 0, wait, done = null, keys = null, W = 640, H = 200, G = 160;
+  try { best = Number(localStorage.getItem("pfm_game_best_v1")) || 0; } catch (e) {}
+  function box(a, b, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); }
+  function reset() { y = 0; v = 0; t = 0; score = 0; stuff = []; wait = 60; over = false; last = performance.now(); }
+  function jump() { if (!on) return; if (over) { if (performance.now() - last > 350) reset(); return; } if (y < 2) v = 11.4; else if (v > 0) v += 0; }
+  function hammer(h) {
+    x.save(); x.translate(h.x + h.w / 2, G); x.rotate(Math.sin(t / 14 + h.p) * .09); x.fillStyle = "#8a5a34"; box(-4, -h.h, 8, h.h, 3); x.fill(); x.fillStyle = "#ff7a76"; box(-h.w / 2, -h.h - 4, h.w, 22, 5); x.fill(); x.fillStyle = "rgba(255,255,255,.35)"; box(-h.w / 2 + 3, -h.h - 1, h.w - 6, 5, 2); x.fill(); x.restore();
+  }
+  function frame(now) {
+    if (!on) return; var dt = Math.min(2.4, (now - last) / 16.67), s = 5 + Math.min(7, t / 420);
+    if (!over) {
+      last = now; t += dt; score = Math.floor(t / 6); v -= .62 * dt; y = Math.max(0, y + v * dt); if (!y && v < 0) v = 0;
+      wait -= dt; if (wait <= 0) { var two = t > 700 && Math.random() < .3; stuff.push({ x: W + 20, w: 30, h: 34 + Math.random() * 20, p: Math.random() * 6 }); if (two) stuff.push({ x: W + 58, w: 28, h: 32, p: 2 }); wait = (62 + Math.random() * 62) * 5.6 / s + (two ? 14 : 0); }
+      for (var i = stuff.length - 1; i >= 0; i--) { var h = stuff[i]; h.x -= s * dt; if (h.x < -60) stuff.splice(i, 1); else if (h.x + 5 < 98 && h.x + h.w - 5 > 64 && y < h.h + 10) { over = true; last = now; if (score > best) { best = score; try { localStorage.setItem("pfm_game_best_v1", String(best)); } catch (e) {} } if (done) { var f = done; done = null; setTimeout(f, 1400); } } }
+    }
+    var k = c.width / W; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H);
+    x.fillStyle = "rgba(177,138,255,.5)"; x.fillRect(0, G, W, 2); for (var g = 0; g < 14; g++) x.fillRect(((g * 53 - t * s * .9) % 742 + 742) % 742 - 50, G + 10 + g % 3 * 8, 16, 2);
+    stuff.forEach(hammer);
+    x.save(); x.translate(80, G - y - 21); x.rotate(over ? .5 : y ? (11.4 - v) * .068 : 0); var p = x.createLinearGradient(-20, -20, 20, 20); p.addColorStop(0, "#8b5cf6"); p.addColorStop(1, "#5b21b6"); x.fillStyle = p; box(-21, -21, 42, 42, 10); x.fill(); x.lineWidth = 2; x.strokeStyle = "#b18aff"; x.stroke(); x.fillStyle = "#fff"; x.font = "600 19px Geist, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("PF", 0, 1); x.restore();
+    x.fillStyle = "#f5f1ff"; x.font = "500 16px Geist, system-ui, sans-serif"; x.textBaseline = "top"; x.textAlign = "right"; x.fillText(score + "", W - 12, 8); x.fillStyle = "#a89fc4"; x.fillText("Best " + best, W - 70, 8);
+    if (over || t < 90) { x.textAlign = "center"; x.fillStyle = "#f5f1ff"; x.font = "500 20px Geist, system-ui, sans-serif"; x.fillText(over ? "Banned! Press to try again" : "Press or hit Space to jump", W / 2, 46); }
+    raf = requestAnimationFrame(frame);
+  }
+  function start(where) {
+    if (on) return; on = true; c = document.createElement("canvas"); var k = Math.min(2, window.devicePixelRatio || 1); c.width = W * k; c.height = H * k; c.setAttribute("role", "img"); c.setAttribute("aria-label", "A small jumping game. Press Space to jump."); c.style.cssText = "display:block;width:min(640px,92vw);height:auto;margin:0 auto;touch-action:manipulation;cursor:pointer;user-select:none";
+    x = c.getContext("2d"); where.textContent = ""; where.style.height = "auto"; where.appendChild(c); c.addEventListener("pointerdown", function (e) { e.preventDefault(); jump(); });
+    keys = function (e) { if (e.code !== "Space" && e.key !== "ArrowUp") return; if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; e.preventDefault(); if (!e.repeat) jump(); }; addEventListener("keydown", keys, true); addEventListener("keyup", stopSpace, true); reset(); raf = requestAnimationFrame(frame);
+  }
+  function stopSpace(e) { if (e.code === "Space" && on) e.preventDefault(); } // so a focused button isn't pressed too
+  function stop(where) { if (!on) return; on = false; done = null; cancelAnimationFrame(raf); removeEventListener("keydown", keys, true); removeEventListener("keyup", stopSpace, true); if (where) { where.style.height = ""; where.innerHTML = '<div class="nn-tile">PF</div>'; } }
+  return { start: start, stop: stop, playing: function () { return on && !over && t > 5; }, open: function () { return on; }, after: function (f) { done = f; }, peek: function () { return { score: score, over: over, y: y, stuff: stuff }; }, jump: jump };
+})();
+document.querySelector(".scene").addEventListener("click", function (e) { if (!PfGame.open()) { PfGame.start(e.currentTarget); } });
 var SITE = new URLSearchParams(location.search).get("site") || "https://drpepperfr.github.io/playfabmanager/"; // main.js only lets this window open the site itself
 var note = document.getElementById("note"), busy = false;
+function back(go, asked) { if (asked || !PfGame.playing()) return go(); busy = false; note.textContent = "You're back online. Finish your game first!"; PfGame.after(go); }
 function check(asked) {
   if (busy) return;
   busy = true; if (asked) note.textContent = "Checking\u2026";
   // Ask for the page itself, so it only reopens once the site really answers.
-  fetch(SITE, { method: "HEAD", cache: "no-store", mode: "no-cors" }).then(function () { location.href = SITE; }, function () {
+  fetch(SITE, { method: "HEAD", cache: "no-store", mode: "no-cors" }).then(function () { back(function () { location.href = SITE; }, asked); }, function () {
     busy = false; if (asked) note.textContent = "Still no internet.";
   });
 }

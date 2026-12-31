@@ -39,8 +39,8 @@ module.exports = function (changed) {
     state: () => state,
     set(p) { // null turns it off
       if (!p || !/^\d{17,20}$/.test(p.id)) { want = null; clearTimeout(retry); clearTimeout(timer); if (sock) { push(); const s = sock; setTimeout(() => { if (sock === s && !want) drop("off"); }, 400); } say("off"); return; }
-      const image = link(p.image), buttons = (Array.isArray(p.buttons) ? p.buttons : []).slice(0, 2).map(b => ({ label: text(b && b.label, 32), url: link(b && b.url) })).filter(b => b.label && b.url);
-      want = { id: p.id, links: link(p.link), activity: { details: text(p.details, 120), state: text(p.state, 120), ...(Number.isFinite(p.start) && { timestamps: { start: Math.round(p.start) } }), ...(image && { assets: { large_image: image, large_text: text(p.imageText, 120) } }), ...(buttons.length && { buttons }), instance: false } };
+      const image = link(p.image), small = link(p.small), buttons = (Array.isArray(p.buttons) ? p.buttons : []).slice(0, 2).map(b => ({ label: text(b && b.label, 32), url: link(b && b.url) })).filter(b => b.label && b.url);
+      want = { id: p.id, links: link(p.link), activity: { details: text(p.details, 120), state: text(p.state, 120), ...(Number.isFinite(p.start) && { timestamps: { start: Math.round(p.start) } }), ...(image && { assets: { large_image: image, large_text: text(p.imageText, 120), ...(small && { small_image: small, small_text: text(p.smallText, 120) }) } }), ...(buttons.length && { buttons }), instance: false } };
       if (sock && joinedAs !== want.id) { drop("waiting"); return dial(0); }
       if (ready) return push();
       if (!sock && Date.now() - tryAt > 5000) { tryAt = Date.now(); dial(0); }

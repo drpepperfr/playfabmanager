@@ -1,13 +1,13 @@
 // PlayFab Manager for Windows. Opens the live site in its own window, so updating the site updates this too.
 // This file only adds what a web page can't do: the tray icon, the panic key in other programs and the mini window.
-const { app, BrowserWindow, Tray, Menu, Notification, desktopCapturer, dialog, globalShortcut, ipcMain, nativeImage, net, screen, session, shell } = require("electron");
+const { app, BrowserWindow, clipboard, Tray, Menu, Notification, desktopCapturer, dialog, globalShortcut, ipcMain, nativeImage, net, screen, session, shell } = require("electron");
 const path = require("path"), fs = require("fs"), crypto = require("crypto"), { execFile, spawn } = require("child_process");
 
 const SITE = (!app.isPackaged && process.env.PFM_SITE) || "https://drpepperfr.github.io/playfabmanager/";
 const ICON = path.join(__dirname, "icon.png"), OFFLINE = path.join(__dirname, "offline.html");
 const RELEASES = (!app.isPackaged && process.env.PFM_RELEASES) || "https://api.github.com/repos/DrPepperFr/playfabmanager/releases/latest", SETUP = "PlayFab-Manager-Setup.exe";
 const GO = ["appeals", "find player", "bulk actions"];
-let win = null, mini = null, snip = null, snipKey = "", live = "", updating = false, tray = null, quitting = false, panicKey = "", status = { count: 0, bulk: false };
+let win = null, mini = null, second = null, snip = null, snipKey = "", micKey = "", live = "", updating = false, tray = null, quitting = false, panicKey = "", status = { count: 0, bulk: false };
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -17,11 +17,11 @@ else {
 
   // ---- Settings, kept in one small file
   const FILE = path.join(app.getPath("userData"), "app-settings.json");
-  const settings = { keep: true, panic: true, told: false, win: null, mini: null, snip: true, snipKey: "Control+Shift+S", watch: true, programs: ["obs64.exe", "obs32.exe", "streamlabs desktop.exe", "streamlabs obs.exe"] };
+  const settings = { keep: true, panic: true, told: false, win: null, mini: null, snip: true, snipKey: "Control+Shift+S", watch: true, clip: false, mic: false, programs: ["obs64.exe", "obs32.exe", "streamlabs desktop.exe", "streamlabs obs.exe"] };
   try { Object.assign(settings, JSON.parse(fs.readFileSync(FILE, "utf8"))); } catch {}
   const saveSettings = () => { try { fs.writeFileSync(FILE, JSON.stringify(settings)); } catch {} };
   const atLogin = () => process.platform === "win32" && app.getLoginItemSettings({ args: ["--hidden"] }).openAtLogin;
-  const shared = () => ({ keep: settings.keep, panic: settings.panic, login: atLogin(), panicWorks: !!panicKey && globalShortcut.isRegistered(panicKey), snip: settings.snip, snipKey: settings.snipKey, snipWorks: !!snipKey && globalShortcut.isRegistered(snipKey), watch: settings.watch, programs: settings.programs, live, discord: discord.state() });
+  const shared = () => ({ keep: settings.keep, panic: settings.panic, login: atLogin(), panicWorks: !!panicKey && globalShortcut.isRegistered(panicKey), snip: settings.snip, snipKey: settings.snipKey, snipWorks: !!snipKey && globalShortcut.isRegistered(snipKey), watch: settings.watch, clip: settings.clip, mic: settings.mic, micWorks: !!micKey && globalShortcut.isRegistered(micKey), programs: settings.programs, live, discord: discord.state() });
 
   const isSite = url => { try { const u = new URL(url), s = new URL(SITE); return u.origin === s.origin && u.pathname.startsWith(s.pathname); } catch { return false; } };
   const fromSite = e => win && e.sender === win.webContents && e.senderFrame === win.webContents.mainFrame && isSite(e.senderFrame.url);
@@ -57,6 +57,23 @@ else {
     if (!snipKey) return;
     let ok = false; try { ok = globalShortcut.register(snipKey, startSnip); } catch {}
     if (!ok) snipKey = "";
+  }
+
+  function setMicKey() { // the site does the listening, and only while it says so
+    if (micKey) globalShortcut.unregister(micKey);
+    micKey = settings.mic ? "Control+Shift+K" : ""; if (!micKey) return;
+    let ok = false; try { ok = globalShortcut.register(micKey, () => tell("talk")); } catch {}
+    if (!ok) micKey = "";
+  }
+
+  // ---- Player pop-up: off until it's turned on. The clipboard is only checked for something shaped like a player ID, and
+  // nothing else ever leaves this file.
+  let lastCopy = "", copies = null;
+  const copiedId = async () => { let t = ""; try { t = String(await clipboard.readText()); } catch {} t = t.length < 60 ? t.trim().toUpperCase() : ""; return /^[0-9A-F]{14,16}$/.test(t) && /[A-F]/.test(t) && /\d/.test(t) ? t : ""; };
+  function watchCopies() {
+    clearInterval(copies); copies = null; if (!settings.clip) return; lastCopy = null;
+    copies = setInterval(async () => { const id = await copiedId(); if (!settings.clip || id === lastCopy) return; if (lastCopy === null) { lastCopy = id; return; } // whatever was already there doesn't count
+      lastCopy = id; if (id && !(win && win.isFocused()) && !(second && second.isFocused())) tell("clip:" + id); }, 900);
   }
 
   // ---- Snip: a still picture of the screen you're on, with a box to drag around a name. It goes to the site's own
@@ -186,11 +203,19 @@ else {
     guard(win); remember(win, "win");
     if (!hidden) win.once("ready-to-show", show);
     win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+      if (frameName === "pfm-second" && isSite(url) && isSite(win.webContents.getURL())) { // the same site, but without any of this program's extras
+        const spot = onScreen(settings.second) ? settings.second : { width: 640, height: 880 };
+        return { action: "allow", overrideBrowserWindowOptions: { ...spot, minWidth: 380, minHeight: 400, frame: true, titleBarStyle: "default", titleBarOverlay: false, autoHideMenuBar: true, backgroundColor: "#07040f", icon: ICON, title: "Appeals", webPreferences: { preload: undefined, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false } } };
+      }
       if (frameName !== "pfm-mini" || url !== "about:blank" || !isSite(win.webContents.getURL())) { openOutside(url); return { action: "deny" }; }
       const spot = onScreen(settings.mini) ? settings.mini : (a => ({ width: 330, height: 440, x: a.x + a.width - 350, y: a.y + 20 }))(screen.getPrimaryDisplay().workArea);
       return { action: "allow", overrideBrowserWindowOptions: { ...spot, minWidth: 260, minHeight: 200, frame: false, alwaysOnTop: true, skipTaskbar: true, minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: "#0f0a1c", icon: ICON, title: "PlayFab Manager mini", webPreferences: { preload: undefined, backgroundThrottling: false, spellcheck: false } } };
     });
-    win.webContents.on("did-create-window", w => {
+    win.webContents.on("did-create-window", (w, about) => {
+      if (about.frameName === "pfm-second") {
+        second = w; guard(w); remember(w, "second"); w.webContents.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: "deny" }; });
+        w.on("closed", () => { second = null; }); return;
+      }
       mini = w; mini.setAlwaysOnTop(true, "screen-saver"); // above games in borderless windows
       guard(mini); mini.webContents.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: "deny" }; });
       remember(mini, "mini");
@@ -229,6 +254,8 @@ else {
     if (typeof c.panic === "boolean") { settings.panic = c.panic; setPanicKey(); }
     if (typeof c.snip === "boolean") { settings.snip = c.snip; setSnipKey(); }
     if (typeof c.snipKey === "string" && /^(?:(?:Control\+)?(?:Alt\+)?(?:Shift\+)?F(?:[1-9]|1[01])|(?:Control\+|Alt\+)(?:Alt\+)?(?:Shift\+)?[A-Z0-9])$/.test(c.snipKey)) { settings.snipKey = c.snipKey; setSnipKey(); }
+    if (typeof c.clip === "boolean") { settings.clip = c.clip; watchCopies(); }
+    if (typeof c.mic === "boolean") { settings.mic = c.mic; setMicKey(); }
     if (typeof c.watch === "boolean") { settings.watch = c.watch; look(); }
     if (Array.isArray(c.programs)) { settings.programs = [...new Set(c.programs.filter(p => typeof p === "string").map(p => p.trim().toLowerCase()).filter(p => p && p.length < 80 && !/[\\/:*?"<>|]/.test(p)))].slice(0, 30); look(); }
     if (typeof c.login === "boolean" && process.platform === "win32") app.setLoginItemSettings({ openAtLogin: c.login, args: ["--hidden"] });
@@ -263,14 +290,15 @@ else {
   app.on("window-all-closed", () => app.quit());
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
-    const allowed = (wc, what, url) => isSite(url || wc.getURL()) && ["notifications", "clipboard-sanitized-write", "fullscreen"].includes(what);
-    session.defaultSession.setPermissionRequestHandler((wc, what, done, d) => done(allowed(wc, what, d.requestingUrl)));
-    session.defaultSession.setPermissionCheckHandler((wc, what, origin) => origin.replace(/\/$/, "") === new URL(SITE).origin && ["notifications", "clipboard-sanitized-write", "fullscreen"].includes(what));
+    const allowed = (wc, what, url) => isSite(url || wc.getURL()) && ["notifications", "clipboard-sanitized-write", "fullscreen", "persistent-storage"].includes(what);
+    const sound = (what, types) => what === "media" && settings.mic && Array.isArray(types) && types.length === 1 && types[0] === "audio"; // the microphone, never a camera, and only with mic commands on
+    session.defaultSession.setPermissionRequestHandler((wc, what, done, d) => done(allowed(wc, what, d.requestingUrl) || (win && wc === win.webContents && isSite(d.requestingUrl || wc.getURL()) && sound(what, d.mediaTypes))));
+    session.defaultSession.setPermissionCheckHandler((wc, what, origin, d) => origin.replace(/\/$/, "") === new URL(SITE).origin && (["notifications", "clipboard-sanitized-write", "fullscreen", "persistent-storage"].includes(what) || sound(what, d && d.mediaType ? [d.mediaType] : [])));
     tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 32, height: 32 }));
     tray.on("click", show); drawTray();
     if (process.platform === "win32") app.setUserTasks(GO.map(g => ({ program: process.execPath, arguments: "--go=" + g.replace(" ", "-"), iconPath: process.execPath, iconIndex: 0, title: g[0].toUpperCase() + g.slice(1), description: "Open " + g })));
     createWindow(process.argv.includes("--hidden"));
-    setSnipKey(); tidy(); look(); setInterval(look, 8000);
+    setSnipKey(); setMicKey(); watchCopies(); tidy(); look(); setInterval(look, 8000);
     const g = wants(process.argv); if (g) win.webContents.once("did-finish-load", () => tell("go:" + g));
   });
 }

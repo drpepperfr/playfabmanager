@@ -1,7 +1,7 @@
 // Shows offline.html when a page can't load because there's no internet. Nothing else is stored or changed:
 // pages always come fresh from the site ("no-cache" checks for a new version each time), so updates show up right away.
 // If you edit offline.html, raise the number here so browsers fetch the new one.
-const STORE = "pfm-offline-1", PAGE = "offline.html";
+const STORE = "pfm-offline-2", PAGE = "offline.html";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(STORE).then(c => c.add(new Request(PAGE, { cache: "reload" }))).then(() => self.skipWaiting()));
 });

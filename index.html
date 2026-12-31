@@ -36,7 +36,7 @@ addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); insta
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
+<style id="css">
 /* Look: a control room at night. Black-violet backdrop on a fine grid, one purple glow, lavender for anything you can act on. */
 :root{
   color-scheme:dark;
@@ -281,9 +281,31 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 .rp-card a{grid-column:1/-1;padding:8px;border-radius:8px;background:#2a1d4d;color:var(--ink);text-align:center;text-decoration:none;font-weight:500}.rp-card a+a{margin-top:-4px}.rp-card a:hover{background:#3b2869}
 #icons{width:min(660px,calc(100vw - 24px));max-height:86vh;overflow:auto;margin:auto;padding:24px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}#icons::backdrop{background:rgba(4,2,10,.72)}
 #icons h2{margin:0 0 4px;outline:0}#icons h3{margin:24px 0 2px;font-size:15px;font-weight:500}#icons .actions{margin-top:20px}
-#ic-grid{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px}#ic-grid li{text-align:center;font-size:13.5px;line-height:1.35}
-#ic-grid img,#ic-grid .ic-no{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 8px;border-radius:18px}#ic-grid .ic-no{box-sizing:border-box;background:#000;border:1px solid var(--line);color:var(--mute);font-size:28px;font-weight:500}
-#ic-grid small{display:block;color:var(--mute);font-size:12.5px}#ic-grid .ic-now img{outline:2px solid var(--accent);outline-offset:3px}#ic-off{display:flex;flex-wrap:wrap;gap:0 20px}
+#icons ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px}#icons ul li{text-align:center;font-size:13.5px;line-height:1.35}
+#icons ul img,#icons ul .ic-no{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 8px;border-radius:18px}#icons ul .ic-no{box-sizing:border-box;background:#000;border:1px solid var(--line);color:var(--mute);font-size:28px;font-weight:500}
+#icons ul small{display:block;color:var(--mute);font-size:12.5px}#icons ul .ic-now img{outline:2px solid var(--accent);outline-offset:3px}#ic-off{display:flex;flex-wrap:wrap;gap:0 20px}
+.party{position:fixed;inset:0;width:100vw;height:100vh;z-index:9000;pointer-events:none}
+#year{width:min(460px,calc(100vw - 24px));margin:auto;padding:18px;box-sizing:border-box;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);overflow:hidden auto;max-height:94vh}#year::backdrop{background:rgba(4,2,10,.8)}
+#yr-bars{display:flex;gap:4px;margin-bottom:12px}#yr-bars i{flex:1;height:4px;border-radius:2px;background:var(--line)}#yr-bars i.on{background:var(--accent)}
+#yr-card{--h:265;height:min(480px,62vh);padding:34px 30px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;border-radius:14px;background:radial-gradient(120% 90% at 0 0,hsl(var(--h) 85% 58%),transparent 62%),linear-gradient(200deg,hsl(calc(var(--h) + 24) 70% 34%),hsl(calc(var(--h) - 12) 62% 15%))}
+#yr-card p{margin:0;overflow-wrap:anywhere}#yr-small{font-size:18px;opacity:.88}#yr-card #yr-big{margin:8px 0 14px;font-size:clamp(40px,12vw,58px);font-weight:600;line-height:1.03;letter-spacing:-.04em}#yr-text{font-size:18px;line-height:1.45}
+#yr-card.end{padding:0;height:auto;background:none}#yr-card.end p{display:none}#yr-img{display:block;width:100%;max-height:66vh;object-fit:contain;border-radius:14px}#yr-img.hidden{display:none}
+#yr-share:not(.hidden){display:contents}#yr-note:empty{display:none}
+@media(prefers-reduced-motion:no-preference){#yr-card.go p{animation:yr-in .55s cubic-bezier(.2,.9,.3,1) both}#yr-card.go #yr-big{animation-delay:.14s}#yr-card.go #yr-text{animation-delay:.32s}#yr-card.end.go img{animation:yr-in .6s cubic-bezier(.2,.9,.3,1) both}}
+@keyframes yr-in{from{opacity:0;transform:translateY(26px)}}
+#icons ul button{display:block;width:100%;padding:4px 2px;border:0;background:none;color:inherit;font:inherit;line-height:inherit;border-radius:12px;cursor:pointer}#icons ul button:hover img{filter:brightness(1.12)}#ic-how{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px}#ic-how .actions{margin:0}
+.rp-pic{position:relative;width:72px;height:72px}.rp-pic #rp-v-small{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;border:3px solid #07040f}
+#ladder{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}#ladder-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}#ladder-steps li{padding:3px 10px;border:1px solid var(--line);border-radius:7px;color:var(--mute);font-size:13.5px}#ladder-steps .done{opacity:.55;text-decoration:line-through}#ladder-steps .on{border-color:var(--accent);background:rgba(160,110,255,.16);color:var(--ink)}
+.role,.lvl{display:inline-block;padding:2px 9px;border-radius:7px;font-size:13px;font-weight:500;line-height:1.5}.role{margin-right:6px;background:var(--accent);color:var(--accent-ink)}.lvl{border:1px solid var(--line);color:var(--mute)}.ranks select,.ranks input{width:150px;margin-right:6px;padding:6px 9px}#tm-list .ranks small{margin-top:4px}#mw-role:empty{display:none}.lb .role,.lb .lvl{margin-left:8px;margin-right:0}
+.team-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.team-top>div{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}.team-top .big{margin:4px 0 8px;font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.lv-track{height:7px;margin:0 0 8px;border-radius:4px;background:var(--field);overflow:hidden}.lv-track i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.on-dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#6f658c}.on-dot.on{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}#tm-list small{display:block;color:var(--mute);font-size:13px}#tm-list li>span+span{text-align:right}
+#looks{display:flex;flex-wrap:wrap;gap:10px}#looks label{margin:0;position:relative;cursor:pointer}#looks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#looks i{display:block;width:34px;height:34px;border-radius:50%;border:2px solid transparent;background-clip:padding-box}#looks input:checked+i{outline:2px solid var(--ink);outline-offset:1px}#looks input:focus-visible+i{outline:3px solid var(--accent);outline-offset:2px}
+#tip{margin:22px 0 0;max-width:44ch;color:var(--mute);font-size:15px}#tip::before{content:"Tip: ";color:var(--ink)}#tip button{padding:2px 9px;font-size:13px;white-space:nowrap}.is-live #tip{display:none}.intro-tip{position:absolute;left:20px;right:20px;bottom:7vh;margin:0;text-align:center;color:#d3c9ea;font-size:17px}
+#clip-list:empty{display:none}#clip-list{margin-top:12px}#clip-list small{display:block;color:var(--mute);font-size:13px}#clip-view{width:min(960px,calc(100vw - 24px));margin:auto;padding:16px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}#clip-view video{display:block;width:100%;max-height:70vh;border-radius:8px;background:#000}#clip-view::backdrop{background:rgba(4,2,10,.8)}
+#vo-pop{position:fixed;inset:auto 0 9vh;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);padding:14px 22px;border:1px solid var(--accent);border-radius:14px;background:var(--panel-2);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.5)}#vo-pop i{display:inline-block;width:11px;height:11px;margin-right:12px;border-radius:50%;background:var(--danger)}
+@media(prefers-reduced-motion:no-preference){#vo-pop i{animation:vo-beat 1s ease-in-out infinite alternate}}@keyframes vo-beat{to{transform:scale(.55);opacity:.5}}.vo-list{margin:0;padding-left:20px;line-height:1.7}#cmd-mic{margin-top:10px}#cmd-mic.hidden{display:none}
+.second :is(.hero,#start,#find,#bulk,#player,#names,#activity,#history,#leaderboard,#stats,#about,nav.menu,.wrap>.note:not(#second-note),#ban-page,#all-appeals>.split,.top){display:none!important}.second .shell{padding:0 14px}.second .wrap{padding:14px 0 30px}.second #second-note{font-size:17px}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -388,10 +410,88 @@ summary:hover{color:var(--ink)}
 a{color:var(--accent)}
 .hidden{display:none!important}
 </style>
+<script>
+// --- Colour themes. The page is written in purple; this turns every purple in the styles into the colour you picked and
+// leaves the greens, reds and yellows that mean something alone. Runs before anything is drawn, so nothing flashes.
+var Theme = (function () {
+  var KEY = "pfm_theme_v1", LOOKS = { purple: null, pink: [322, 1], red: [354, .95], orange: [22, 1], green: [150, .8], teal: [184, .9], blue: [216, 1], gray: [250, .1] };
+  var css = document.getElementById("css"), plain = css.textContent, now = "purple";
+  function turn(r, g, b) {
+    var look = LOOKS[now]; if (!look) return [r, g, b];
+    r /= 255; g /= 255; b /= 255; var hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo, l = (hi + lo) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    if (!d) return [r * 255, g * 255, b * 255];
+    var h = 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4); if (h < 238 || h > 292) return [r * 255, g * 255, b * 255];
+    h = (look[0] + (h - 262) * .6 + 360) % 360; s = Math.min(1, s * look[1]); if (l > .18 && l < .62 && h > 15 && h < 195) l *= .78; // these look brighter than purple does
+    var a = s * Math.min(l, 1 - l), f = function (n) { var k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)];
+  }
+  var two = function (n) { return ("0" + Math.round(n).toString(16)).slice(-2); };
+  function tint(text) {
+    if (!LOOKS[now]) return text;
+    return text.replace(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b/gi, function (m, x) { if (x.length === 3) x = x.replace(/./g, "$&$&"); var c = turn(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)); return "#" + c.map(two).join("") + x.slice(6); })
+      .replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g, function (m, r, g, b) { return m.slice(0, m.indexOf("(") + 1) + turn(+r, +g, +b).map(Math.round).join(","); });
+  }
+  function set(name, keep) { now = Object.prototype.hasOwnProperty.call(LOOKS, name) ? name : "purple"; css.textContent = tint(plain); if (keep) try { localStorage.setItem(KEY, now); } catch (e) {} }
+  try { var saved = localStorage.getItem(KEY); if (saved && saved !== "purple") set(saved); } catch (e) {}
+  return { set: set, tint: tint, now: function () { return now; }, names: Object.keys(LOOKS), KEY: KEY };
+})();
+var TIPS = [
+  "Press Ctrl and K to do almost anything by typing.",
+  "Paste a player ID anywhere on the page to open them.",
+  "Drop a screenshot on the page to find the player in it.",
+  "Right-click a player, item, ban or appeal for quick actions.",
+  "Press Copy ban on one player to use the same ban on another.",
+  "Your panic key covers the whole page. Press it again to come back.",
+  "Hover over a player's name to see their bans and strikes.",
+  "Strikes can expire by themselves. Set how long on any player.",
+  "Save item bundles once, then give the whole set in one hold.",
+  "Undo last bulk ban lifts only the bans that run made.",
+  "Turn on the ban lookup page so players can see why they're banned.",
+  "You can ask a player a question before you decide their appeal.",
+  "Alt accounts you link get banned together with one hold.",
+  "Make a case file to share everything about a player as one picture.",
+  "Your title ID is never in your appeals link.",
+  "The name checker spots tricks like numbers instead of letters.",
+  "Download a backup every couple of weeks, just in case.",
+  "Scan a QR code to keep your phone and PC the same.",
+  "Streamer mode hides IDs, emails and names while you're live.",
+  "The ban ladder suggests how long the next ban should be.",
+  "Send your mods a team code and everyone's points count together.",
+  "Go back in time under Your devices if something gets messed up.",
+  "Never share your secret key, not even with someone you trust.",
+  "Lost your internet? Try poking the PF logo."
+];
+var nextTip = function () { var i = Math.floor(Math.random() * TIPS.length); try { i = (Number(localStorage.getItem("pfm_tip_v1")) || 0) % TIPS.length; localStorage.setItem("pfm_tip_v1", String(i + 1)); } catch (e) {} return TIPS[i]; };
+var TIP = nextTip();
+if (/[?&]win=appeals(&|$)/.test(location.search) && window.opener) document.documentElement.classList.add("second");
+</script>
 <script type="application/json" id="updates">
 {
- "build": 2026122901,
+ "build": 2026123002,
  "updates": [
+  {
+   "id": 22,
+   "date": "2026-12-30",
+   "title": "The big one: mod team, themes, mic commands",
+   "items": [
+    "Mod team: mod of the week, levels, a shift clock, bans to look over and a weekly report to Discord. Pick a role for each mod, and send them a team code so everyone counts together.",
+    "A ban ladder suggests how long the next ban should be, and denied players can have to wait before they appeal again.",
+    "Give something to everyone who played today, and find who has a certain item.",
+    "Pick a color for the whole site, keep video clips with a player, and open appeals in a second window.",
+    "Mic commands: say \"find\" and a player's name. It works on your device, so no sound is sent anywhere.",
+    "Windows app 1.4: copy a player ID anywhere to see who it is, and add a small badge to your Discord status."
+   ]
+  },
+  {
+   "id": 21,
+   "date": "2026-12-30",
+   "title": "Your year in review",
+   "items": [
+    "See your 2026 in review, with a picture you can post. The button is at the top once you connect.",
+    "Pick any icon you've unlocked for your Discord status, or leave it on automatic.",
+    "Every icon has a shiny version now, and they all move.",
+    "Confetti when you clear your last appeal."
+   ]
+  },
   {
    "id": 20,
    "date": "2026-12-28",
@@ -617,6 +717,7 @@ var Intro = (function () {
     video.addEventListener("ended", end); video.addEventListener("error", end);
     video.addEventListener("playing", function () { clearTimeout(late); late = setTimeout(end, 4000); });
     video.src = "app-intro.webm"; box.appendChild(video);
+    var line = document.createElement("p"); line.className = "intro-tip"; line.textContent = TIP; box.appendChild(line);
     var v = video, go = v.play();
     if (go) go.catch(function () { if (v !== video) return; v.muted = true; v.play().catch(end); }); // sound may be blocked until the first click
     late = setTimeout(end, 2500);
@@ -654,7 +755,7 @@ var Intro = (function () {
     <button type="button" data-go="all-appeals">Appeals<span id="appeal-badge" class="badge-n hidden"></span></button>
     <button type="button" data-go="activity">Activity</button>
     <button type="button" data-go="history">History</button>
-    <button type="button" data-go="leaderboard">Leaderboard</button>
+    <button type="button" data-go="leaderboard">Mod team</button>
     <button type="button" data-go="stats">Site stats</button>
   </div>
   <button type="button" id="cmd-open" class="ghost" aria-label="Command bar" title="Command bar (Ctrl K)"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg></button>
@@ -685,10 +786,22 @@ var Intro = (function () {
   <div id="pair-icon"><p class="note">Using the icon on your Home Screen? Press Copy code, open the app from its icon, then paste it under Your devices, I have a code.</p><div class="actions"><button type="button" id="pair-copy" class="ghost">Copy code</button></div></div>
   <div class="actions"><button type="button" id="pair-yes">Connect</button><button type="button" id="pair-no" class="ghost">Not now</button></div>
 </dialog>
+<dialog id="clip-view" aria-label="Clip from notes"><video id="clip-video" controls playsinline></video><p class="note" id="clip-note" role="status"></p><div class="actions"><button type="button" id="clip-save">Save clip</button><button type="button" id="clip-del" class="danger ghost">Delete</button><button type="button" id="clip-close" class="ghost">Close</button></div></dialog>
+<div id="vo-pop" popover="manual" role="status"><i aria-hidden="true"></i><span id="vo-live"></span></div>
+<dialog id="year" aria-label="Your year in review">
+  <div id="yr-bars" aria-hidden="true"></div>
+  <div id="yr-card"><p id="yr-small"></p><p id="yr-big"></p><p id="yr-text"></p><img id="yr-img" class="hidden" alt="Your year in review as a picture"></div>
+  <p class="note" id="yr-note" role="status"></p>
+  <div class="actions"><button type="button" id="yr-back" class="ghost">Back</button><button type="button" id="yr-next">Next</button><span id="yr-share" class="hidden"><button type="button" id="yr-save">Save picture</button><button type="button" id="yr-copy" class="ghost">Copy picture</button></span><button type="button" id="yr-close" class="ghost">Close</button></div>
+</dialog>
 <dialog id="icons" aria-labelledby="ic-h">
   <h2 id="ic-h" tabindex="-1">Icon collection</h2>
   <p class="note" id="ic-count"></p>
+  <div id="ic-how"><span id="ic-mode"></span><div class="actions"><button type="button" id="ic-auto" class="ghost">Back to automatic</button></div></div>
   <ul id="ic-grid"></ul>
+  <h3>Shiny</h3>
+  <p class="note">Each day there's a 1 in 30 chance that your icon turns shiny.</p>
+  <ul id="ic-shiny"></ul>
   <h3>Holidays</h3>
   <p class="note">Untick any you don't want on your status.</p>
   <div id="ic-off"></div>
@@ -716,6 +829,7 @@ var Intro = (function () {
 </dialog>
 <dialog id="cmd" aria-label="Command bar">
   <input id="cmd-in" class="mono" role="combobox" aria-expanded="false" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Type a command" autocomplete="off" spellcheck="false" placeholder="ban NightOwl 7d speed hacks">
+  <button type="button" id="cmd-mic" class="ghost hidden">Talk instead</button>
   <div id="cmd-list" role="listbox" aria-label="Suggestions"></div>
   <p class="note" id="cmd-note" role="status"></p>
   <div id="cmd-plan" class="hidden"><strong id="cmd-title"></strong><dl class="facts" id="cmd-facts"></dl><button type="button" id="cmd-go">Hold to confirm</button></div>
@@ -725,7 +839,8 @@ var Intro = (function () {
   <header class="hero">
     <h1>PlayFab Manager</h1>
     <p class="sub">Look up players, handle bans, hand out items and wipe accounts. Your secret key is only ever sent to PlayFab.</p>
-    <div class="hero-actions"><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="upd-open" class="hidden" aria-expanded="false">Update ready</button><a id="discord-join" href="https://discord.gg/t3rquXvPMg" target="_blank" rel="noopener noreferrer">Join our Discord</a><a id="get-exe" class="hidden" href="https://github.com/DrPepperFr/playfabmanager/releases/latest/download/PlayFab-Manager-Setup.exe">Download for Windows</a><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
+    <div class="hero-actions"><button type="button" id="yr-open" class="hidden"></button><button type="button" id="news-open" class="ghost">What's new</button><button type="button" id="upd-open" class="hidden" aria-expanded="false">Update ready</button><a id="discord-join" href="https://discord.gg/t3rquXvPMg" target="_blank" rel="noopener noreferrer">Join our Discord</a><a id="get-exe" class="hidden" href="https://github.com/DrPepperFr/playfabmanager/releases/latest/download/PlayFab-Manager-Setup.exe">Download for Windows</a><button type="button" id="app-install" class="ghost hidden">Install as an app</button></div>
+    <p id="tip"><span id="tip-text"></span> <button type="button" id="tip-next" class="ghost">Another tip</button></p>
   </header>
 
   <section id="start" aria-labelledby="c-h">
@@ -752,20 +867,23 @@ var Intro = (function () {
     </div>
     <div class="card" id="screen" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h2>Streaming and effects</h2></div>
-      <label class="tick" style="margin-top:0"><input type="checkbox" id="st-on">Streamer mode: hide IDs, emails, links and your title ID</label>
+      <p style="margin:0 0 8px">Color</p><div id="looks" role="radiogroup" aria-label="Color"></div>
+      <label class="tick" style="margin-top:16px"><input type="checkbox" id="st-on">Streamer mode: hide IDs, emails, links and your title ID</label>
       <label class="tick"><input type="checkbox" id="st-names">Hide player names too</label>
       <p style="margin:16px 0 0">Panic key: <strong id="pk-name" style="font-weight:500"></strong>. It covers the whole page until you press it again.</p>
       <div class="actions"><button type="button" id="pk-change" class="ghost">Change key</button><button type="button" id="pk-try" class="ghost">Cover now</button></div>
       <p class="note" id="pk-note" role="status"></p>
       <label for="fx-ban" style="margin-top:14px">When you ban someone</label>
       <div class="row" style="grid-template-columns:minmax(0,240px) auto;justify-content:start"><select id="fx-ban"><option value="hammer">Hammer slam</option><option value="crack">Screen crack</option><option value="stamp">Stamp</option><option value="off">No animation</option></select><button type="button" id="fx-try" class="ghost">Preview</button></div>
-      <label class="tick" style="margin-top:16px"><input type="checkbox" id="intro-on">Play the 3D logo when the app starts</label>
+      <label class="tick" style="margin-top:16px"><input type="checkbox" id="party-on">Confetti when I clear my last appeal</label>
+      <label class="tick"><input type="checkbox" id="intro-on">Play the 3D logo when the app starts</label>
       <div class="actions"><button type="button" id="intro-try" class="ghost">Preview logo</button></div>
     </div>
     <div class="card hidden" id="desk" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><h2>Windows app</h2></div>
       <label class="tick" style="margin-top:0"><input type="checkbox" id="dk-keep">Keep running by the clock when I close the window</label>
       <label class="tick"><input type="checkbox" id="dk-pop">Pop up when a new appeal comes in</label>
+      <label class="tick hidden" id="dk-clip-wrap"><input type="checkbox" id="dk-clip">Pop up who it is when I copy a player ID in another program</label>
       <label class="tick"><input type="checkbox" id="dk-panic">Panic key works in games and other programs</label>
       <p class="note" id="dk-panic-note" style="margin:6px 0 0"></p>
       <label class="tick"><input type="checkbox" id="dk-login">Start with my PC</label>
@@ -784,14 +902,26 @@ var Intro = (function () {
             <p class="note" id="rp-nums-note" role="status" style="margin:6px 0 0"></p>
             <div class="actions hidden" id="rp-setup-wrap" style="margin-top:8px"><button type="button" id="rp-setup" class="ghost">Set up counting</button></div>
             <p style="margin:16px 0 8px;font-weight:500">What other people see</p>
-            <div class="rp-card"><img id="rp-v-pic" src="app-icon-192.png" alt="" width="72" height="72"><div><strong>PlayFab Manager</strong><span id="rp-v-details"></span><span id="rp-v-state"></span><span id="rp-v-time"></span></div><a id="rp-v-b1" target="_blank" rel="noopener noreferrer"></a><a id="rp-v-b2" target="_blank" rel="noopener noreferrer"></a></div>
+            <div class="rp-card"><div class="rp-pic"><img id="rp-v-pic" src="app-icon-192.png" alt="" width="72" height="72"><img id="rp-v-small" class="hidden" alt=""></div><div><strong>PlayFab Manager</strong><span id="rp-v-details"></span><span id="rp-v-state"></span><span id="rp-v-time"></span></div><a id="rp-v-b1" target="_blank" rel="noopener noreferrer"></a><a id="rp-v-b2" target="_blank" rel="noopener noreferrer"></a></div>
             <p class="note" style="margin-top:8px">Discord hides the two buttons from you, but everyone else gets them.</p>
-            <div class="actions" style="margin-top:12px"><button type="button" id="ic-open" class="ghost">Icon collection</button></div>
+            <label class="tick"><input type="checkbox" id="ic-move">Moving icons</label>
+            <div id="ic-badge-wrap" class="hidden" style="max-width:260px"><label for="ic-badge" style="margin-top:12px">Small badge in the corner</label><select id="ic-badge"><option value="">None</option><option value="owner">Owner</option><option value="dev">Developer</option><option value="mod">Mod</option><option value="helper">Helper</option></select></div>
+            <div class="actions" style="margin-top:14px"><button type="button" id="ic-open" class="ghost">Icon collection</button></div>
           </div></div>
         <div class="actions" style="margin-top:20px"><button type="button" id="dk-update">Check for updates</button></div>
         <p class="note" id="dk-update-note" role="status"></p>
       </div>
       <p class="note" id="dk-version"></p>
+    </div>
+    <div class="card" id="voice-card" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><h2>Mic commands</h2></div>
+      <label class="tick" style="margin-top:0"><input type="checkbox" id="vo-on">Turn on mic commands</label>
+      <p class="note" style="margin:6px 0 0">Downloads 45 MB the first time. Your voice is read on this device and never sent anywhere.</p>
+      <div id="vo-more" class="hidden"><p style="margin:14px 0 6px">Press <span class="mono" id="vo-key">Ctrl + Shift + K</span>, then say something like:</p>
+        <ul class="vo-list"><li>“Find NightOwl”</li><li>“Open appeals”</li><li>“Ban NightOwl for seven days”</li><li>“Streamer mode”</li><li>“Cover the screen”</li></ul>
+        <p class="note">It knows players you've looked up or handled before. A ban, unban or strike only fills in the command bar, so nothing happens until you hold the button.</p>
+        <div class="actions"><button type="button" id="vo-talk">Talk</button></div></div>
+      <p class="note" id="vo-note" role="status"></p>
     </div>
     <div class="card" id="devices" style="margin:18px 0 0">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="1.5"/><path d="M6 19h6M9 15v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg><h2>Your devices</h2></div>
@@ -864,8 +994,10 @@ var Intro = (function () {
     <p class="note" style="margin-top:0">Apply one action to many players at once. Paste PlayFab IDs below, one per line, or upload a text/CSV file (first column is used). Runs one player at a time with a short pause between each, so a few hundred IDs will take a few minutes.</p>
     <div class="row">
       <div style="grid-column:span 2"><label for="bulk-ids">PlayFab IDs (one per line)</label><textarea id="bulk-ids" rows="5" class="mono" style="resize:vertical" placeholder="8A3F21C9D0B4E7A1&#10;11223344AABBCCDD"></textarea></div>
-      <div><label for="bulk-file">Or upload a file</label><input id="bulk-file" type="file" accept=".csv,.txt"></div>
+      <div><label for="bulk-file">Or upload a file</label><input id="bulk-file" type="file" accept=".csv,.txt,.tsv,.gz"></div>
     </div>
+    <div class="actions" style="margin-top:12px"><button type="button" id="today-add" class="ghost">Add everyone who played today</button><button type="button" id="today-make" class="hidden">Add the group</button><button type="button" id="today-stop" class="ghost hidden">Stop</button></div>
+    <p class="note" id="today-note" role="status"></p><div id="today-links" class="actions"></div>
     <div class="row" style="margin-top:12px">
       <div><label for="bulk-action">Action</label>
         <select id="bulk-action">
@@ -905,6 +1037,13 @@ var Intro = (function () {
     <p class="note" id="bulk-summary"></p>
     <div class="scroll"><table><thead><tr><th>PlayFab ID</th><th>Status</th><th>Detail</th></tr></thead><tbody id="bulk-results"></tbody></table></div>
     <div class="actions hidden" id="bulk-dl-wrap"><button id="bulk-dl-csv" class="ghost">Download results CSV</button></div>
+    <div class="card" id="item-finder" style="margin-top:20px">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M11 8.500v5M8.500 11h5"/></svg><h2>Find who has an item</h2></div>
+      <div class="row" style="grid-template-columns:minmax(0,320px)"><div><label for="if-item">Item name or ID</label><input id="if-item" list="if-items" autocomplete="off"><datalist id="if-items"></datalist></div></div>
+      <div class="actions"><button type="button" id="if-all">Check every player</button><button type="button" id="if-known" class="ghost">Check players I know</button><button type="button" id="if-stop" class="ghost hidden">Stop</button></div>
+      <p class="note" id="if-note" role="status">Every player is checked one at a time, so 1,000 players take about 5 minutes. Keep this open.</p><div id="if-links" class="actions"></div>
+      <div id="if-found" class="hidden"><div class="actions" style="align-items:center;margin:12px 0 4px"><strong id="if-count" style="font-weight:500"></strong><button type="button" id="if-bulk" class="ghost">Put them in the bulk list</button></div><ul class="dev-list" id="if-list"></ul><div class="actions hidden" id="if-pages" style="align-items:center"><button type="button" id="if-prev" class="ghost">Previous</button><span class="note" id="if-page" style="margin:0"></span><button type="button" id="if-next" class="ghost">Next</button></div></div>
+    </div>
   </section>
 
   <section id="player" class="hidden" aria-labelledby="p-h">
@@ -935,9 +1074,10 @@ var Intro = (function () {
     <div class="card">
       <div class="sec-head" style="margin-bottom:8px"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5Z"/><path d="M16 4v4h4"/></svg><h2 style="margin-bottom:0">Private mod notes</h2></div>
       <textarea id="mod-notes" rows="3" style="resize:vertical" placeholder="Only visible to you, on this browser — known alts, past warnings, context for next time you look this player up..."></textarea>
-      <div class="actions"><button id="save-note" class="ghost">Save note</button><button type="button" id="pic-add" class="ghost">Add picture</button><input type="file" id="pic-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" aria-label="Picture for notes"><span class="note" id="note-saved" style="margin:0"></span></div>
+      <div class="actions"><button id="save-note" class="ghost">Save note</button><button type="button" id="pic-add" class="ghost">Add picture</button><input type="file" id="pic-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" aria-label="Picture for notes"><button type="button" id="clip-add" class="ghost">Add clip</button><input type="file" id="clip-file" accept="video/*,.mkv" class="hidden" aria-label="Video for notes"><span class="note" id="note-saved" style="margin:0"></span></div>
       <div id="note-pics"></div>
-      <p class="note">You can also paste a picture with Ctrl+V. Pictures stay in this browser and aren't in your backup file.</p>
+      <ul class="dev-list" id="clip-list"></ul>
+      <p class="note">You can also paste a picture with Ctrl+V. Pictures and clips stay in this browser and aren't in your backup file. Clips can be up to 300 MB.</p>
     </div>
 
     <div class="split">
@@ -959,6 +1099,8 @@ var Intro = (function () {
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
         <div class="actions hidden" id="ban-paste-wrap" style="margin:0 0 12px"><button type="button" id="ban-paste" class="ghost"></button></div>
+        <div id="ladder" class="hidden"><ol id="ladder-steps"></ol><p class="note" id="ladder-text" style="margin:8px 0 0"></p><div class="actions" style="margin:8px 0 0"><button type="button" id="ladder-use" class="ghost">Use this length</button></div>
+          <details style="margin-top:8px"><summary>Change the ladder</summary><label for="ladder-set" style="margin-top:8px">Days for each ban, with commas</label><input id="ladder-set" maxlength="80" autocomplete="off"><p class="note" id="ladder-note" role="status">It counts every ban PlayFab has for them, even lifted ones.</p></details></div>
         <label for="reason-preset">Reason</label>
         <select id="reason-preset" style="margin-bottom:8px">
           <option value="">— pick a preset, or type your own below —</option>
@@ -1103,6 +1245,7 @@ var Intro = (function () {
     </div>
   </section>
 
+  <p id="second-note" class="note hidden" role="status"></p>
   <section id="all-appeals" class="hidden" aria-labelledby="aa-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg><h2 id="aa-h">All appeals</h2></div>
     <div class="split" style="margin-bottom:18px">
@@ -1117,12 +1260,14 @@ var Intro = (function () {
           <label for="pause-msg">Message while paused (optional)</label><input id="pause-msg" maxlength="300" autocomplete="off" placeholder="Back on Monday">
           <div class="actions"><button type="button" id="pause-toggle" class="ghost"></button></div>
           <p class="note" id="pause-note" role="status"></p>
+          <label for="cool-days" style="margin-top:14px">After a denied appeal, players wait</label><select id="cool-days"><option value="0">No wait</option><option value="3">3 days</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>
+          <p class="note">New ones sent too soon close by themselves, and the player sees when they can try again.</p>
         </div>
       </div>
       <div>
         <div class="sec-head"><h2>New appeals</h2></div>
         <p style="margin:0">Appeals sent through your link show up below on their own. If this site is closed, they wait for you, usually for a few weeks.</p>
-        <div class="actions"><button type="button" id="aa-refresh" class="ghost">Check now</button></div>
+        <div class="actions"><button type="button" id="aa-refresh" class="ghost">Check now</button><button type="button" id="aa-window" class="ghost">Open appeals in their own window</button></div>
         <p class="note" id="aa-status" role="status"></p>
         <details style="margin-top:14px"><summary>Add an appeal by hand</summary>
           <label for="aa-paste" style="margin-top:12px">Paste appeal links a player sent you</label><textarea id="aa-paste" class="mono" rows="3" style="resize:vertical"></textarea>
@@ -1178,16 +1323,38 @@ var Intro = (function () {
     </div>
     <p class="note" id="hist-summary" style="margin-bottom:8px"></p>
     <div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr><th>When</th><th>Action</th><th>Player</th><th>Detail</th><th>Proof</th><th>By</th></tr></thead><tbody id="hist-rows"></tbody></table></div>
-    <div class="actions"><button type="button" id="hist-more" class="ghost hidden">Show more</button><button type="button" id="hist-csv" class="ghost">Download CSV</button><button type="button" id="hist-clear" class="danger ghost">Hold to clear history</button></div>
+    <div class="actions"><button type="button" id="hist-more" class="ghost hidden">Show more</button><button type="button" id="yr-hist" class="ghost">Your year in review</button><button type="button" id="hist-csv" class="ghost">Download CSV</button><button type="button" id="hist-clear" class="danger ghost">Hold to clear history</button></div>
     <p class="note">Saved in this browser only, for this title. Keeps the latest 5,000 actions made with this page.</p>
   </section>
 
   <section id="leaderboard" class="hidden" aria-labelledby="lb-h">
-    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 14v4M8 20.5h8"/></svg><h2 id="lb-h">Mod leaderboard</h2></div>
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 14v4M8 20.5h8"/></svg><h2 id="lb-h">Mod team</h2></div>
+    <div class="team-top">
+      <div><p class="note" style="margin:0">Mod of the week</p><p class="big" id="mw-name"></p><p id="mw-role" style="margin:0 0 8px"></p><p class="note" id="mw-text" style="margin:0"></p></div>
+      <div><p class="note" style="margin:0">Your level</p><p class="big" id="lv-name"></p><div class="lv-track"><i id="lv-bar"></i></div><p class="note" id="lv-text" style="margin:0"></p></div>
+      <div><p class="note" style="margin:0">Your shift</p><p style="margin:8px 0 10px"><span id="sh-now" class="status"></span></p><div class="actions" style="margin:0 0 8px"><button type="button" id="sh-go"></button></div><p class="note" id="sh-week" style="margin:0"></p></div>
+    </div>
+    <div class="split" style="margin:18px 0">
+      <div>
+        <div class="sec-head"><h2>Your team</h2></div>
+        <ul class="dev-list" id="tm-list"></ul>
+        <div class="actions"><button type="button" id="tm-roles" class="ghost hidden">Pick roles</button><button type="button" id="tm-make">Make a team code</button><button type="button" id="tm-have" class="ghost">I have a code</button><button type="button" id="tm-copy" class="ghost hidden">Copy team code</button><button type="button" id="tm-leave" class="ghost hidden">Leave team</button></div>
+        <div id="tm-enter" class="hidden" style="margin-top:12px"><label for="tm-code">Team code</label><input id="tm-code" class="mono" autocomplete="off" spellcheck="false" placeholder="PFTEAM-"><div class="actions"><button type="button" id="tm-join">Join</button></div></div>
+        <p class="note" id="tm-note" role="status"></p>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><label class="tick" style="margin-top:0"><input type="checkbox" id="rp-week">Send a weekly report to Discord</label><p class="note" id="rw-note" role="status" style="margin:6px 0 0"></p><div class="actions"><button type="button" id="rw-now" class="ghost">Send this week so far</button></div></div>
+      </div>
+      <div>
+        <div class="sec-head"><h2>Ban review</h2></div>
+        <div class="actions" style="margin:0 0 4px;align-items:center"><span id="rv-count"></span><button type="button" id="rv-all" class="ghost hidden">All look good</button></div>
+        <div id="rv-list"></div>
+        <div class="actions hidden" id="rv-pages" style="align-items:center"><button type="button" id="rv-prev" class="ghost">Previous</button><span class="note" id="rv-page" style="margin:0"></span><button type="button" id="rv-next" class="ghost">Next</button></div>
+      </div>
+    </div>
+    <div class="sec-head"><h2>Leaderboard</h2></div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="lb-days">Period</label>
       <select id="lb-days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></div></div>
     <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th><th>Appeals</th><th>Name resets</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
-    <p class="note">Counts actions saved in this browser's history, by the name set under Connect. Mods using other computers have their own separate board.</p>
+    <p class="note">This table counts actions saved in this browser's history, by the name set under Connect. Points: 3 for a ban or for denying or shortening an appeal, 2 for an unban or strike, 1 for a gift, revoke or name reset. Bulk actions don't give points.</p>
   </section>
 
   <section id="stats" aria-labelledby="stats-h">
@@ -1217,6 +1384,7 @@ var Intro = (function () {
 </div>
 
 <script>
+const SECOND = document.documentElement.classList.contains("second"); // appeals in their own window (see "Second window")
 const S = { title: "", key: "", pid: null, inv: [], info: null, bans: [], altBans: {}, purchases: [], catalog: [], lastGrant: null, bulkResults: [], entityToken: null, entityTokenExpiry: 0 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1659,7 +1827,7 @@ $("connect").onclick = () => run("Connect", async () => {
   renderTagged();
   fillEvaderNames();
   Streamer.learnTitle(); renderBulkUndo(); BanFx.load(); setTimeout(openWanted, 60);
-  renderBackup();
+  renderBackup(); Year.button(); if (!SECOND) Team.connected();
   renderBundles();
   renderNameSettings();
   loadCatalog();
@@ -1775,7 +1943,7 @@ function renderHistory() {
     || `<tr><td colspan="6" style="color:var(--mute)">${getHistory(S.title).length ? "Nothing matches these filters." : "No actions yet. Bans, grants, revokes and wipes will show up here."}</td></tr>`;
   $("hist-more").classList.toggle("hidden", list.length <= histShown);
   renderPlayerHistory();
-  renderLeaderboard();
+  renderLeaderboard(); Team.draw();
 }
 
 function renderPlayerHistory() {
@@ -2134,7 +2302,7 @@ async function unlockAppeal(text, own) {
 const relaySeen = new Set();
 let relayBusy = false;
 async function checkForAppeals() {
-  if (!S.title || relayBusy) return;
+  if (!S.title || relayBusy || SECOND) return; // the main window does the checking, and saved changes show up here by themselves
   relayBusy = true;
   const title = S.title;
   try {
@@ -2285,7 +2453,7 @@ async function sendPause() {
   try {
     const { kty, crv, x, y, d } = own.priv, utf8 = s => new TextEncoder().encode(s);
     const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y, d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t, own.lookup ? 1 : 0])));
+    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t, own.lookup ? 1 : 0, own.cool || 0])));
     const text = "c1." + body + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8("pfm control v1 " + body)));
     const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm control " + own.tag)))].map(b => b.toString(16).padStart(2, "0")).join("");
     const event = await Relay.signedEvent(text, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
@@ -2307,7 +2475,7 @@ function renderPause() {
   $("pause-state").textContent = on ? "Appeals are paused" : "Appeals are open";
   $("pause-toggle").textContent = on ? "Open appeals" : "Pause appeals";
   $("pause-toggle").disabled = !own.priv;
-  $("pause-msg").disabled = on;
+  $("pause-msg").disabled = on; Cooldown.draw();
   if (document.activeElement !== $("pause-msg")) $("pause-msg").value = (p && p.msg) || "";
   $("pause-note").textContent = p && !p.sent ? "Updating your appeals page…" : on ? "Players see that appeals are paused. To change the message, open appeals first." : "";
 }
@@ -2488,20 +2656,23 @@ function appealTag() {
 const titleForTag = tag => (Object.entries(readStore(TAGS_KEY, {})).find(([, v]) => v.tag === tag) || [])[0];
 
 // auto: arrived from the form by itself, so skip deleted ones and stop one player ID from flooding the list.
-function fileAppeals(found, auto = false) {
+function fileAppeals(found, auto = false, wait = auto) {
   const mine = S.title.toUpperCase(), list = getAppeals(S.title), have = new Set(list.map(a => a.id)), other = [];
   const gone = new Set(auto ? readStore(goneKey(S.title), []) : []);
-  let added = 0, repeat = 0; const fresh = [];
+  let added = 0, repeat = 0, early = 0; const fresh = [];
   for (const a of found) {
     const owner = a.tag && titleForTag(a.tag);
     if (owner && owner !== mine) { other.push(a); continue; }
     if (have.has(a.id)) { repeat++; continue; }
     if (auto && (gone.has(a.id) || list.filter(x => x.status === "open" && x.pid === a.pid).length >= 3)) continue;
+    const back = wait ? Cooldown.until(list, a.pid) : 0;
+    if (back > Date.now()) { have.add(a.id); list.push({ ...a, status: "closed", reply: Cooldown.words(back), decided: Date.now(), early: true }); early++; continue; }
     have.add(a.id); list.push(a); added++; fresh.push(a);
   }
   // When the list is full, the oldest decided appeals make room first.
   while (list.length > APPEAL_MAX) { const old = list.findIndex(a => a.status !== "open"); list.splice(old < 0 ? 0 : old, 1); }
-  if (added) writeStore(appealsKey(S.title), list);
+  if (added || early) writeStore(appealsKey(S.title), list);
+  if (early) log("Closed " + plural(early, "appeal") + " sent too soon after being denied", "warn");
   return { added, repeat, other, fresh };
 }
 function reportFiled({ added, repeat, other }) {
@@ -2526,7 +2697,7 @@ function renderBar() {
   const text = lost ? "No internet" : bulk ? "Bulk action running" + (count ? ", " + count : "") : S.title || "Not connected";
   if ($("tb-title").dataset.now !== text + stream) { $("tb-title").dataset.now = text + stream; $("tb-title").textContent = text; }
   // Windows colours its own buttons from this, so they match the bar.
-  if (root.classList.contains("app")) document.querySelector('meta[name="theme-color"]').content = bulk ? "#991b1b" : stream ? "#a16207" : "#4c1d95";
+  if (root.classList.contains("app")) document.querySelector('meta[name="theme-color"]').content = bulk ? "#991b1b" : stream ? "#a16207" : Theme.tint("#4c1d95");
   if (Desk) Desk.bar(bulk, stream);
 }
 function renderWaiting() {
@@ -2539,7 +2710,7 @@ function renderWaiting() {
 function emptyInbox() {
   const inbox = readStore(INBOX_KEY, []);
   if (S.title && inbox.length) {
-    try { const result = fileAppeals(inbox); writeStore(INBOX_KEY, result.other); reportFiled(result); }
+    try { const result = fileAppeals(inbox, false, true); writeStore(INBOX_KEY, result.other); reportFiled(result); }
     catch (e) { log("Couldn't save appeals: " + e.message, "bad"); }
   }
   renderWaiting();
@@ -2600,6 +2771,7 @@ function decideAppeals(match, status, reply = "", until = 0) {
   catch (e) { log("The decision went through, but the appeals list couldn't be saved: " + e.message, "bad"); }
   $("appeal-reply").value = "";
   log("Appeal moved to Decided", "ok");
+  if (!list.some(a => a.status === "open")) Party.play();
   renderAppealsTab(); renderSentAppeal();
   tellPlayers();
 }
@@ -2662,7 +2834,8 @@ function renderLeaderboard() {
     mods.set(key, m);
   });
   const list = [...mods.values()].sort((a, b) => b.total - a.total), top = list.length ? list[0].total : 0;
-  $("lb-rows").innerHTML = list.map(m => `<tr><td>${1 + list.filter(o => o.total > m.total).length}</td><td>${esc(m.name)}<span class="bar" style="width:${Math.max(3, m.total / top * 100)}%"></span></td><td>${m.total.toLocaleString()}</td>` +
+  const roles = new Map(list.map(m => [m.name, Team.badge(m.name === "No name set" ? "" : m.name)]));
+  $("lb-rows").innerHTML = list.map(m => `<tr><td>${1 + list.filter(o => o.total > m.total).length}</td><td>${esc(m.name)}${roles.get(m.name) || ""}<span class="bar" style="width:${Math.max(3, m.total / top * 100)}%"></span></td><td>${m.total.toLocaleString()}</td>` +
     LB_COLUMNS.map(c => `<td>${c.reduce((n, t) => n + (m.types[t] || 0), 0).toLocaleString()}</td>`).join("") + "</tr>").join("")
     || `<tr><td colspan="10" style="color:var(--mute)">No actions in this period yet.</td></tr>`;
 }
@@ -2678,8 +2851,8 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); hidePeek(true); resetNameCheck();
-  leaveViewing(); Ctx.close(); Say.close(); banCopy = null; clearPics();
+  Finder.reset(); closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); hidePeek(true); resetNameCheck();
+  leaveViewing(); Ctx.close(); Say.close(); banCopy = null; clearPics(); Clips.clear();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
   S.pid = null; S.info = null; S.lastGrant = null; S.entityToken = null;
@@ -2704,7 +2877,7 @@ let lastActivity = Date.now();
   window.addEventListener(evt, () => { lastActivity = Date.now(); }, { passive: true })
 );
 setInterval(() => {
-  if (S.key && Date.now() - lastActivity > INACTIVITY_LIMIT_MS) {
+  if (S.key && !SECOND && Date.now() - lastActivity > INACTIVITY_LIMIT_MS) {
     disconnectAll("Auto-locked after 10 minutes of inactivity. Reconnect to continue.");
     log("Auto-locked after 10 minutes of inactivity", "warn");
   }
@@ -3408,30 +3581,10 @@ $("nc-list").onclick = () => nameJob(async title => {
   await scanNames(title, players);
 });
 $("nc-all").onclick = () => nameJob(async title => {
-  const all = ((await api("/Admin/GetAllSegments")).Segments || []).find(s => /^all players$/i.test((s.Name || "").trim()));
+  const all = await findGroup("All Players");
   if (!all) throw new Error("Your title has no segment called All Players. In Game Manager, make one with no filters, or use your own list here.");
-  stillScanning(title);
-  const { ExportId } = await api("/Admin/ExportPlayersInSegment", { SegmentId: all.Id });
-  let url = "";
-  for (const end = Date.now() + 8 * 60000; !url;) {
-    stillScanning(title);
-    nameStatus("PlayFab is getting your player list ready. This can take a few minutes…");
-    const r = await api("/Admin/GetSegmentExport", { ExportId });
-    if (/^complete/i.test(r.State || "") && r.IndexUrl) { url = r.IndexUrl; break; }
-    if (/fail|error|cancel|abort/i.test(r.State || "")) throw new Error("PlayFab couldn't export your players (" + r.State + "). Try again later.");
-    if (Date.now() > end) throw new Error("PlayFab is taking too long. Try again later.");
-    await new Promise(r => setTimeout(r, 4000));
-  }
-  if (!/^https:\/\//.test(url)) throw new Error("PlayFab sent a download link that isn't safe to open.");
-  const read = async u => { const r = await fetch(u, { referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("HTTP " + r.status); return readBytes(await r.blob()); };
-  let links = [url]; const players = [];
-  try {
-    const index = readPlayerList(await read(url));
-    if (index.links.length) links = index.links; else { links = []; players.push(...index.players); }
-    for (let i = 0; i < links.length; i++) { stillScanning(title); nameStatus(`Reading player list ${i + 1} of ${links.length}…`); players.push(...readPlayerList(await read(links[i])).players); }
-  } catch (e) {
-    if (["gone", "stopped"].includes(e.message)) throw e;
-    // The export lives on Microsoft's file storage, which may refuse to be read by a website. A normal download still works.
+  const { links, players } = await exportPlayers(title, all.Id, nameStatus, () => stillScanning(title));
+  if (links.length) {
     showListLinks(links);
     nameStatus("Your player list is ready, but this page couldn't open it by itself. Download it, then choose the file below and press Check this list.", "warn");
     return;
@@ -4218,7 +4371,7 @@ async function renderPlayer() {
   const u = S.info, t = u.TitleInfo || {};
   S.altBans = {};
   S.bans = []; // cleared until loadBans() below fills it in for *this* player — avoids showing the previous player's flags even briefly
-  renderRiskFlags();
+  renderRiskFlags(); Ladder.draw(false);
   renderAlts();
   renderAppeal();
   renderStrikes();
@@ -4262,7 +4415,7 @@ async function renderPlayer() {
       setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1200);
     } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
   };
-  loadNoteForCurrentPlayer(); renderPics(); renderRecentItems(); renderBanCopy();
+  loadNoteForCurrentPlayer(); renderPics(); Clips.draw(); renderRecentItems(); renderBanCopy();
   updateUndoVisibility();
   await Promise.all([loadBans(), loadInv(), loadPurchases(), loadAltBans()]);
 }
@@ -4278,7 +4431,7 @@ async function loadBans() {
     ? `<span class="status bad">Banned</span> ` + active.map(b => esc(b.Reason || "no reason") + " (" + (b.Expires ? "until " + new Date(b.Expires).toLocaleString() : "permanent") + ")").join("; ")
     : `<span class="status ok">Not banned</span>`;
   renderAppeal();
-  renderRiskFlags();
+  renderRiskFlags(); if (S.pid === pid) Ladder.draw(true);
 }
 
 async function loadInv() {
@@ -4456,7 +4609,8 @@ $("bulk-action").addEventListener("change", () => {
 $("bulk-file").addEventListener("change", async () => {
   const f = $("bulk-file").files[0];
   if (!f) return;
-  $("bulk-ids").value = await f.text();
+  const text = await readBytes(f), list = readPlayerList(text); // PlayFab's own player lists work too
+  $("bulk-ids").value = list.players.length ? [...new Set(list.players.map(p => p.pid))].join("\n") : text;
 });
 
 function parseBulkIds() {
@@ -4678,7 +4832,7 @@ function leaveViewing() {
   try { fetch(`${CB}/set/${CK}-viewing-${pid}?value=${next}`, { keepalive: true }).catch(() => {}); } catch {}
 }
 
-bumpTotal();
+if (!SECOND) bumpTotal();
 (async () => {
   await refreshPeak(); // must finish first — otherwise the active-count join below could compare
                         // against the default lastPeak=0 and overwrite the real historical peak
@@ -4971,7 +5125,7 @@ const Panic = (() => {
     on = next;
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch {} // still covered after a refresh
     if (on) {
-      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("icons").open) $("icons").close(); if ($("pic-view").open) $("pic-view").close();
+      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("icons").open) $("icons").close(); if ($("year").open) $("year").close(); if ($("clip-view").open) $("clip-view").close(); if ($("pic-view").open) $("pic-view").close();
       document.querySelectorAll(".holding").forEach(b => b.dispatchEvent(new Event("blur"))); // let go of anything being held
       if (!$("panic").open) $("panic").showModal();
       $("panic").focus();
@@ -5074,6 +5228,7 @@ const BanFx = (() => {
   $("fx-try").onclick = preview;
   return { play, stop, load };
 })();
+
 
 // --- What's new. To announce an update, add it to the top of this list with an id one higher than the last.
 // The box pops up once in each browser, showing only the updates it hasn't shown yet.
@@ -6162,8 +6317,620 @@ const Shot = (() => {
   // Drop a picture anywhere on the page
   const pics = d => d && [...d.types].includes("Files");
   document.addEventListener("dragover", e => { if (pics(e.dataTransfer)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
-  document.addEventListener("drop", e => { if (!pics(e.dataTransfer)) return; e.preventDefault(); if (Panic.on()) return; const f = [...e.dataTransfer.files].find(x => /^image\/(png|jpeg|webp|gif|bmp)$/.test(x.type)); if (f) open(f); else Say.open("Drop a picture to find the player in it."); });
+  document.addEventListener("drop", e => { if (!pics(e.dataTransfer)) return; e.preventDefault(); if (Panic.on()) return; const vid = [...e.dataTransfer.files].find(Clips.isClip); if (vid) { if (S.pid) Clips.add(vid); else Say.open("Open a player first, then drop the clip."); return; } const f = [...e.dataTransfer.files].find(x => /^image\/(png|jpeg|webp|gif|bmp)$/.test(x.type)); if (f) open(f); else Say.open("Drop a picture to find the player in it."); });
   return { open, read, choices, find };
+})();
+
+// The secret game on the no internet screen: jump the ban hammers. Starts when someone presses the PF logo.
+var PfGame = (function () {
+  var c = null, x, raf = 0, on = false, over = false, y, v, t, last, stuff, score, best = 0, wait, done = null, keys = null, W = 640, H = 200, G = 160;
+  try { best = Number(localStorage.getItem("pfm_game_best_v1")) || 0; } catch (e) {}
+  function box(a, b, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); }
+  function reset() { y = 0; v = 0; t = 0; score = 0; stuff = []; wait = 60; over = false; last = performance.now(); }
+  function jump() { if (!on) return; if (over) { if (performance.now() - last > 350) reset(); return; } if (y < 2) v = 11.4; else if (v > 0) v += 0; }
+  function hammer(h) {
+    x.save(); x.translate(h.x + h.w / 2, G); x.rotate(Math.sin(t / 14 + h.p) * .09); x.fillStyle = "#8a5a34"; box(-4, -h.h, 8, h.h, 3); x.fill(); x.fillStyle = "#ff7a76"; box(-h.w / 2, -h.h - 4, h.w, 22, 5); x.fill(); x.fillStyle = "rgba(255,255,255,.35)"; box(-h.w / 2 + 3, -h.h - 1, h.w - 6, 5, 2); x.fill(); x.restore();
+  }
+  function frame(now) {
+    if (!on) return; var dt = Math.min(2.4, (now - last) / 16.67), s = 5 + Math.min(7, t / 420);
+    if (!over) {
+      last = now; t += dt; score = Math.floor(t / 6); v -= .62 * dt; y = Math.max(0, y + v * dt); if (!y && v < 0) v = 0;
+      wait -= dt; if (wait <= 0) { var two = t > 700 && Math.random() < .3; stuff.push({ x: W + 20, w: 30, h: 34 + Math.random() * 20, p: Math.random() * 6 }); if (two) stuff.push({ x: W + 58, w: 28, h: 32, p: 2 }); wait = (62 + Math.random() * 62) * 5.6 / s + (two ? 14 : 0); }
+      for (var i = stuff.length - 1; i >= 0; i--) { var h = stuff[i]; h.x -= s * dt; if (h.x < -60) stuff.splice(i, 1); else if (h.x + 5 < 98 && h.x + h.w - 5 > 64 && y < h.h + 10) { over = true; last = now; if (score > best) { best = score; try { localStorage.setItem("pfm_game_best_v1", String(best)); } catch (e) {} } if (done) { var f = done; done = null; setTimeout(f, 1400); } } }
+    }
+    var k = c.width / W; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H);
+    x.fillStyle = "rgba(177,138,255,.5)"; x.fillRect(0, G, W, 2); for (var g = 0; g < 14; g++) x.fillRect(((g * 53 - t * s * .9) % 742 + 742) % 742 - 50, G + 10 + g % 3 * 8, 16, 2);
+    stuff.forEach(hammer);
+    x.save(); x.translate(80, G - y - 21); x.rotate(over ? .5 : y ? (11.4 - v) * .068 : 0); var p = x.createLinearGradient(-20, -20, 20, 20); p.addColorStop(0, "#8b5cf6"); p.addColorStop(1, "#5b21b6"); x.fillStyle = p; box(-21, -21, 42, 42, 10); x.fill(); x.lineWidth = 2; x.strokeStyle = "#b18aff"; x.stroke(); x.fillStyle = "#fff"; x.font = "600 19px Geist, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("PF", 0, 1); x.restore();
+    x.fillStyle = "#f5f1ff"; x.font = "500 16px Geist, system-ui, sans-serif"; x.textBaseline = "top"; x.textAlign = "right"; x.fillText(score + "", W - 12, 8); x.fillStyle = "#a89fc4"; x.fillText("Best " + best, W - 70, 8);
+    if (over || t < 90) { x.textAlign = "center"; x.fillStyle = "#f5f1ff"; x.font = "500 20px Geist, system-ui, sans-serif"; x.fillText(over ? "Banned! Press to try again" : "Press or hit Space to jump", W / 2, 46); }
+    raf = requestAnimationFrame(frame);
+  }
+  function start(where) {
+    if (on) return; on = true; c = document.createElement("canvas"); var k = Math.min(2, window.devicePixelRatio || 1); c.width = W * k; c.height = H * k; c.setAttribute("role", "img"); c.setAttribute("aria-label", "A small jumping game. Press Space to jump."); c.style.cssText = "display:block;width:min(640px,92vw);height:auto;margin:0 auto;touch-action:manipulation;cursor:pointer;user-select:none";
+    x = c.getContext("2d"); where.textContent = ""; where.style.height = "auto"; where.appendChild(c); c.addEventListener("pointerdown", function (e) { e.preventDefault(); jump(); });
+    keys = function (e) { if (e.code !== "Space" && e.key !== "ArrowUp") return; if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; e.preventDefault(); if (!e.repeat) jump(); }; addEventListener("keydown", keys, true); addEventListener("keyup", stopSpace, true); reset(); raf = requestAnimationFrame(frame);
+  }
+  function stopSpace(e) { if (e.code === "Space" && on) e.preventDefault(); } // so a focused button isn't pressed too
+  function stop(where) { if (!on) return; on = false; done = null; cancelAnimationFrame(raf); removeEventListener("keydown", keys, true); removeEventListener("keyup", stopSpace, true); if (where) { where.style.height = ""; where.innerHTML = '<div class="nn-tile">PF</div>'; } }
+  return { start: start, stop: stop, playing: function () { return on && !over && t > 5; }, open: function () { return on; }, after: function (f) { done = f; }, peek: function () { return { score: score, over: over, y: y, stuff: stuff }; }, jump: jump };
+})();
+// --- Look: the colour picker and the tip of the moment.
+(() => {
+  const NAMES = { purple: "Purple", pink: "Pink", red: "Red", orange: "Orange", green: "Green", teal: "Teal", blue: "Blue", gray: "Gray" }, HUE = { purple: "#8b5cf6", pink: "#ec4899", red: "#ef4444", orange: "#f97316", green: "#22a35a", teal: "#14a3a3", blue: "#3b82f6", gray: "#8a8794" };
+  $("looks").innerHTML = Theme.names.map(n => `<label title="${NAMES[n]}"><input type="radio" name="look" value="${n}" aria-label="${NAMES[n]}"${n === Theme.now() ? " checked" : ""}><i style="background:${HUE[n]}"></i></label>`).join("");
+  const apply = (n, keep) => { Theme.set(n, keep); renderBar(); };
+  $("looks").onchange = e => apply(e.target.value, true);
+  window.addEventListener("storage", e => { if (e.key === Theme.KEY) { Theme.set(e.newValue || "purple"); const r = $("looks").querySelector(`[value="${Theme.now()}"]`); if (r) r.checked = true; renderBar(); } });
+  $("tip-text").textContent = TIP; $("tip-next").onclick = () => { $("tip-text").textContent = nextTip(); };
+  document.querySelector("#nonet .nn-scene").addEventListener("click", e => { if (!PfGame.open() && e.target.closest(".nn-tile")) PfGame.start(e.currentTarget); });
+})();
+
+// --- Clips: short videos kept with a player as proof. Same idea as pictures, and they never leave this browser.
+const Clips = (() => {
+  let ready = null, list = [], urls = [], turn = 0, open_ = null;
+  const TYPES = /^video\/(mp4|webm|quicktime|x-matroska|ogg)$/, NAME = /\.(mp4|webm|mov|mkv|m4v)$/i, MAX = 300e6;
+  const db = () => ready || (ready = new Promise((ok, no) => { const r = indexedDB.open("pfm_clips", 1); r.onupgradeneeded = () => r.result.createObjectStore("clips", { keyPath: "id", autoIncrement: true }).createIndex("who", "who"); r.onsuccess = () => ok(r.result); r.onerror = () => { ready = null; no(new Error("this browser won't store videos.")); }; }));
+  const ask = async (mode, job) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction("clips", mode), q = job(t.objectStore("clips")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(new Error("this browser's storage is full or blocked.")); }); };
+  const who = (t, p) => t.toUpperCase() + "|" + p, size = n => n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : n > 1e6 ? Math.round(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1000)) + " KB";
+  const isClip = f => f && (TYPES.test(f.type) || (!f.type && NAME.test(f.name || "")));
+  function clear() { turn++; urls.forEach(u => URL.revokeObjectURL(u)); urls = []; list = []; $("clip-list").replaceChildren(); if ($("clip-view").open) $("clip-view").close(); }
+  async function draw() {
+    clear(); const mine = turn, title = S.title, pid = S.pid; if (!window.indexedDB || !pid) return;
+    let l = []; try { l = await ask("readonly", s => s.index("who").getAll(who(title, pid))); } catch { return; }
+    if (mine !== turn || S.pid !== pid || S.title !== title) return; list = l;
+    $("clip-list").innerHTML = l.map((c, i) => `<li><span>${esc(c.name)}<small>${esc(size(c.blob.size) + ", " + new Date(c.t).toLocaleDateString() + (c.by ? ", by " + c.by : ""))}</small></span><button type="button" class="ghost" data-clip="${i}">Play</button></li>`).join("");
+  }
+  const add = file => run("Add clip", async () => {
+    const title = S.title, pid = S.pid, name = nameOf(S.info) || pid; if (!pid) throw new Error("open a player first, then add the clip.");
+    if (!isClip(file)) throw new Error("pick a video file, like an .mp4."); if (file.size > MAX) throw new Error("that video is too big. Trim it to under " + size(MAX) + " first.");
+    if (list.length >= 10) throw new Error("a player can have up to 10 clips. Delete one first.");
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    Say.open("Saving the clip…", [], 0); try { await ask("readwrite", s => s.add({ who: who(title, pid), t: Date.now(), by: getAdminName(), name: clip(file.name || "Clip", 60), blob: file })); } finally { Say.close(); }
+    log("Saved a clip to " + name + "'s notes", "ok"); if (S.pid === pid && S.title === title) await draw(); Say.open("Clip saved to " + name + "'s notes.");
+  });
+  $("clip-add").onclick = () => $("clip-file").click();
+  $("clip-file").onchange = () => { const f = $("clip-file").files[0]; $("clip-file").value = ""; if (f) add(f); };
+  $("clip-list").addEventListener("click", e => { const b = e.target.closest("[data-clip]"); if (!b) return; open_ = list[b.dataset.clip]; const u = URL.createObjectURL(open_.blob); urls.push(u); $("clip-note").textContent = ""; $("clip-video").src = u; $("clip-video").volume = .6; $("clip-view").showModal(); $("clip-video").play().catch(() => {}); });
+  $("clip-video").addEventListener("error", () => { if ($("clip-video").src) $("clip-note").textContent = "This browser can't play that kind of video. Save it and open it on your PC."; });
+  $("clip-view").addEventListener("close", () => { $("clip-video").pause(); $("clip-video").removeAttribute("src"); $("clip-video").load(); });
+  $("clip-close").onclick = () => $("clip-view").close(); $("clip-save").onclick = () => { if (open_) save(open_.name, open_.blob, open_.blob.type); };
+  $("clip-del").onclick = () => { if (open_ && confirm("Delete this clip? You can't get it back.")) run("Delete clip", async () => { await ask("readwrite", s => s.delete(open_.id)); $("clip-view").close(); await draw(); }); };
+  return { draw, clear, add, isClip };
+})();
+
+// --- Second window: appeals in their own window, players in this one. This window hands over the connection, so the key
+// is never saved anywhere, and it closes the other one's access when this one disconnects.
+const Second = (() => {
+  let w = null, sent = "";
+  const say = (to, m) => { try { to.postMessage({ pfmSecond: true, ...m }, location.origin); } catch {} };
+  if (SECOND) {
+    let has = "", tries = 0;
+    const lost = () => !window.opener || window.opener.closed, off = text => { if (S.title) disconnectAll(text); $("second-note").textContent = text; $("second-note").classList.remove("hidden"); has = ""; };
+    window.addEventListener("message", async e => {
+      if (e.source !== window.opener || e.origin !== location.origin || !e.data || !e.data.pfmSecond) return; const m = e.data;
+      if (m.key) { const id = m.title + "|" + m.key; if (id === has) return; has = id; $("title").value = m.title; $("key").value = m.key; $("remember").checked = false; $("second-note").textContent = "Connecting…"; $("second-note").classList.remove("hidden"); $("connect").click(); for (let i = 0; i < 100 && S.title !== m.title; i++) await new Promise(r => setTimeout(r, 100)); $("second-note").classList.toggle("hidden", S.title === m.title); }
+      else if ("key" in m) off("Connect in the main window to see your appeals.");
+    });
+    for (const t of ["pointerdown", "keydown", "wheel"]) window.addEventListener(t, () => { if (!lost()) say(window.opener, { alive: true }); }, { passive: true }); // using this window keeps the main one unlocked
+    setInterval(() => { if (lost()) { off("The main window closed."); window.close(); } else if (!has) say(window.opener, { ready: ++tries }); }, 1000); say(window.opener, { ready: 1 });
+    $("aa-list").addEventListener("click", e => { const b = e.target.closest("[data-review]"); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); say(window.opener, { review: b.dataset.review }); }, true);
+    return { open() {}, isOpen: () => false };
+  }
+  const share = () => { if (w && !w.closed) { sent = S.title + "|" + S.key; say(w, { title: S.title, key: S.key || "" }); } };
+  window.addEventListener("message", e => {
+    if (!e.data || !e.data.pfmSecond || e.origin !== location.origin || !e.source || e.source === window) return; let ours = false; try { ours = e.source.opener === window; } catch {} if (!ours) return;
+    w = e.source; if (e.data.alive) lastActivity = Date.now(); if (e.data.ready) share();
+    if (/^[0-9A-F]{14,16}$/.test(e.data.review || "") && S.title) { if (window.pfmDesktop) window.pfmDesktop.show(); else window.focus(); reviewAppeal(e.data.review); }
+  });
+  setInterval(() => { if (w && !w.closed && sent !== S.title + "|" + S.key) share(); }, 700);
+  function open() { if (w && !w.closed) { w.focus(); return; } w = window.open(location.pathname + "?win=appeals", "pfm-second", "width=640,height=880"); if (!w) Say.open("Your browser blocked the new window. Allow pop-ups for this site, then try again."); }
+  $("aa-window").onclick = open;
+  return { open, isOpen: () => !!w && !w.closed };
+})();
+
+// --- Mic commands. The words are worked out on this device in a sandboxed frame; no sound is sent or saved. It can open
+// and look things up by itself, but a ban or strike only ever fills in the command bar, where it still has to be held.
+const Voice = (() => {
+  const KEY = "pfm_voice_v1"; let frame = null, hello = null, ready = null, stop_ = null, busy = false, onMsg = () => {};
+  const on = () => localStorage.getItem(KEY) === "on", able = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.AudioWorkletNode);
+  const note = (t, cls = "") => { $("vo-note").textContent = t; $("vo-note").className = "note " + cls; };
+  window.addEventListener("message", e => { if (frame && e.source === frame.contentWindow && e.data && e.data.pfmVoice) { if (e.data.hello) hello(); onMsg(e.data); } });
+  const post = (m, move) => frame.contentWindow.postMessage({ pfmVoice: true, ...m }, "*", move);
+  const load = () => ready || (ready = (async () => {
+    await new Promise((ok, no) => { frame = document.createElement("iframe"); frame.setAttribute("sandbox", "allow-scripts"); frame.title = "Voice reader"; frame.hidden = true; frame.src = "voice/index.html"; const t = setTimeout(() => no(new Error("the voice folder isn't on the site yet.")), 15000); hello = () => { clearTimeout(t); ok(); }; document.body.append(frame); });
+    await new Promise((ok, no) => { onMsg = m => { if ("loading" in m) { const t = m.loading < 100 ? "Getting mic commands ready, " + m.loading + "%" : "Almost ready…"; note(t); if (busy) show(t); } if (m.ready) ok(); if (m.failed || m.error) no(new Error("the voice files didn't load. Check your internet and try again.")); }; post({ do: "load" }); });
+    note("Ready.", "ok");
+  })().catch(e => { ready = null; if (frame) frame.remove(); frame = null; throw e; }));
+  const show = t => { $("vo-live").textContent = t; if (!$("vo-pop").matches(":popover-open")) $("vo-pop").showPopover(); }, hide = () => { if ($("vo-pop").matches(":popover-open")) $("vo-pop").hidePopover(); };
+
+  // How a name is said out loud: NightOwl_12 is "night owl twelve", Sn1per is "sniper".
+  const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  const number = n => n.length === 2 && n[0] !== "0" ? (n < 20 ? ONES[+n] : TENS[n[0]] + (n[1] === "0" ? "" : " " + ONES[n[1]])) : [...n].map(d => ONES[d]).join(" ");
+  function spoken(name) {
+    const core = String(name).replace(/^(?:[xX]{1,3}_+|_+)|(?:_+[xX]{1,3}|_+)$/g, ""), clean = core.replace(/(?<=[A-Za-z])[013457](?=[A-Za-z])/g, d => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" })[d]);
+    const w = clean.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2").replace(/(\d)([A-Za-z])/g, "$1 $2").replace(/[^A-Za-z0-9]+/g, " ").trim().toLowerCase(), said = w.replace(/\d+/g, d => d.length <= 6 ? " " + number(d) + " " : " ").replace(/\s+/g, " ").trim();
+    return [...new Set([said, said.replace(new RegExp(" (?:" + [...ONES, ...TENS.slice(2)].join("|") + ")(?= |$)", "g"), "").trim()])].filter(x => x.length > 2); // people often leave the numbers off
+  }
+  const WORDS = "find|look up|search for|who is|open|show me|go to|ban|unban|un ban|strike|for|one|two|three|four|five|six|seven|eight|nine|ten|fourteen|twenty|thirty|hour|hours|day|days|week|weeks|month|months|year|permanently|forever|appeals|history|bulk actions|names|mod team|leaderboard|activity|settings|streamer mode|streamer mode on|streamer mode off|cover the screen|hide the screen|panic|mini window|second window|the".split("|");
+  const words = () => [...new Set([...WORDS, ...seenPlayers().slice(0, 600).flatMap(p => spoken(p.name))])];
+  async function hear() { // resolves to what was said
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).catch(e => { throw new Error(e.name === "NotFoundError" ? "No microphone was found." : "The microphone is blocked. Allow it for this site, then try again."); });
+    const ctx = new AudioContext(); let node = null;
+    try {
+      const url = URL.createObjectURL(new Blob(["registerProcessor('pfm-mic',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.n=0}process(i){const c=i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===4096){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(4096);this.n=0}}return true}})"], { type: "text/javascript" }));
+      await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url); await ctx.resume();
+      return await new Promise((ok, no) => {
+        let ended = false; const finish = t => { if (ended) return; ended = true; clearTimeout(end); clearTimeout(hard); stop_ = null; ok(t); };
+        const wrap = () => { if (node) node.port.onmessage = null; post({ do: "stop" }); hard = setTimeout(() => finish({ said: last, plain: "" }), 5000); }; let hard = 0, last = ""; const end = setTimeout(wrap, 8000); stop_ = wrap;
+        onMsg = m => { if (m.partial) { last = m.partial; show("“" + clip(m.partial, 60) + "”"); } if ("text" in m) finish({ said: m.text || last, plain: m.plain || "" }); if (m.failed || m.error) { ended = true; clearTimeout(end); no(new Error("Something went wrong with the microphone. Try again.")); } };
+        post({ do: "start", rate: ctx.sampleRate, words: words() }); node = new AudioWorkletNode(ctx, "pfm-mic"); node.port.onmessage = e => post({ do: "sound", data: e.data, rate: ctx.sampleRate }, [e.data.buffer]); ctx.createMediaStreamSource(mic).connect(node); show("Listening…");
+      });
+    } finally { onMsg = () => {}; try { post({ do: "drop" }); } catch {} mic.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); hide(); }
+  }
+
+  // ---- What was said, turned into something to do
+  const NUM = { zero: 0, oh: 0, one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6, seven: 7, eight: 8, ate: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90, a: 1, an: 1 };
+  const sound = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "").replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/ph/g, "f").replace(/ck|q|c(?![eiy])/g, "k").replace(/c/g, "s").replace(/z/g, "s").replace(/x/g, "ks").replace(/y/g, "i").replace(/w?r/g, "r").replace(/(.)\1+/g, "$1").replace(/([bdfgklmnprst])e(?=[bdfgklmnprst]|$)/g, "$1");
+  function alike(a, b) { if (!a || !b) return 0; let row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return 1 - row[b.length] / Math.max(a.length, b.length); }
+  function named(said) { const s = said.replace(/^the /, ""), hit = seenPlayers().filter(p => spoken(p.name).includes(s)); return hit.map((p, i) => ({ ...p, score: hit.length > 1 ? .79 : 1 })).slice(0, 4); }
+  function who(said) {
+    const exact = named(said); if (exact.length) return exact; // players you've seen before whose name sounds like it, best first
+    const digits = said.split(" ").map(x => x in NUM && !["a", "an", "to", "for", "oh"].includes(x) ? String(NUM[x]) : x).join(" "), tries = [...new Set([sound(said), sound(digits)])], known = new Map(seenPlayers().filter(p => p.name).map(p => [p.pid, p.name]));
+    const plain = n => sound(String(n).replace(/^(?:x+_*|_+)|(?:_*x+|_+)$/gi, "")), bare = n => sound(String(n).replace(/[\d_]+$/, ""));
+    return [...known].map(([pid, name]) => ({ pid, name, score: Math.max(...tries.flatMap(t => [alike(t, sound(name)), alike(t, plain(name)) - .02, alike(t, bare(name)) - .05])) })).filter(p => p.score >= .55).sort((a, b) => b.score - a.score).slice(0, 4);
+  }
+  const PLACES = { appeals: /^(?:the )?(?:appeals?|a peels?|appeal list)$/, history: /^(?:the )?history$/, "bulk actions": /^(?:the )?(?:bulk|bulk actions?|balk actions?)$/, names: /^(?:the )?names?(?: checker)?$/, "mod team": /^(?:the )?(?:mod team|team|leader ?board|mods|mod)$/, connect: /^(?:connect|settings|the top|home)$/, activity: /^(?:the )?(?:activity|log)$/, "find player": /^(?:find player|the search)$/ };
+  function parse(said) {
+    const s = said.toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim().replace(/^(?:hey |ok |okay |uh |um |the |please )+/, "").replace(/ please$/, ""); let m;
+    if (!s) return { no: "I didn't hear anything." };
+    if (/^(?:panic|(?:cover|hide)(?: the| my)? screen|cover)$/.test(s)) return { panic: true };
+    if (/^(?:turn (?:on|off) )?(?:streamer?|streaming|stream or|dreamer) mode(?: on| off)?$/.test(s)) return { stream: / off\b/.test(s) ? false : / on\b/.test(s) ? true : null };
+    if (/^(?:open )?(?:the )?(?:mini|mini window|many window)$/.test(s)) return { mini: true };
+    if (/^(?:open )?(?:the )?(?:second|appeals?|new) window$/.test(s)) return { second: true };
+    if (m = s.match(/^(?:go to|open|show(?: me)?|see)? ?(.+)$/)) for (const [k, re] of Object.entries(PLACES)) if (re.test(m[1])) return { go: k };
+    if (m = s.match(/^(un ?ban|on ban|and ban|unbanned|unborn) (.+)$/)) return { cmd: "unban", name: m[2] };
+    if (m = s.match(/^(?:ban|band|bam|van|banned|bend) (.+?)(?: (?:for )?(\S+) (hours?|days?|weeks?|months?|years?)| (?:permanently|forever|for good|permanent))?$/)) { const n = m[2] ? NUM[m[2]] ?? (parseInt(m[2], 10) || 0) : 0; return { cmd: "ban", name: m[1].replace(/ for$/, ""), tail: n ? n + " " + m[3] : "" }; }
+    if (m = s.match(/^(?:strike|warn) (.+)$/)) return { cmd: "strike", name: m[1] };
+    if (m = s.match(/^(?:find|fine|look up|lookup|look for|search(?: for)?|open|show(?: me)?|who is|who's|pull up) (.+)$/)) return { find: m[1] };
+    return { no: "I heard “" + clip(said, 60) + "”. Try “find” and a name, or “open appeals”." };
+  }
+  const front = () => { if (window.pfmDesktop) window.pfmDesktop.show(); };
+  function best(h) { // the reader that knows your players goes first, and the other one fills in names it couldn't place
+    if (typeof h === "string") h = { said: h, plain: "" }; const a = parse(h.said.replace(/\[unk\]/g, " ")), b = parse(h.plain), name = p => p.find || p.name, unsure = /\[unk\]/.test(h.said);
+    if (a.no) return b.no && h.plain ? b : h.plain ? b : a; if (!name(a)) return a;
+    const got = who(name(a)); if (got.length && got[0].score > .75 && !unsure) return a; if (name(b)) { const other = who(name(b)); if (other.length && (!got.length || other[0].score > got[0].score)) return { ...a, ...(a.find ? { find: name(b) } : { name: name(b), tail: a.tail || b.tail }) }; } return a;
+  }
+  function act(heard) {
+    const p = best(heard), openP = pid => { front(); $("q").value = pid; $("search").click(); $("find").scrollIntoView(); };
+    if (p.no) return void Say.open(p.no);
+    if (p.panic) return void Panic.set(true);
+    if ("stream" in p) return void Streamer.set({ on: p.stream === null ? !Streamer.on() : p.stream });
+    if (p.mini) return void $("tb-mini").click(); if (p.second) return void Second.open();
+    if (p.go) { front(); const b = SECTIONS[p.go]; if (b && !b.disabled) b.click(); else Say.open("Connect first."); return; }
+    if (!S.title) return void Say.open("Connect first, then say it again.");
+    const name = p.find || p.name, list = who(name); if (!list.length) return void Say.open("No player you've seen sounds like “" + clip(name, 40) + "”.");
+    const hush = screenPrefs.on && screenPrefs.names, sure = list[0].score >= .8 && (!list[1] || list[0].score - list[1].score > .08), use = x => { if (p.find) return openP(x.pid); front(); openCmd(); $("cmd-in").value = p.cmd + " " + (/\s/.test(x.name) ? '"' + x.name + '"' : x.name) + " " + (p.tail || ""); cmdIds.set(x.name.toLowerCase(), x.pid); suggest(); $("cmd-in").focus(); cmdSay(p.cmd === "strike" ? "Add what happened, then press Enter." : p.cmd === "ban" ? "Add a reason if you want, then press Enter." : "Press Enter to check it."); };
+    if (sure) use(list[0]); else { front(); Say.open("Who did you mean by “" + clip(name, 30) + "”?", list.slice(0, 3).map(x => [hush ? x.name.slice(0, 2) + "•••" : clip(x.name, 24), () => use(x), true]), 12000); }
+  }
+  async function listen() {
+    if (!able()) { Say.open("This browser can't use mic commands."); return; } if (Panic.on()) return;
+    if (busy) { if (stop_) stop_(); return; } if (!on()) { Say.open("Turn on mic commands under Connect first.", [["Show me", () => { closeCmd(); $("voice-card").scrollIntoView({ block: "center" }); }, true]]); return; }
+    busy = true; $("vo-talk").textContent = "Stop listening"; try { closeCmd(); if (!ready) show("Getting ready…"); await load(); const said = await hear(); if (!Panic.on()) act(said); } catch (e) { hide(); Say.open(e.message[0].toUpperCase() + e.message.slice(1)); } finally { busy = false; hide(); $("vo-talk").textContent = "Talk"; }
+  }
+  function draw() { $("vo-on").checked = on(); $("vo-more").classList.toggle("hidden", !on()); $("cmd-mic").classList.toggle("hidden", !on() || !able()); if (!able()) { $("vo-on").disabled = true; note("This browser can't use mic commands."); } }
+  $("vo-on").onchange = async () => { const yes = $("vo-on").checked; try { localStorage.setItem(KEY, yes ? "on" : "off"); } catch {} draw(); if (Voice.changed) Voice.changed(yes); if (yes) { try { await load(); } catch (e) { note(e.message[0].toUpperCase() + e.message.slice(1), "bad"); } } else { note(""); if (frame && !busy) { frame.remove(); frame = null; ready = null; } } };
+  $("vo-talk").onclick = $("cmd-mic").onclick = listen; $("vo-pop").onclick = () => { if (stop_) stop_(); };
+  window.addEventListener("keydown", e => { if (e.ctrlKey && e.shiftKey && !e.altKey && e.code === "KeyK" && on()) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) listen(); } }, true);
+  draw(); return { listen, parse, who, best, spoken, act, on, load, changed: null };
+})();
+
+// --- Confetti. A second or two of paper, drawn over the page. Skipped for people who asked their device for less motion.
+const Party = (() => {
+  const KEY = "pfm_confetti_v1", on = () => localStorage.getItem(KEY) !== "off";
+  let c = null, bits = [], raf = 0;
+  function stop() { cancelAnimationFrame(raf); if (c) c.remove(); c = null; bits = []; }
+  function play(where = document.body) {
+    if (!on() || document.hidden || Panic.on() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    stop(); c = document.createElement("canvas"); c.className = "party"; c.setAttribute("aria-hidden", "true"); where.append(c);
+    const k = Math.min(2, devicePixelRatio || 1), W = c.width = innerWidth * k, H = c.height = innerHeight * k, x = c.getContext("2d"), hues = ["#b18aff", "#ff7eb0", "#ffd34d", "#6df0be", "#5ce1ff", "#ffffff"];
+    for (const side of [0, 1]) for (let i = 0; i < 80; i++) { const a = (side ? 1.12 : -.12) * Math.PI + (side ? 1 : -1) * Math.random() * .85, v = (.9 + Math.random() * 1.1) * Math.sqrt(H * k) * .62; bits.push({ x: side ? W : 0, y: H * .82, vx: Math.cos(a) * v * (side ? 1 : 1), vy: Math.sin(a) * v - v * .2, s: (6 + Math.random() * 7) * k, r: Math.random() * 6, w: (Math.random() - .5) * .3, c: hues[i % hues.length], t: Math.random() * 6 }); }
+    let last = performance.now(), age = 0;
+    const draw = now => {
+      const dt = Math.min(2.5, (now - last) / 16.7); last = now; age += dt; x.clearRect(0, 0, W, H);
+      for (const b of bits) { b.vy += .32 * k * dt; b.vx *= .985 ** dt; b.vy *= .985 ** dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt; b.t += .16 * dt; x.save(); x.globalAlpha = Math.max(0, Math.min(1, (190 - age) / 40)); x.translate(b.x, b.y); x.rotate(b.r); x.scale(1, Math.cos(b.t)); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); x.restore(); }
+      if (age < 190 && bits.some(b => b.y < H + 40)) raf = requestAnimationFrame(draw); else stop();
+    };
+    raf = requestAnimationFrame(draw);
+  }
+  $("party-on").checked = on();
+  $("party-on").onchange = () => { try { localStorage.setItem(KEY, $("party-on").checked ? "on" : "off"); } catch {} if ($("party-on").checked) play(); };
+  return { play, stop };
+})();
+
+// --- Year in review. Counted from this browser's action history, one card at a time. The picture at the end has no
+// player names, IDs or title ID in it, so it's safe to post.
+const Year = (() => {
+  const season = () => { const d = new Date(), m = d.getMonth(), day = d.getDate(); return m === 11 && day >= 20 ? d.getFullYear() : m === 0 && day <= 20 ? d.getFullYear() - 1 : 0; };
+  const tidy = r => String(r || "").replace(/^Bulk: reason "([^"]*)".*$/s, "$1").replace(/ \((?:\d+h|permanent)\)$/, "").trim();
+  const WHO = ["Night shift", "Morning shift", "Afternoon shift", "Evening shift"];
+  let cards = [], at = 0, year = 0, pic = null;
+  const best = m => [...m].sort((a, b) => b[1] - a[1])[0];
+  const add = (m, k, n = 1) => m.set(k, (m.get(k) || 0) + n);
+  function count(y) {
+    const all = getHistory(S.title).filter(e => new Date(e.t).getFullYear() === y), did = all.filter(e => !["Wipe finished"].includes(e.type)), n = t => did.filter(e => t.includes(e.type)).length;
+    const days = new Map(), hours = new Map(), why = new Map(), mods = new Map(), months = new Map(), players = new Set();
+    for (const e of did) { const d = new Date(e.t); add(days, d.toDateString()); add(hours, d.getHours()); add(months, d.getMonth()); players.add(e.pid); if (e.by) add(mods, e.by.trim()); if (e.type === "Ban" && tidy(e.detail)) add(why, tidy(e.detail)); }
+    const appeals = getAppeals(S.title).filter(a => a.status !== "open" && a.decided && new Date(a.decided).getFullYear() === y), yes = appeals.filter(a => ["accepted", "shortened"].includes(a.status)).length;
+    const waits = appeals.map(a => a.decided - a.created).filter(w => w > 0).sort((a, b) => a - b);
+    return { y, total: did.length, bans: n(["Ban"]), unbans: n(["Unban"]), strikes: n(["Strike"]), gifts: n(["Grant", "Add currency", "Copy inventory"]), names: n(["Name reset"]), players: players.size, day: best(days), hour: best(hours), month: best(months), why: best(why), mod: mods.size > 1 ? best(mods) : null, appeals: appeals.length, yes, fast: waits[0] || 0, days: days.size, first: did.length ? Math.min(...did.map(e => e.t)) : 0, icons: Object.keys((readStore("pfm_icons_v1", {}) || {}).found || {}).length };
+  }
+  const num = n => Number(n).toLocaleString(), hour = h => new Date(2020, 0, 1, h).toLocaleTimeString([], { hour: "numeric" }), long = ms => ms < 3600000 ? plural(Math.max(1, Math.round(ms / 60000)), "minute") : ms < 86400000 ? plural(Math.round(ms / 3600000), "hour") : plural(Math.round(ms / 86400000), "day");
+  const kind = c => c.appeals >= Math.max(5, c.bans * .8) ? ["The Judge", "You read more appeals than most mods ever will."] : c.gifts > c.bans ? ["The Gift Giver", "You handed out more stuff than bans."] : c.strikes > c.bans ? ["The Warner", "You give people a chance first."] : c.bans >= 10 && c.hour && (c.hour[0] < 5 || c.hour[0] >= 22) ? ["The Night Guard", "Cheaters thought you were asleep."] : c.bans ? ["The Hammer", "You see a cheater, you swing."] : ["The Helper", "You keep the game running."];
+  function make(c) {
+    const l = [], put = (hue, small, big, text) => l.push({ hue, small, big, text });
+    put(265, S.title && $("aa-name").value.trim() && !$("aa-name").value.toUpperCase().includes(S.title.toUpperCase()) ? $("aa-name").value.trim() : "Your game", c.y + " in review", "Let's see what you got up to.");
+    put(285, "You did", num(c.total) + (c.total === 1 ? " thing" : " things"), "for " + plural(c.players, "player").replace(/^\d+/, num(c.players)) + ", on " + plural(c.days, "different day") + ".");
+    if (c.bans) put(350, "The ban hammer fell", num(c.bans) + (c.bans === 1 ? " time" : " times"), c.why ? "Mostly for: " + clip(hideTitle(c.why[0]), 60) + "." : "");
+    if (c.appeals) put(200, "You decided", num(c.appeals) + (c.appeals === 1 ? " appeal" : " appeals"), (c.yes ? Math.round(c.yes / c.appeals * 100) + "% got good news." : "Nobody got lucky.") + (c.fast ? " Your fastest answer took " + long(c.fast) + "." : ""));
+    if (c.gifts) put(150, "You gave stuff away", num(c.gifts) + (c.gifts === 1 ? " time" : " times"), "Somebody out there has a new favorite mod.");
+    if (c.strikes) put(40, "You handed out", num(c.strikes) + (c.strikes === 1 ? " strike" : " strikes"), "Consider them warned.");
+    if (c.day) put(230, "Your busiest day was", new Date(c.day[0]).toLocaleDateString([], { month: "long", day: "numeric" }), "You did " + num(c.day[1]) + (c.day[1] === 1 ? " thing" : " things") + " that day. Your busiest hour is " + hour(c.hour[0]) + ".");
+    if (c.mod) put(320, "Mod of the year", clip(c.mod[0], 24), "With " + num(c.mod[1]) + " actions. Go tell them they did great.");
+    if (c.icons > 1 && window.pfmDesktop) put(175, "You collected", plural(c.icons, "Discord icon"), c.icons >= 14 ? "That's every single one." : "There are more out there.");
+    const k = kind(c); put(275, "That makes you", k[0], k[1]);
+    l.push({ end: true, hue: 262 }); return l;
+  }
+  async function draw(c) { // the picture at the end
+    await document.fonts.ready; const v = document.createElement("canvas"), x = v.getContext("2d"), W = v.width = 1080, H = v.height = 1350, F = "Geist, system-ui, sans-serif";
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#7c3aed"); g.addColorStop(.55, "#4c1d95"); g.addColorStop(1, "#1a0a3d"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,255,255,.06)"; x.lineWidth = 2; for (let i = 0; i <= W; i += 90) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let i = 0; i <= H; i += 90) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+    x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = "500 44px " + F; x.globalAlpha = .8; x.fillText(clip(getAdminName() ? getAdminName() + "'s year" : "My year as a mod", 34), 80, 130); x.globalAlpha = 1; x.font = "600 210px " + F; x.fillText(c.y, 66, 330);
+    const list = [[c.total, "things done"], [c.bans, "bans"], [c.appeals, "appeals decided"], [c.players, "players handled"], [c.gifts, "gifts"], [c.days, "days on the job"]];
+    list.forEach(([n, t], i) => { const a = 80 + (i % 2) * 480, b = 430 + Math.floor(i / 2) * 215; x.fillStyle = "rgba(10,4,26,.42)"; x.beginPath(); x.roundRect(a, b, 440, 185, 26); x.fill(); x.fillStyle = "#fff"; x.font = "600 88px " + F; x.fillText(num(n), a + 34, b + 104); x.globalAlpha = .75; x.font = "400 34px " + F; x.fillText(t, a + 36, b + 152); x.globalAlpha = 1; });
+    x.font = "600 68px " + F; x.fillText(kind(c)[0], 80, 1172); x.globalAlpha = .8; x.font = "400 34px " + F; x.fillText(kind(c)[1], 82, 1226); x.font = "500 30px " + F; x.fillText("PlayFab Manager", 82, 1296); x.globalAlpha = 1;
+    return new Promise(r => v.toBlob(r, "image/png"));
+  }
+  let made = null;
+  async function show(i) {
+    at = Math.max(0, Math.min(cards.length - 1, i)); const c = cards[at], box = $("yr-card");
+    $("yr-bars").innerHTML = cards.map((_, n) => `<i${n <= at ? ' class="on"' : ""}></i>`).join("");
+    box.style.setProperty("--h", c.hue); box.classList.toggle("end", !!c.end); box.classList.remove("go"); void box.offsetWidth; box.classList.add("go");
+    $("yr-small").textContent = c.end ? "" : c.small; $("yr-big").textContent = c.end ? "" : c.big; $("yr-text").textContent = c.end ? "" : c.text;
+    $("yr-img").classList.toggle("hidden", !c.end); $("yr-share").classList.toggle("hidden", !c.end); $("yr-next").classList.toggle("hidden", !!c.end); $("yr-back").disabled = !at; $("yr-note").textContent = c.end ? "No player names, IDs or title ID in it, so it's safe to post." : "";
+    if (c.end) { if (!pic) { pic = await draw(made); if (!$("year").open) return; $("yr-img").src = URL.createObjectURL(pic); } if (at === cards.length - 1) Party.play($("year")); }
+  }
+  function open(y) {
+    if (!S.title) { Say.open("Connect first to see your year."); return; }
+    year = y || season() || new Date().getFullYear(); made = count(year);
+    if (made.total < 1) { Say.open("There's nothing saved for " + year + " on this device yet."); return; }
+    pic = null; cards = make(made); if (!$("year").open) $("year").showModal(); show(0);
+  }
+  $("yr-next").onclick = () => show(at + 1); $("yr-back").onclick = () => show(at - 1); $("yr-close").onclick = () => $("year").close();
+  $("year").addEventListener("close", () => { Party.stop(); if ($("yr-img").src) { URL.revokeObjectURL($("yr-img").src); $("yr-img").removeAttribute("src"); } pic = null; });
+  $("year").addEventListener("keydown", e => { if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); });
+  $("yr-save").onclick = () => { if (pic) save("my-" + year + "-in-review.png", pic, "image/png"); };
+  $("yr-copy").onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": pic })]); $("yr-note").textContent = "Copied. Paste it into Discord."; } catch { $("yr-note").textContent = "This browser wouldn't copy the picture. Use Save picture instead."; } };
+  $("yr-hist").onclick = $("yr-open").onclick = () => open();
+  function button() { const y = season(); $("yr-open").classList.toggle("hidden", !y || !S.title || !count(y).total); $("yr-open").textContent = "Your " + (y || "year") + " in review"; $("yr-hist").textContent = "Your " + (y || new Date().getFullYear()) + " in review"; }
+  button(); setInterval(button, 60000);
+  return { open, button };
+})();
+
+// --- Ban ladder: suggests how long the next ban should be from how many bans a player already has. It only fills in the box.
+const Ladder = (() => {
+  const key = t => "pfm_ladder_v1:" + t.toUpperCase(), DEFAULT = "1, 3, 7, permanent";
+  function parse(text) {
+    const l = String(text).split(",").map(s => s.trim()).filter(Boolean).map(s => /^perm/i.test(s) ? 0 : /^\d{1,4}$/.test(s) && Number(s) > 0 ? Number(s) * 24 : null);
+    return l.length && l.length <= 10 && !l.includes(null) ? l : null;
+  }
+  const steps = () => parse(localStorage.getItem(key(S.title)) || DEFAULT) || parse(DEFAULT);
+  function draw(ready) {
+    $("ladder").classList.toggle("hidden", !S.pid || !ready); if (!S.pid || !ready) return;
+    const l = steps(), n = S.bans.length, at = Math.min(n, l.length - 1), now = activeBans(S.bans).length > 0;
+    $("ladder-steps").innerHTML = l.map((h, i) => `<li${i === at ? ' class="on" aria-current="step"' : i < at ? ' class="done"' : ""}>${esc(banLength(h))}</li>`).join("");
+    $("ladder-text").textContent = (n ? "They've had " + plural(n, "ban") + " so far" + (now ? ", counting this one" : "") : "This would be their first ban") + ". Next on the ladder: " + banLength(l[at]).toLowerCase() + ".";
+    if (document.activeElement !== $("ladder-set")) $("ladder-set").value = localStorage.getItem(key(S.title)) || DEFAULT;
+  }
+  $("ladder-use").onclick = () => { const l = steps(), h = l[Math.min(S.bans.length, l.length - 1)]; $("hours").value = h || ""; renderBanEnds(); $(($("reason").value.trim() ? "ban" : "reason")).focus({ preventScroll: true }); };
+  $("ladder-set").onchange = () => {
+    const v = $("ladder-set").value.trim(), ok = !v || parse(v);
+    $("ladder-note").textContent = ok ? "Saved for this title." : "Use days with commas between them, like 1, 3, 7, permanent."; $("ladder-note").className = "note" + (ok ? " ok" : " bad"); if (!ok) return;
+    try { if (v) localStorage.setItem(key(S.title), v); else localStorage.removeItem(key(S.title)); } catch {} draw(true);
+  };
+  return { draw };
+})();
+
+// --- Appeal cooldown: after a denied appeal, new ones from the same player close by themselves until the wait is over.
+const Cooldown = (() => {
+  const days = title => Number((readStore(TAGS_KEY, {})[(title || S.title).toUpperCase()] || {}).cool) || 0;
+  const until = (list, pid, title) => { const n = days(title), last = n ? Math.max(0, ...list.filter(a => a.pid === pid && a.status === "denied" && a.decided).map(a => a.decided)) : 0; return last ? last + n * 86400000 : 0; };
+  const words = t => "It's too soon after your last appeal. You can appeal again on " + new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) + ".";
+  function draw() { $("cool-days").value = String(days()); $("cool-days").disabled = !(appealTag() || {}).priv; }
+  $("cool-days").onchange = () => run("Appeal cooldown", async () => {
+    const n = Number($("cool-days").value) || 0;
+    changeTag(t => { const p = t.pause; if (n) t.cool = n; else delete t.cool; t.pause = { on: !!(p && p.on), msg: (p && p.msg) || "", t: Math.max(Date.now(), p ? p.t + 1 : 0) }; }); // goes out with the paused message, so the form can say it too
+    log(n ? "Denied players now wait " + plural(n, "day") + " before they can appeal again" : "Turned off the appeal cooldown", "ok"); renderPause(); await sendPause();
+  });
+  return { days, until, words, draw };
+})();
+
+// --- Player lists straight from PlayFab, used by the name checker, bulk actions and the item finder.
+async function exportPlayers(title, segment, say, still) {
+  still();
+  const { ExportId } = await api("/Admin/ExportPlayersInSegment", { SegmentId: segment });
+  let url = "";
+  for (const end = Date.now() + 8 * 60000; !url;) {
+    still(); say("PlayFab is getting your player list ready. This can take a few minutes…");
+    const r = await api("/Admin/GetSegmentExport", { ExportId });
+    if (/^complete/i.test(r.State || "") && r.IndexUrl) { url = r.IndexUrl; break; }
+    if (/fail|error|cancel|abort/i.test(r.State || "")) throw new Error("PlayFab couldn't export your players (" + r.State + "). Try again later.");
+    if (Date.now() > end) throw new Error("PlayFab is taking too long. Try again later.");
+    await new Promise(r => setTimeout(r, 4000));
+  }
+  if (!/^https:\/\//.test(url)) throw new Error("PlayFab sent a download link that isn't safe to open.");
+  const read = async u => { const r = await fetch(u, { referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error("HTTP " + r.status); return readBytes(await r.blob()); };
+  let links = [url]; const players = [];
+  try {
+    const index = readPlayerList(await read(url));
+    if (index.links.length) links = index.links; else { links = []; players.push(...index.players); }
+    for (let i = 0; i < links.length; i++) { still(); say(`Reading player list ${i + 1} of ${links.length}…`); players.push(...readPlayerList(await read(links[i])).players); }
+  } catch (e) {
+    if (["gone", "stopped"].includes(e.message)) throw e;
+    return { links, players: [] }; // Microsoft's file storage may refuse to be read by a website. A normal download still works.
+  }
+  return { links: [], players };
+}
+const TODAY_GROUP = "PlayFab Manager: played in the last 24 hours";
+const linkList = links => links.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Download player list${links.length > 1 ? " " + (i + 1) : ""}</a>`).join("");
+const findGroup = async name => ((await api("/Admin/GetAllSegments")).Segments || []).find(s => String(s.Name || "").trim().toLowerCase() === name.toLowerCase());
+
+// --- Everyone who played in the last 24 hours, put in the bulk list. Giving them something is still a separate hold.
+(() => {
+  let busy = false, stop = false;
+  const say = (t, cls = "") => { $("today-note").textContent = t; $("today-note").className = "note " + cls; };
+  async function go(make) {
+    if (busy || !S.title) return; const title = S.title, still = () => { if (S.title !== title) throw new Error("gone"); if (stop) throw new Error("stopped"); };
+    busy = true; stop = false; $("today-add").disabled = true; $("today-stop").classList.remove("hidden"); $("today-make").classList.add("hidden"); $("today-links").innerHTML = ""; say("Asking PlayFab…");
+    try {
+      let g = await findGroup(TODAY_GROUP), fresh = false; still();
+      if (!g && !make) { say("PlayFab needs a small player group (a segment) added to your title to know who played today. It only lists people and doesn't change anyone."); $("today-make").classList.remove("hidden"); return; }
+      if (!g) {
+        const r = await api("/Admin/CreateSegment", { SegmentModel: { Name: TODAY_GROUP, Description: "Made by PlayFab Manager to count players. It doesn't change anyone.", LastUpdateTime: new Date().toISOString(), SegmentOrDefinitions: [{ SegmentAndDefinitions: [{ LastLoginFilter: { Comparison: "LessThanOrEqual", DurationInMinutes: 1440 } }] }] } });
+        if (!r.SegmentId) throw new Error(r.ErrorMessage || "PlayFab didn't make the group."); g = { Id: r.SegmentId }; fresh = true; log("Added the player group for today's players", "ok");
+      }
+      const { players, links } = await exportPlayers(title, g.Id, say, still);
+      if (links.length) { $("today-links").innerHTML = linkList(links); say("Your list is ready, but this page couldn't open it by itself. Download it, then choose it under Or upload a file.", "warn"); return; }
+      const ids = [...new Set(players.map(p => p.pid))]; if (!ids.length) { say(fresh ? "PlayFab is still filling the new group. Try again in a few minutes." : "Nobody has played in the last 24 hours.", "warn"); return; }
+      const n = addToBulk(ids), mins = Math.max(1, Math.round(ids.length * .5 / 60));
+      say(`${plural(ids.length, "player")} played in the last 24 hours. Added ${n} to the list. Pick what to give, then hold to run. That takes about ${plural(mins, "minute")}.`, "ok");
+      if ($("bulk-action").value === "ban") { $("bulk-action").value = "grant"; $("bulk-action").dispatchEvent(new Event("change")); } // a gift list should never sit there with Ban picked
+    } catch (e) { if (e.message !== "gone") say(e.message === "stopped" ? "Stopped." : "Couldn't get the list: " + e.message, e.message === "stopped" ? "" : "bad"); }
+    finally { busy = false; $("today-add").disabled = false; $("today-stop").classList.add("hidden"); }
+  }
+  $("today-add").onclick = () => go(false); $("today-make").onclick = () => go(true); $("today-stop").onclick = () => { stop = true; };
+})();
+
+// --- Who has this item? PlayFab can't answer that directly, so every player's inventory is checked one at a time.
+const Finder = (() => {
+  let busy = false, stop = false, found = [], page = 0, forItem = "";
+  const say = (t, cls = "") => { $("if-note").textContent = t; $("if-note").className = "note " + cls; }, PER = 10;
+  async function patient(path, body, still) { // PlayFab limits how fast it can be asked, so slow down instead of giving up
+    for (let i = 0; ; i++) { try { return await api(path, body); } catch (e) { if (i >= 4 || !/limit|throttl|too many|HTTP 429/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 2000 * 2 ** i)); still(); } }
+  }
+  function draw() {
+    const pages = Math.max(1, Math.ceil(found.length / PER)); page = Math.min(page, pages - 1);
+    $("if-found").classList.toggle("hidden", !found.length); if (!found.length) return;
+    $("if-count").textContent = plural(found.length, "player") + (found.length === 1 ? " has " : " have ") + forItem;
+    $("if-list").innerHTML = found.slice(page * PER, page * PER + PER).map(p => `<li><button type="button" class="ghost" data-open="${esc(p.pid)}">${esc(p.name || p.pid)}</button><span>${p.n > 1 ? esc(p.n + " of them") : ""}</span></li>`).join("");
+    $("if-pages").classList.toggle("hidden", pages < 2); $("if-page").textContent = (page + 1) + " of " + pages; $("if-prev").disabled = !page; $("if-next").disabled = page >= pages - 1;
+  }
+  async function go(everyone) {
+    if (busy || !S.title) return; const want = $("if-item").value.trim(), title = S.title; if (!want) { say("Type or pick an item first.", "bad"); $("if-item").focus(); return; }
+    const still = () => { if (S.title !== title) throw new Error("gone"); if (stop) throw new Error("stopped"); };
+    busy = true; stop = false; found = []; page = 0; forItem = want; draw(); $("if-links").innerHTML = ""; $("if-all").disabled = $("if-known").disabled = true; $("if-stop").classList.remove("hidden");
+    let done = 0, bad = 0, total = 0;
+    try {
+      let list = knownPlayers().map(pid => ({ pid, name: "" }));
+      if (everyone) {
+        say("Asking PlayFab…"); const g = await findGroup("All Players"); if (!g) throw new Error("your title has no segment called All Players. In Game Manager, make one with no filters.");
+        const r = await exportPlayers(title, g.Id, say, still); if (r.links.length) { $("if-links").innerHTML = linkList(r.links); say("Your player list is ready, but this page couldn't open it by itself. Use Check players I know instead.", "warn"); return; }
+        list = [...new Map(r.players.map(p => [p.pid, p])).values()];
+      }
+      const names = new Map(seenPlayers().map(p => [p.pid, p.name])); total = list.length; if (!total) { say("There's nobody to check yet.", "warn"); return; }
+      const low = want.toLowerCase();
+      for (const p of list) {
+        still(); if (done % 5 === 0) say(`Checked ${(done + bad).toLocaleString()} of ${total.toLocaleString()}. ${found.length ? "Found " + found.length + " so far." : ""}${total > 300 ? " About " + plural(Math.max(1, Math.round((total - done - bad) * .28 / 60)), "minute") + " left." : ""}`);
+        try {
+          const inv = (await patient("/Server/GetUserInventory", { PlayFabId: p.pid }, still)).Inventory || [], mine = inv.filter(i => i.ItemId.toLowerCase() === low || (i.DisplayName || "").toLowerCase() === low); done++;
+          if (mine.length) { found.push({ pid: p.pid, name: p.name || names.get(p.pid) || "", n: mine.reduce((a, i) => a + Math.max(1, i.RemainingUses || 1), 0) }); found.sort((a, b) => b.n - a.n); draw(); }
+        } catch (e) { if (["gone", "stopped"].includes(e.message)) throw e; bad++; }
+        await new Promise(r => setTimeout(r, 120));
+      }
+      say(`Checked ${plural(done, "player")}. ${found.length ? "" : "Nobody has it."}${bad ? " Couldn't check " + bad + "." : ""}`, found.length ? "ok" : "");
+    } catch (e) { if (e.message !== "gone") say(e.message === "stopped" ? `Stopped after ${done} of ${total}.` : "Couldn't finish: " + e.message, e.message === "stopped" ? "" : "bad"); }
+    finally { busy = false; $("if-all").disabled = $("if-known").disabled = false; $("if-stop").classList.add("hidden"); }
+  }
+  $("if-known").onclick = () => go(false); $("if-all").onclick = () => go(true); $("if-stop").onclick = () => { stop = true; };
+  $("if-prev").onclick = () => { page--; draw(); }; $("if-next").onclick = () => { page++; draw(); };
+  $("if-list").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { $("q").value = b.dataset.open; $("search").click(); $("find").scrollIntoView(); } });
+  $("if-bulk").onclick = () => { const n = addToBulk(found.map(p => p.pid)); log("Added " + plural(n, "player") + " to the bulk list", "ok"); $("bulk").scrollIntoView(); };
+  $("if-item").addEventListener("focus", () => { $("if-items").innerHTML = S.catalog.slice(0, 500).map(c => `<option value="${esc(c.ItemId)}">${esc(c.DisplayName || "")}</option>`).join(""); });
+  return { reset() { stop = true; found = []; draw(); say(""); $("if-item").value = ""; $("if-links").innerHTML = ""; $("today-links").innerHTML = ""; $("today-note").textContent = ""; $("today-make").classList.add("hidden"); } };
+})();
+
+// --- Mod team: mod of the week, levels, shifts and a list of bans to look over. On its own it counts this browser's
+// history. With a team code, each mod's browser also leaves a small locked summary on the relays for the others.
+const Team = (() => {
+  const DAY = 86400000, key = (part, t = S.title) => "pfm_" + part + "_v1:" + t.toUpperCase(), me = () => getAdminName().trim(), low = s => String(s || "").trim().toLowerCase();
+  const POINTS = { Ban: 3, "Appeal denied": 3, "Ban shortened": 3, Unban: 2, Strike: 2, "Name reset": 1, Grant: 1, "Add currency": 1, "Copy inventory": 1, Revoke: 1 };
+  const STEPS = [0, 30, 80, 160, 300, 500, 800, 1200, 1800, 2600], TOP = STEPS.length;
+  // Roles are picked by whoever made the team code (or anyone, on their own). Levels come from points.
+  const ROLES = ["Owner", "Co-owner", "Admin", "Head mod", "Mod", "Trial mod", "Helper", "Developer"], cleanRole = r => String(r || "").replace(/\s+/g, " ").trim().slice(0, 24);
+  const level = xp => { let i = 0; while (i + 1 < TOP && xp >= STEPS[i + 1]) i++; const next = STEPS[i + 1]; return { n: i + 1, left: next ? next - xp : 0, part: next ? (xp - STEPS[i]) / (next - STEPS[i]) : 1 }; };
+  const weekStart = (t = Date.now(), back = 0) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * back); return d.getTime(); };
+  const points = e => /^Bulk/.test(e.detail || "") ? 0 : POINTS[e.type] || 0; // one big bulk run shouldn't win the week
+  const blank = name => ({ name, xp: 0, week: 0, last: 0, now: {}, then: {} });
+  let from = "", others = [], drawnAt = 0;
+
+  function local() { // everyone in this browser's history
+    const w = weekStart(), l = weekStart(undefined, 1), m = new Map();
+    for (const e of getHistory(S.title)) {
+      if (!POINTS[e.type]) continue; const k = low(e.by), x = m.get(k) || m.set(k, blank(e.by ? e.by.trim() : "")).get(k), p = points(e);
+      x.xp += p; if (e.t >= w) { x.week += p; x.now[e.type] = (x.now[e.type] || 0) + 1; } else if (e.t >= l) { x.last += p; x.then[e.type] = (x.then[e.type] || 0) + 1; }
+    }
+    return m;
+  }
+  function everyone() { // two devices can know about the same mod, so the bigger count is used instead of adding them up
+    const m = local(), w = weekStart(), l = weekStart(undefined, 1);
+    for (const o of others) {
+      const k = low(o.n); if (!k) continue; const x = m.get(k) || m.set(k, blank(o.n)).get(k);
+      const same = o.w === w, prev = o.w === l; x.xp = Math.max(x.xp, o.xp);
+      const now = same ? [o.p, o.c] : [0, {}], then = same ? [o.lp, o.lc] : prev ? [o.p, o.c] : [0, {}];
+      if (now[0] > x.week) { x.week = now[0]; x.now = now[1]; } if (then[0] > x.last) { x.last = then[0]; x.then = then[1]; }
+      if (o.on && Date.now() - o.at < 45 * 60000) x.on = o.on;
+      x.hours = o.w === w ? o.h : 0; x.remote = true;
+    }
+    const s = shift(); if (me() || s.on) { const k = low(me()), x = m.get(k) || m.set(k, blank(me())).get(k); if (s.on) x.on = s.on; x.hours = Math.max(x.hours || 0, hours()); x.mine = true; }
+    return [...m.values()].sort((a, b) => b.week - a.week || b.xp - a.xp);
+  }
+  const winner = (list, which) => list.filter(x => x[which] > 0 && x.name).sort((a, b) => b[which] - a[which])[0];
+
+  // ---- Roles
+  let editing = false;
+  const boss = () => { const t = team(); return !t || t.boss === true; };
+  function roles() { const lead = !boss() && others.filter(o => o.roles).sort((a, b) => b.at - a.at)[0]; return boss() ? readStore(key("roles"), {}) : lead ? lead.roles : {}; }
+  const roleOf = name => { const all = roles(), k = low(name); return Object.hasOwn(all, k) ? cleanRole(all[k]) : ""; };
+  function setRole(name, role) { const all = { ...readStore(key("roles"), {}) }, k = low(name); role = cleanRole(role); if (role) all[k] = role; else delete all[k]; try { writeStore(key("roles"), all); } catch (e) { alert("Couldn't save the role: " + e.message); return; } log(role ? name + " is now " + role : "Took away " + name + "'s role", "ok"); draw(); renderLeaderboard(); soon(1500); }
+  const rank = (name, xp) => [roleOf(name), "Level " + level(xp).n].filter(Boolean).join(", ");
+  const badge = (name, xp) => { const r = roleOf(name); return (r ? `<b class="role">${esc(r)}</b>` : "") + `<span class="lvl">Level ${level(xp).n}</span>`; };
+  const picker = name => { const now = roleOf(name), own = now && !ROLES.includes(now); return `<select data-role="${esc(name)}" aria-label="Role for ${esc(name)}"><option value="">No role</option>${ROLES.map(r => `<option${r === now ? " selected" : ""}>${r}</option>`).join("")}${own ? `<option selected>${esc(now)}</option>` : ""}<option value="*">Type my own…</option></select>`; };
+  $("tm-roles").onclick = () => { editing = !editing; draw(); };
+  $("tm-list").addEventListener("change", e => {
+    const b = e.target.closest("[data-role]"); if (!b) return; const name = b.dataset.role;
+    if (b.value !== "*" || b.tagName === "INPUT") return setRole(name, b.value);
+    const i = document.createElement("input"); i.maxLength = 24; i.dataset.role = name; i.placeholder = "Role name"; i.setAttribute("aria-label", "Role for " + name); i.addEventListener("keydown", x => { if (x.key === "Enter") i.blur(); if (x.key === "Escape") { $("tm-list").dataset.now = ""; draw(); } }); b.replaceWith(i); i.focus();
+  });
+
+  // ---- Shift clock
+  const shift = (t = S.title) => t ? { on: 0, last: 0, log: [], ...readStore(key("shift", t), {}) } : { on: 0, last: 0, log: [] };
+  const keepShift = (s, t = S.title) => { s.log = s.log.slice(-200); try { writeStore(key("shift", t), s); } catch {} };
+  function hours() { const w = weekStart(), s = shift(); return [...s.log, ...(s.on ? [[s.on, Date.now()]] : [])].reduce((n, [a, b]) => n + Math.max(0, b - Math.max(a, w)), 0); }
+  function end(t, at) { const s = shift(t); if (!s.on) return; if (at - s.on > 60000) s.log.push([s.on, Math.max(s.on, at)]); s.on = 0; keepShift(s, t); }
+  const long = ms => { const m = Math.floor(ms / 60000); return m < 1 ? "under a minute" : m < 60 ? plural(m, "minute") : Math.floor(m / 60) + " h " + m % 60 + " min"; };
+  $("sh-go").onclick = () => { const s = shift(); if (s.on) { const was = Date.now() - s.on; end(S.title, Date.now()); log("Ended your shift after " + long(was), "ok"); } else { if (!me()) { Say.open("Put your name in under Connect first, so your team knows it's you."); return; } s.on = s.last = Date.now(); keepShift(s); log("Started your shift", "ok"); } draw(); soon(2000); };
+  setInterval(() => { // ends by itself after half an hour of nothing, counted up to when you were last there
+    if (from) { const s = shift(from); if (s.on) { if (Date.now() - lastActivity > 30 * 60000) { end(from, lastActivity); log("Ended your shift because you were away for 30 minutes", "warn"); soon(2000); draw(); } else { s.last = Date.now(); keepShift(s, from); } } }
+    if (S.title) clock();
+  }, 20000);
+  function clock() { const s = shift(); $("sh-now").textContent = s.on ? "On shift for " + long(Date.now() - s.on) : "Off shift"; $("sh-now").className = "status " + (s.on ? "ok" : ""); $("sh-go").textContent = s.on ? "End shift" : "Start shift"; $("sh-week").textContent = "This week: " + long(hours()) + "."; }
+
+  // ---- Bans other mods made, for you to look over
+  const PER = 5; let page = 0;
+  const seen = () => readStore(key("reviewed"), {}), idOf = b => b.pid + "|" + Math.round(b.t / 1000);
+  function waiting() {
+    const done = seen(), mine = low(me()), old = Date.now() - 30 * DAY, m = new Map();
+    for (const e of getHistory(S.title)) if (e.type === "Ban" && e.t > old && low(e.by) !== mine) m.set(idOf(e), { t: e.t, pid: e.pid, name: e.name, detail: e.detail, by: e.by, proof: e.proof });
+    for (const o of others) if (low(o.n) !== mine) for (const b of o.b) if (b.t > old) m.set(idOf(b), { ...b, by: o.n });
+    return [...m.values()].filter(b => !done[idOf(b)]).sort((a, b) => b.t - a.t);
+  }
+  function markSeen(list) { const s = seen(), old = Date.now() - 45 * DAY; for (const [k, t] of Object.entries(s)) if (t < old) delete s[k]; list.forEach(b => { s[idOf(b)] = Date.now(); }); try { writeStore(key("reviewed"), s); } catch (e) { log("Couldn't save that: " + e.message, "bad"); } draw(); }
+  function drawReview() {
+    const list = waiting(), pages = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(page, pages - 1); const now = list.slice(page * PER, page * PER + PER);
+    $("rv-count").textContent = list.length ? plural(list.length, "ban") + " to look at" : "Nothing to look at. Bans made by other mods show up here."; $("rv-all").classList.toggle("hidden", list.length < 2);
+    const shown = now.map(idOf).join(); if ($("rv-list").dataset.now === shown) return; $("rv-list").dataset.now = shown;
+    $("rv-list").innerHTML = now.map((b, i) => `<div class="appeal-item"><div class="top-line"><strong data-peek="${esc(b.pid)}">${esc(b.name || b.pid)}</strong><span class="note" style="margin:0">by ${esc(b.by || "someone with no name set")}</span></div><p class="note" style="margin-top:4px">${esc(new Date(b.t).toLocaleString())}</p><p class="appeal-msg">${esc(b.detail || "No reason given")}</p>${proofHtml(b.proof)}
+      <div class="actions"><button type="button" data-ok="${i}">Looks good</button><button type="button" class="ghost" data-open="${esc(b.pid)}">Open player</button><button type="button" class="danger ghost" data-undo="${i}">Hold to lift ban</button></div></div>`).join("");
+    $("rv-list").querySelectorAll("[data-undo]").forEach(x => makeHoldToConfirm(x, { canStart: () => ({ b: now[x.dataset.undo], title: S.title }), onConfirm: async ({ b, title }) => { await liftBans(title, b.pid, b.name); markSeen([b]); } }));
+    $("rv-list").querySelectorAll("[data-ok]").forEach(x => { x.onclick = () => markSeen([now[x.dataset.ok]]); });
+    $("rv-pages").classList.toggle("hidden", pages < 2); $("rv-page").textContent = (page + 1) + " of " + pages; $("rv-prev").disabled = !page; $("rv-next").disabled = page >= pages - 1;
+  }
+  $("rv-prev").onclick = () => { page--; drawReview(); }; $("rv-next").onclick = () => { page++; drawReview(); };
+  $("rv-all").onclick = () => { const l = waiting(); if (confirm("Mark all " + l.length + " as looks good?")) markSeen(l); };
+  $("rv-list").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { $("q").value = b.dataset.open; $("search").click(); $("find").scrollIntoView(); } });
+
+  // ---- Sharing with the rest of the team. The code is the key: without it, the summaries are only scrambled text.
+  const enc = s => new TextEncoder().encode(s), team = () => S.title ? readStore(key("team"), null) : null;
+  const CODE = /^PFTEAM-([\w-]{32})$/;
+  const lockFor = async code => crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc("pfm team v1") }, await crypto.subtle.importKey("raw", unb64(code), "HKDF", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  function mine() {
+    const x = local().get(low(me())) || blank(me()), s = shift(), old = Date.now() - 14 * DAY;
+    return { v: 1, id: team().id, ...(team().boss && { roles: Object.fromEntries(Object.entries(readStore(key("roles"), {})).slice(0, 60)) }), n: clip(me(), 40), at: Date.now(), w: weekStart(), p: x.week, c: x.now, lp: x.last, lc: x.then, xp: x.xp, on: s.on, h: hours(), b: getHistory(S.title).filter(e => e.type === "Ban" && e.t > old && low(e.by) === low(me())).slice(-25).map(e => ({ t: e.t, pid: e.pid, name: clip(e.name || "", 40), detail: clip(e.detail || "", 120), ...(e.proof && e.proof.length < 200 && { proof: e.proof }) })) };
+  }
+  const n0 = (v, max = 1e9) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0, tally = c => Object.fromEntries(Object.entries(c && typeof c === "object" ? c : {}).filter(([k]) => POINTS[k]).map(([k, v]) => [k, n0(v)]));
+  function clean(o) { // written by someone else's browser, so check every part
+    if (!o || o.v !== 1 || typeof o.id !== "string" || !/^[0-9a-f]{12}$/.test(o.id) || typeof o.n !== "string" || !Number.isFinite(o.at) || o.at > Date.now() + 600000) return null;
+    const roles = o.roles && typeof o.roles === "object" && !Array.isArray(o.roles) ? Object.fromEntries(Object.entries(o.roles).slice(0, 60).filter(([k, v]) => typeof v === "string" && cleanRole(v)).map(([k, v]) => [low(k).slice(0, 40), cleanRole(v)])) : null;
+    return { id: o.id, ...(roles && { roles }), n: o.n.slice(0, 40), at: o.at, w: n0(o.w, 1e14), p: n0(o.p), c: tally(o.c), lp: n0(o.lp), lc: tally(o.lc), xp: n0(o.xp), on: n0(o.on, Date.now()), h: n0(o.h, 7 * DAY), b: (Array.isArray(o.b) ? o.b : []).slice(0, 25).filter(b => b && Number.isFinite(b.t) && /^[0-9A-F]{14,16}$/.test(b.pid || "")).map(b => ({ t: b.t, pid: b.pid, name: String(b.name || "").slice(0, 40), detail: String(b.detail || "").slice(0, 120), ...(typeof b.proof === "string" && cleanLink(b.proof) && { proof: b.proof }) })) };
+  }
+  let busy = false, wait = null, note = "";
+  async function send() {
+    const t = team(), title = S.title; if (!t || !me() || !window.crypto || !crypto.subtle) return false;
+    const k = await lockFor(t.code), iv = crypto.getRandomValues(new Uint8Array(12)), body = "t1." + b64(await new Blob([iv, await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, enc(JSON.stringify(mine())))]).arrayBuffer());
+    if (S.title !== title) return false;
+    const event = await Relay.signedEvent(body, [["p", await sha256Hex("pfm team " + t.code)], ["expiration", String(secs(Date.now()) + 16 * 86400)]]);
+    return (await Promise.all(RELAYS.map(u => Relay.post(u, event)))).includes(true);
+  }
+  async function fetchAll() {
+    const t = team(), title = S.title; if (!t || busy) return; busy = true;
+    try {
+      const k = await lockFor(t.code), place = await sha256Hex("pfm team " + t.code), all = (await Promise.all(RELAYS.map(u => askRelay(u, place)))).filter(Boolean);
+      if (!all.length) throw new Error("Couldn't reach your team right now. It will try again soon.");
+      const last = new Map(others.map(o => [o.id, o]));
+      for (const text of new Set(all.flat().map(m => m.content))) {
+        if (!/^t1\.[\w-]{40,30000}$/.test(text)) continue;
+        try { const a = unb64(text.slice(3)), o = clean(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: a.slice(0, 12) }, k, a.slice(12))))); if (o && o.id !== t.id && (!last.has(o.id) || last.get(o.id).at < o.at)) last.set(o.id, o); } catch {}
+      }
+      if (S.title !== title || !team() || team().code !== t.code) return;
+      others = [...last.values()].filter(o => Date.now() - o.at < 30 * DAY); try { writeStore(key("team_seen"), others); } catch {} note = "";
+    } catch (e) { note = e.message; } finally { busy = false; if (S.title === title) draw(); }
+  }
+  const soon = (ms = 45000) => { if (!team()) return; clearTimeout(wait); wait = setTimeout(() => send().then(ok => { if (!ok && team()) note = "Couldn't send your numbers to your team. It will try again soon."; }).catch(() => {}), ms); };
+  if (!SECOND) setInterval(() => { if (S.title && team()) fetchAll(); }, 180000); setInterval(() => { if (S.title && team()) soon(500); }, 20 * 60000);
+  function join(code, boss) { try { writeStore(key("team"), { code, id: [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, "0")).join(""), ...(boss && { boss: true }) }); } catch (e) { alert("Couldn't save the team code: " + e.message); return; } others = []; draw(); soon(300); fetchAll(); }
+  const named = () => me() ? true : (Say.open("Put your name in under Connect first, so your team knows it's you."), false);
+  $("tm-make").onclick = () => { if (!named()) return; join(b64(crypto.getRandomValues(new Uint8Array(24))), true); log("Made a team code. Send it to your mods", "ok"); };
+  $("tm-have").onclick = () => { $("tm-enter").classList.toggle("hidden"); if (!$("tm-enter").classList.contains("hidden")) $("tm-code").focus(); };
+  $("tm-join").onclick = () => { const m = $("tm-code").value.trim().match(CODE); if (!m) { $("tm-note").textContent = "That code doesn't look right. It starts with PFTEAM-."; $("tm-note").className = "note bad"; return; } if (!named()) return; $("tm-code").value = ""; $("tm-enter").classList.add("hidden"); join(m[1]); log("Joined the team", "ok"); };
+  $("tm-copy").onclick = () => copyFrom($("tm-copy"), "PFTEAM-" + team().code);
+  $("tm-leave").onclick = () => { if (!confirm("Leave this team? You can join again with the code.")) return; clearTimeout(wait); localStorage.removeItem(key("team")); localStorage.removeItem(key("team_seen")); others = []; note = ""; draw(); };
+
+  // ---- Weekly report to Discord. Goes out on Monday, or the next time this is open after that.
+  const rep = () => ({ on: false, sent: 0, ...readStore(key("report"), {}) });
+  function reportCard(when) {
+    const which = when === "last" ? "last" : "week";
+    const list = everyone(), sum = {}, col = which === "last" ? "then" : "now", a = which === "last" ? weekStart(undefined, 1) : weekStart(), b = which === "last" ? weekStart() - 1 : Date.now(), day = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    list.forEach(x => Object.entries(x[col]).forEach(([k, n]) => { sum[k] = (sum[k] || 0) + n; })); const n = (...k) => k.reduce((t, x) => t + (sum[x] || 0), 0), top = winner(list, which);
+    const why = new Map(); getHistory(S.title).filter(e => e.type === "Ban" && e.t >= a && e.t <= b).forEach(e => { const r = String(e.detail || "").replace(/^Bulk: reason "([^"]*)".*$/s, "$1").replace(/ \((?:\d+h|permanent)\)$/, "").trim(); if (r) why.set(r, (why.get(r) || 0) + 1); });
+    const reasons = [...why].sort((x, y) => y[1] - x[1]).slice(0, 3), mods = list.filter(x => x[which] > 0).sort((x, y) => y[which] - x[which]).slice(0, 8);
+    return { title: "📋 Weekly mod report", color: 0x8b5cf6, description: "### " + day(a) + " to " + day(b), fields: [field("🔨 Bans", n("Ban").toLocaleString()), field("✅ Unbans", n("Unban").toLocaleString()), field("⚠️ Strikes", n("Strike").toLocaleString()), field("📨 Appeals denied or shortened", n("Appeal denied", "Ban shortened").toLocaleString()), field("🎁 Gifts", n("Grant", "Add currency", "Copy inventory").toLocaleString()), field("✏️ Name resets", n("Name reset").toLocaleString()),
+      ...(top ? [field("👑 Mod of the week", "**" + md(clip(top.name, 60)) + "** with " + top[which].toLocaleString() + " points", false)] : []), ...(mods.length ? [field("Team", mods.map(x => "• " + (md(clip(x.name, 40)) || "No name set") + " (" + md(rank(x.name, x.xp)) + "), " + x[which].toLocaleString() + " points").join("\n"), false)] : []), ...(reasons.length ? [field("Top ban reasons", reasons.map(([r, c]) => "• " + md(clip(hideTitle(r), 80)) + " (" + c + ")").join("\n"), false)] : [])], ...cardBase(), author: undefined };
+  }
+  let sending = false;
+  async function weekly() {
+    const r = rep(), w = weekStart(), title = S.title; if (!title || sending || !r.on || r.sent >= w || !getWebhook().enabled || !getWebhook().url) return;
+    sending = true; try { if (team()) await fetchAll(); if (S.title !== title) return; if (await sendToDiscord({ embeds: [reportCard("last")] })) { writeStore(key("report", title), { ...rep(), sent: w }); log("Sent the weekly report to Discord", "ok", true); } } finally { sending = false; if (S.title) drawReport(); }
+  }
+  setInterval(weekly, 60000);
+  function drawReport() { const r = rep(), hook = getWebhook().enabled && getWebhook().url; $("rp-week").checked = r.on; $("rw-note").textContent = !hook ? "Turn on the Discord webhook under Activity first." : r.on ? "The next one goes out on Monday, " + new Date(weekStart(Date.now(), -1)).toLocaleDateString([], { month: "short", day: "numeric" }) + ". If this is closed then, it sends the next time you connect." : ""; $("rw-now").disabled = !hook; }
+  $("rp-week").onchange = () => { try { writeStore(key("report"), { on: $("rp-week").checked, sent: weekStart() }); } catch {} drawReport(); };
+  $("rw-now").onclick = () => run("Send report", async () => { $("rw-now").disabled = true; try { if (!await sendToDiscord({ embeds: [reportCard("now")] })) throw new Error($("webhook-status").textContent || "Discord didn't get it."); log("Sent this week's report to Discord", "ok", true); $("rw-note").textContent = "Sent."; } finally { $("rw-now").disabled = false; } });
+
+  // ---- Drawing
+  function draw() {
+    if (!S.title) return; drawnAt = Date.now(); const list = everyone(), last = winner(list, "last"), now = winner(list, "week"), my = list.find(x => low(x.name) === low(me())) || blank(me()), lv = level(my.xp);
+    const star = last || now; $("mw-name").textContent = star ? star.name : "Nobody yet"; $("mw-role").innerHTML = star ? badge(star.name, star.xp) : ""; $("mw-text").textContent = last ? "Won last week with " + plural(last.last, "point") + "." + (now ? " This week " + now.name + " is ahead with " + now.week + "." : "") : now ? "Ahead this week with " + plural(now.week, "point") + "." : "Ban, answer appeals or add strikes to get points.";
+    $("lv-name").textContent = rank(me(), my.xp); $("lv-bar").style.width = Math.round(lv.part * 100) + "%"; $("lv-text").textContent = plural(my.xp, "point") + (lv.left ? ". " + lv.left + " to go until level " + (lv.n + 1) + "." : ". That's the top level.");
+    if (me()) { const k = key("level") + "|" + low(me()), was = Number(localStorage.getItem(k)) || 0; if (was !== lv.n) { try { localStorage.setItem(k, String(lv.n)); } catch {} if (was && lv.n > was) { Party.play(); Say.open("Level up! You're now level " + lv.n + "."); } } }
+    const t = team(), html = list.filter(x => x.name).map(x => `<li><span><i class="on-dot${x.on ? " on" : ""}" aria-hidden="true"></i>${esc(x.name)}<small>${x.on ? "On shift for " + long(Date.now() - x.on) : x.hours > 60000 ? long(x.hours) + " this week" : "Off shift"}</small></span><span class="ranks">${editing && boss() ? picker(x.name) + `<span class="lvl">Level ${level(x.xp).n}</span>` : badge(x.name, x.xp)}<small>${plural(x.week, "point")} this week</small></span></li>`).join("") || `<li class="note">Nobody here yet.</li>`;
+    if ($("tm-list").dataset.now !== html && !(document.activeElement && document.activeElement.closest("#tm-list [data-role]") && document.activeElement.tagName === "INPUT")) { $("tm-list").dataset.now = html; $("tm-list").innerHTML = html; }
+    if (!boss()) editing = false; $("tm-roles").classList.toggle("hidden", !boss() || !list.some(x => x.name)); $("tm-roles").textContent = editing ? "Done" : "Pick roles";
+    $("tm-make").classList.toggle("hidden", !!t); $("tm-have").classList.toggle("hidden", !!t); $("tm-copy").classList.toggle("hidden", !t); $("tm-leave").classList.toggle("hidden", !t); if (t) $("tm-enter").classList.add("hidden");
+    $("tm-note").className = "note" + (note ? " warn" : ""); $("tm-note").textContent = note || (t ? "Sharing with your team. Anyone with the code can see these numbers and your recent bans, so only give it to your mods." : "Mods on other computers? Make a code and send it to them, and everyone counts together.");
+    clock(); drawReview(); drawReport();
+  }
+  function connected() { from = S.title; const s = shift(); if (s.on && Date.now() - s.last > 30 * 60000) end(S.title, s.last); others = readStore(key("team_seen"), []).map(o => clean({ v: 1, ...o })).filter(Boolean); page = 0; note = ""; $("rv-list").dataset.now = "-"; draw(); if (team()) { fetchAll(); soon(4000); } setTimeout(weekly, 8000); }
+  return { badge: name => { const x = everyone().find(y => low(y.name) === low(name)); return name && x ? badge(name, x.xp) : ""; }, setRole, roles, draw: () => { if (S.title && !SECOND) { draw(); soon(); } }, connected, reportCard, everyone, fetchAll, send };
 })();
 
 // --- Windows app. The program opens this same page and adds a few things a browser can't do; window.pfmDesktop is how
@@ -6190,6 +6957,16 @@ if (window.pfmDesktop) Desk = (() => {
   $("dk-keep").onchange = () => set({ keep: $("dk-keep").checked });
   $("dk-panic").onchange = () => set({ panic: $("dk-panic").checked });
   $("dk-login").onchange = () => set({ login: $("dk-login").checked });
+  $("dk-clip").onchange = () => set({ clip: $("dk-clip").checked });
+  async function copied(pid) { // the app only passes on things shaped like a player ID, never anything else you copy
+    if (!S.title || !/^[0-9A-F]{14,16}$/.test(pid) || Panic.on()) return; const title = S.title;
+    try {
+      const [u, b] = await Promise.all([api("/Admin/GetUserAccountInfo", { PlayFabId: pid }), api("/Admin/GetUserBans", { PlayFabId: pid })]); if (S.title !== title) return;
+      const info = u.UserInfo, t = info.TitleInfo || {}, all = b.BanData || [], live = activeBans(all), strikes = activeStrikes(title, pid).length, hidden = screenPrefs.on;
+      const lines = [live.length ? "Banned: " + (live[0].Reason || "no reason") + (live[0].Expires ? ", until " + new Date(live[0].Expires).toLocaleDateString() : ", permanent") : "Not banned", [all.length ? plural(all.length, "ban") + " ever" : "Never banned", strikes ? plural(strikes, "strike") : "", info.Created ? "joined " + new Date(info.Created).toLocaleDateString() : ""].filter(Boolean).join(", ")];
+      const n = new Notification(hidden ? "Player found" : t.DisplayName || "No name", { body: lines.join("\n"), tag: "pfm-player", silent: true }); n.onclick = () => { n.close(); d.show(); $("q").value = pid; $("search").click(); $("find").scrollIntoView(); };
+    } catch {} // not a player of this title, so stay quiet
+  }
   $("dk-pop").onchange = () => { try { localStorage.setItem(POP, $("dk-pop").checked ? "on" : "off"); } catch {} };
   $("desk").classList.remove("hidden"); $("tb-mini").classList.remove("hidden");
   $("dk-version").textContent = "Version " + d.version + ". The site inside it updates by itself.";
@@ -6200,6 +6977,7 @@ if (window.pfmDesktop) Desk = (() => {
   const showKey = k => k.replace("Control", "Ctrl").replace(/\+/g, " + ");
   function drawMore(p) {
     if (!more) return;
+    if ("clip" in p) { $("dk-clip-wrap").classList.remove("hidden"); $("dk-clip").checked = p.clip; $("vo-key").textContent = "Ctrl + Shift + K"; if (p.mic !== Voice.on()) d.set({ mic: Voice.on() }); }
     $("dk-snip").checked = p.snip; $("dk-snip-name").textContent = showKey(p.snipKey);
     $("dk-snip-note").textContent = !p.snip ? "" : p.snipWorks ? "Freezes the screen you're on so you can drag a box around a name. Your game needs to be in a window or borderless." : "Windows didn't let the app use that key. Pick a different one.";
     $("dk-watch").checked = p.watch; $("dk-programs").classList.toggle("hidden", !p.watch);
@@ -6322,8 +7100,10 @@ if (window.pfmDesktop) Desk = (() => {
     { id: "winter", name: "Winter", holiday: true, fits: t => [11, 0, 1].includes(t.getMonth()), day: 1225 },
     { id: "classic", name: "Classic", fits: () => true }
   ];
-  const icSaved = readStore(IC, {}) || {}, ic = { found: { ...icSaved.found }, off: Array.isArray(icSaved.off) ? icSaved.off : [], roll: { ...icSaved.roll } }, icKeep = () => { try { writeStore(IC, ic); } catch {} };
-  const icPic = (x, small) => x.id === "classic" ? "app-icon-" + (small ? 192 : 512) + ".png" : "icons/" + x.id + ".png";
+  const BADGES = { owner: "Owner", dev: "Developer", mod: "Mod", helper: "Helper" };
+  const icSaved = readStore(IC, {}) || {}, ic = { found: { ...icSaved.found }, off: Array.isArray(icSaved.off) ? icSaved.off : [], roll: { ...icSaved.roll }, shiny: { ...icSaved.shiny }, pick: typeof icSaved.pick === "string" ? icSaved.pick : "", still: icSaved.still === true, badge: BADGES[icSaved.badge] ? icSaved.badge : "" }, icKeep = () => { try { writeStore(IC, ic); } catch {} };
+  const icPic = (x, small, shiny, moving) => moving ? "icons/" + x.id + (shiny ? "-shiny" : "") + ".gif" : shiny ? "icons/" + x.id + "-shiny.png" : x.id === "classic" ? "app-icon-" + (small ? 192 : 512) + ".png" : "icons/" + x.id + ".png";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   // Hours in a row: 20 minutes without touching anything starts it over. Kept for this window, so updating doesn't lose it.
   let awake = 0, lastTouch = 0, icNow = "";
   try { [awake, lastTouch] = JSON.parse(sessionStorage.getItem("pfm_awake_v1")) || [0, 0]; } catch {}
@@ -6335,22 +7115,35 @@ if (window.pfmDesktop) Desk = (() => {
   function pickIcon() {
     const t = new Date(), day = t.getFullYear() * 10000 + md_(t);
     if (awake && Date.now() - lastTouch > 1200000) awake = 0;
-    if (rpOn() && ic.roll.day !== day) { const n = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; ic.roll = { day, id: n < .01 ? "rainbow" : n < .05 ? "gold" : "" }; icKeep(); } // once a day: 1 in 100, then 1 in 25
-    const rare = x => ["gold", "rainbow"].includes(x.id), fit = ICONS.filter(x => !(x.holiday && ic.off.includes(x.id)) && (ic.roll.day === day || !rare(x)) && x.fits(t)), x = rare(fit[0]) ? fit[0] : fit.find(x => x.day === md_(t)) || fit[0];
-    if (rpOn() && !ic.found[x.id]) { ic.found[x.id] = Date.now(); icKeep(); if (x.id !== "classic") Say.open("New icon: " + x.name + ". It's on your Discord status now.", [["Icon collection", openIcons, true]]); }
-    if (icNow !== x.id) { icNow = x.id; $("rp-v-pic").src = icPic(x, true); if ($("icons").open) drawIcons(); }
-    return x;
+    if (rpOn() && ic.roll.day !== day) { const n = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; ic.roll = { day, id: n < .01 ? "rainbow" : n < .05 ? "gold" : "", shiny: crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 < 1 / 30 }; icKeep(); } // once a day: 1 in 100, then 1 in 25
+    const rare = x => ["gold", "rainbow"].includes(x.id), fit = ICONS.filter(x => !(x.holiday && ic.off.includes(x.id)) && (ic.roll.day === day || !rare(x)) && x.fits(t)), auto = rare(fit[0]) ? fit[0] : fit.find(x => x.day === md_(t)) || fit[0], autoShiny = ic.roll.day === day && ic.roll.shiny === true;
+    if (rpOn()) { // what today gives you is yours even while you're showing one you picked
+      const got = [];
+      if (!ic.found[auto.id]) { ic.found[auto.id] = Date.now(); if (auto.id !== "classic") got.push(auto.name); }
+      if (autoShiny && !ic.shiny[auto.id]) { ic.shiny[auto.id] = Date.now(); got.push("shiny " + auto.name); }
+      if (got.length || !icSaved.found) { icKeep(); icSaved.found = ic.found; }
+      if (got.length) { Say.open("New icon: " + got.join(" and ") + "." + (ic.pick ? "" : " It's on your Discord status now."), [["Icon collection", openIcons, true]]); if ($("icons").open) drawIcons(); }
+    }
+    let [id, s] = ic.pick.split("|"), x = ICONS.find(i => i.id === id), shiny = s === "shiny"; if (!x || !(shiny ? ic.shiny : ic.found)[x.id]) { x = auto; shiny = autoShiny; }
+    const now = x.id + (shiny ? "|shiny" : ""), small = icPic(x, true, shiny, !ic.still && !calm.matches);
+    if ($("rp-v-pic").getAttribute("src") !== small) $("rp-v-pic").src = small;
+    if (icNow !== now) { icNow = now; if ($("icons").open) drawIcons(); }
+    return { x, shiny, name: (shiny ? "Shiny " : "") + (shiny && x.id === "classic" ? "PlayFab Manager" : x.name) };
   }
+  const icDate = t => esc(new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }));
   function drawIcons() {
-    const have = ICONS.filter(x => ic.found[x.id]).length;
-    $("ic-count").textContent = have === ICONS.length ? "You found all " + have + "." : "You have " + have + " of " + ICONS.length + ". You get one when it shows up on your status.";
-    $("ic-grid").innerHTML = [...ICONS].reverse().map(x => ic.found[x.id] ? `<li${x.id === icNow && rpOn() ? ' class="ic-now"' : ""}><img src="${icPic(x, true)}" alt="">${esc(x.name)}<small>${x.id === icNow && rpOn() ? "On now" : esc(new Date(ic.found[x.id]).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</small></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`).join("");
+    const have = ICONS.filter(x => ic.found[x.id]).length, shine = ICONS.filter(x => ic.shiny[x.id]).length;
+    $("ic-count").textContent = (have === ICONS.length ? "You found all " + have + " icons" : "You have " + have + " of " + ICONS.length + " icons") + " and " + shine + " of " + ICONS.length + " shiny ones. You get one when it shows up for the first time.";
+    $("ic-mode").textContent = ic.pick ? "You picked this one. It stays until you change it." : "On automatic. Press an icon to keep it on your status."; $("ic-auto").classList.toggle("hidden", !ic.pick);
+    const tile = (x, shiny) => { const got = (shiny ? ic.shiny : ic.found)[x.id], id = x.id + (shiny ? "|shiny" : ""), on = id === icNow && rpOn(); return got ? `<li${on ? ' class="ic-now"' : ""}><button type="button" data-icon="${id}" aria-pressed="${ic.pick === id}"><img src="${icPic(x, true, shiny)}" alt="" loading="lazy">${esc(x.name)}<small>${on ? "On now" : icDate(got)}</small></button></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`; };
+    $("ic-grid").innerHTML = [...ICONS].reverse().map(x => tile(x, false)).join(""); $("ic-shiny").innerHTML = [...ICONS].reverse().map(x => tile(x, true)).join("");
   }
   function unlockIcons() {
     if (!d || !d.presence) return false;
-    for (const x of ICONS) if (!ic.found[x.id]) ic.found[x.id] = Date.now();
+    for (const x of ICONS) { if (!ic.found[x.id]) ic.found[x.id] = Date.now(); if (!ic.shiny[x.id]) ic.shiny[x.id] = Date.now(); }
     icKeep(); setTimeout(openIcons, 50); return true;
   }
+  function choose(id) { const top = $("icons").scrollTop; ic.pick = ic.pick === id ? "" : id; icKeep(); presence(); drawIcons(); $("icons").scrollTop = top; const b = id && $("icons").querySelector(`[data-icon="${id}"]`); if (b) b.focus({ preventScroll: true }); }
   function openIcons() {
     $("ic-off").innerHTML = ICONS.filter(x => x.holiday).reverse().map(x => `<label class="tick"><input type="checkbox" value="${x.id}"${ic.off.includes(x.id) ? "" : " checked"}>${esc(x.name)}</label>`).join("");
     drawIcons(); if (!$("icons").open) $("icons").showModal(); $("icons").scrollTop = 0; $("ic-h").focus({ preventScroll: true });
@@ -6359,7 +7152,7 @@ if (window.pfmDesktop) Desk = (() => {
     const pic = pickIcon();
     const [what, more] = doing(), all = S.title && nums.title === S.title ? picked().filter(k => nums.got[k] > 0).map(k => NUMS[k].say(nums.got[k].toLocaleString("en-US"))) : [];
     const extra = [gameName(), all[Math.floor(Date.now() / 30000) % (all.length || 1)]].filter(Boolean); // all of them at once gets cut off, so they take turns
-    return { id: RP_ID, details: extra.length && more ? what + ", " + more.toLowerCase() : what, state: extra.length ? extra.join(" · ") : more, ...(rpStart && { start: rpStart }), image: SITE_ + icPic(pic), imageText: pic.id === "classic" ? "PlayFab Manager" : pic.name, link: SITE_, buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] };
+    return { id: RP_ID, details: extra.length && more ? what + ", " + more.toLowerCase() : what, state: extra.length ? extra.join(" · ") : more, ...(rpStart && { start: rpStart }), image: SITE_ + icPic(pic.x, false, pic.shiny, !ic.still), imageText: pic.name === "Classic" ? "PlayFab Manager" : pic.name, ...(ic.badge && { small: SITE_ + "icons/badge-" + ic.badge + ".png", smallText: BADGES[ic.badge] }), link: SITE_, buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] };
   }
   function drawPreview(p) {
     const put_ = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; }, s = rpStart ? Math.max(0, Math.floor((Date.now() - rpStart) / 1000)) : 0, two = n => String(n).padStart(2, "0");
@@ -6394,6 +7187,10 @@ if (window.pfmDesktop) Desk = (() => {
     });
     $("rp-setup").onclick = () => countPlayers(true);
     for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) window.addEventListener(e, touched, { passive: true, capture: true });
+    $("icons").addEventListener("click", e => { const b = e.target.closest("[data-icon]"); if (b) choose(b.dataset.icon); }); $("ic-auto").onclick = () => choose("");
+    $("ic-move").checked = !ic.still; $("ic-move").onchange = () => { ic.still = !$("ic-move").checked; icKeep(); presence(); };
+    if (d.version.split(".").map(Number).reduce((a, n) => a * 1000 + n, 0) >= 1004000) $("ic-badge-wrap").classList.remove("hidden"); // older versions can't send it
+    const badge = () => { $("rp-v-small").classList.toggle("hidden", !ic.badge); if (ic.badge) $("rp-v-small").src = "icons/badge-" + ic.badge + ".png"; }; $("ic-badge").value = ic.badge; badge(); $("ic-badge").onchange = () => { ic.badge = $("ic-badge").value; icKeep(); badge(); presence(); };
     $("ic-open").onclick = openIcons; $("ic-close").onclick = () => $("icons").close();
     $("ic-off").onchange = e => { const id = e.target.value; ic.off = ic.off.filter(x => x !== id); if (!e.target.checked) ic.off.push(id); icKeep(); presence(); };
   }
@@ -6479,7 +7276,7 @@ if (window.pfmDesktop) Desk = (() => {
     mini = window.open("about:blank", "pfm-mini", "width=330,height=440"); if (!mini) return;
     const doc = mini.document; drawn = "";
     doc.open();
-    doc.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>PlayFab Manager mini</title><style>
+    doc.write(Theme.tint(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>PlayFab Manager mini</title><style>
 *{box-sizing:border-box}html{color-scheme:dark}
 body{margin:0;height:100vh;display:flex;flex-direction:column;background:#0f0a1c;color:#f5f1ff;font:14px/1.45 Geist,"Segoe UI",system-ui,sans-serif;border:1px solid #4b3a78;overflow:hidden}
 header{flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;background:#4c1d95;-webkit-app-region:drag;user-select:none}
@@ -6496,7 +7293,7 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
 #list button{display:block;width:100%;padding:8px 10px;margin-top:4px;background:none;color:inherit;text-align:left;font-weight:400}#list button:hover{background:rgba(160,110,255,.2)}
 #list span{display:block;color:#a89fc4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .off main,.off b{visibility:hidden}</style></head><body><header><b id="state"></b><button type="button" id="x" aria-label="Close mini window">×</button></header>
-<main><form id="f"><input id="q" autocomplete="off" spellcheck="false" aria-label="Find a player" placeholder="Find a player"></form><div id="res" role="status"></div><h1 id="n"></h1><div id="list"></div></main></body></html>`);
+<main><form id="f"><input id="q" autocomplete="off" spellcheck="false" aria-label="Find a player" placeholder="Find a player"></form><div id="res" role="status"></div><h1 id="n"></h1><div id="list"></div></main></body></html>`));
     doc.close();
     const at = id => doc.getElementById(id), w = mini;
     at("x").onclick = () => w.close();
@@ -6548,17 +7345,19 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
   d.on(what => {
     if (what === "panic") Panic.set(!Panic.on());
     if (what === "mini") openMini();
+    if (what === "talk") Voice.listen();
+    if (what.startsWith("clip:")) copied(what.slice(5));
     if (what.startsWith("discord:")) drawRp(what.slice(8));
     if (what.startsWith("live:")) wentLive(what.slice(5));
     if (what.startsWith("update:")) $("dk-update-note").textContent = "Downloading, " + what.slice(7) + "%";
     if (what === "snip-failed") Say.open("The screen couldn't be captured. Try again.");
     if (what.startsWith("go:")) { wanted = what.slice(3); openWanted(); }
   });
-  d.get().then(draw); key();
+  d.get().then(draw); key(); Voice.changed = mic => { if ("clip" in prefs) set({ mic }); };
   return { unlockIcons,
     key, appeals, draw: drawMini,
     count(n) { count = n; send(); },
-    bar(b, stream) { bulk = b; send(); const c = b ? "#991b1b" : stream ? "#a16207" : "#4c1d95"; if (c !== color) { color = c; d.bar(c); } }
+    bar(b, stream) { bulk = b; send(); const c = b ? "#991b1b" : stream ? "#a16207" : Theme.tint("#4c1d95"); if (c !== color) { color = c; d.bar(c); } }
   };
 })();
 if (Desk) renderWaiting();
@@ -6588,7 +7387,7 @@ if (Desk) renderWaiting();
 
 Streamer.apply();
 Panic.start();
-Intro.then(() => News.start());
+if (!SECOND) Intro.then(() => News.start());
 $("intro-on").checked = screenPrefs.intro !== false;
 $("intro-on").onchange = () => { screenPrefs.intro = $("intro-on").checked; saveScreen(); };
 $("intro-try").onclick = () => Intro.play();
@@ -6617,17 +7416,19 @@ $("tb-panic").onclick = () => Panic.set(true);
 new MutationObserver(renderBar).observe($("bulk-stop"), { attributes: true, attributeFilter: ["class"] });
 new MutationObserver(renderBar).observe($("bulk-summary"), { childList: true, characterData: true, subtree: true });
 // Wifi dropped while the site is open: cover it with the no internet screen. The page underneath stays as it was.
-let nonetBack = null;
-function noNet(show) {
+let nonetBack = null; const NONET_TEXT = $("nonet-p").textContent;
+function noNet(show, now) {
   const box = $("nonet"), was = !box.classList.contains("hidden");
   renderBar();
+  if (!show && !now && PfGame.playing()) { $("nonet-p").textContent = "You're back online. Finish your game first!"; PfGame.after(() => noNet(navigator.onLine === false, true)); return; }
   if (show === was) return;
+  if (!show) PfGame.stop(box.querySelector(".nn-scene")); else $("nonet-p").textContent = NONET_TEXT;
   box.classList.toggle("hidden", !show);
   document.querySelector("main.wrap").inert = show; document.querySelector("nav.menu").inert = show; $("tb-form").inert = show; $("tb-appeals").inert = show;
   if (show) { nonetBack = document.activeElement; hidePeek(true); if (!document.querySelector("dialog[open]")) $("nonet-hide").focus(); }
   else if (nonetBack && nonetBack.isConnected && !document.querySelector("dialog[open]")) nonetBack.focus({ preventScroll: true });
 }
-$("nonet-hide").onclick = () => noNet(false);
+$("nonet-hide").onclick = () => noNet(false, true);
 window.addEventListener("online", () => noNet(false));
 window.addEventListener("offline", () => noNet(true));
 window.renderBarSoon = renderBar;
