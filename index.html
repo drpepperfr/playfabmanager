@@ -305,7 +305,17 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 #clip-list:empty{display:none}#clip-list{margin-top:12px}#clip-list small{display:block;color:var(--mute);font-size:13px}#clip-view{width:min(960px,calc(100vw - 24px));margin:auto;padding:16px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}#clip-view video{display:block;width:100%;max-height:70vh;border-radius:8px;background:#000}#clip-view::backdrop{background:rgba(4,2,10,.8)}
 #vo-pop{position:fixed;inset:auto 0 9vh;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);padding:14px 22px;border:1px solid var(--accent);border-radius:14px;background:var(--panel-2);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.5)}#vo-pop i{display:inline-block;width:11px;height:11px;margin-right:12px;border-radius:50%;background:var(--danger)}
 @media(prefers-reduced-motion:no-preference){#vo-pop i{animation:vo-beat 1s ease-in-out infinite alternate}}@keyframes vo-beat{to{transform:scale(.55);opacity:.5}}.vo-list{margin:0;padding-left:20px;line-height:1.7}#cmd-mic{margin-top:10px}#cmd-mic.hidden{display:none}
-.second :is(.hero,#start,#find,#bulk,#player,#names,#activity,#history,#leaderboard,#stats,#about,nav.menu,.wrap>.note:not(#second-note),#ban-page,#all-appeals>.split,.top){display:none!important}.second .shell{padding:0 14px}.second .wrap{padding:14px 0 30px}.second #second-note{font-size:17px}
+.second :is(.hero,#start,#find,#bulk,#player,#reports,#names,#activity,#history,#leaderboard,#stats,#about,nav.menu,.wrap>.note:not(#second-note),#ban-page,#all-appeals>.split,.top){display:none!important}.second .shell{padding:0 14px}.second .wrap{padding:14px 0 30px}.second #second-note{font-size:17px}
+#ic-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}#ic-all h3{margin:22px 0 0}#ic-all ul{margin-top:12px}#fo-tabs button,#ic-tabs button{padding:7px 13px}
+.small-dlg{width:min(440px,calc(100vw - 24px));max-height:92vh;overflow:auto;margin:auto;padding:22px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}.small-dlg::backdrop,#game::backdrop,#swipe::backdrop{background:rgba(4,2,10,.8)}.small-dlg h2{margin:0 0 12px;font-size:20px}#fo-pick-list{margin-bottom:14px}#mc-img{display:block;width:100%;max-height:70vh;object-fit:contain}#mc-note:empty,#an-note:empty{display:none}
+.sent-pics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.sent-pics img{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--line)}
+.hidden-split:not(:has(>div:not(.hidden))){display:none}
+#game{width:min(700px,calc(100vw - 24px));margin:auto;padding:18px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:#07040f;color:var(--ink)}
+#swipe{width:min(520px,100vw);height:min(820px,100dvh);max-width:none;max-height:none;margin:auto;padding:16px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;background:var(--bg,#07040f);color:var(--ink);overflow:hidden}#swipe[open]{display:flex;flex-direction:column;gap:12px}@media(max-width:560px){#swipe{border:0;border-radius:0;height:100dvh}}
+.sw-top{display:flex;justify-content:space-between;align-items:center}#sw-stage{flex:1;min-height:0;position:relative}#sw-card,#sw-card.ok{color:var(--ink)}#sw-card{position:absolute;inset:0;padding:24px 22px;box-sizing:border-box;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel);touch-action:pan-y;user-select:none;cursor:grab;transition:transform .22s ease-out}#sw-card.drag{transition:none;cursor:grabbing}#sw-card.hidden{display:none}#sw-card.no{border-color:var(--danger)}#sw-card.ok,#sw-card.yes{border-color:var(--ok)}#sw-card h2{margin:0;font-size:26px}#sw-facts{margin:16px 0;padding:12px 14px;border-radius:10px;background:var(--panel-2)}#sw-msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.55}
+.sw-mark{position:absolute;top:20px;right:20px;margin:0;padding:6px 14px;border-radius:9px;font-weight:600;font-size:18px;opacity:0}.sw-mark.no{background:var(--danger);color:#2a0606}.sw-mark.ok{background:var(--ok);color:#03200f}#sw-card.no .sw-mark.no,#sw-card.ok .sw-mark.ok{opacity:1}#sw-hold{margin-top:20px}#sw-hold button{width:100%;padding:16px}#sw-empty{margin:0;position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:20px}#sw-empty.hidden{display:none}
+#sw-undo{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-radius:10px;background:var(--panel-2)}#sw-undo.hidden{display:none}#sw-tools{margin:0;display:grid;grid-template-columns:repeat(4,1fr)}#sw-tools.hidden{display:none}#sw-tools button{padding:12px 6px}.sw-tip{margin:0;text-align:center}
+#news-video{display:block;width:100%;aspect-ratio:16/9;margin:14px 0 16px;border-radius:12px;background:#07040f;cursor:pointer}#news-video.hidden{display:none}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -466,8 +476,22 @@ if (/[?&]win=appeals(&|$)/.test(location.search) && window.opener) document.docu
 </script>
 <script type="application/json" id="updates">
 {
- "build": 2026123002,
+ "build": 2026123101,
  "updates": [
+  {
+   "id": 23,
+   "date": "2026-12-31",
+   "title": "Player reports, folders and 34 new icons",
+   "video": "whats-new.webm",
+   "items": [
+    "Players can report cheaters with your new report link. Reports land in their own inbox, and people who are usually right become trusted.",
+    "Star your favorite players and sort anyone into folders.",
+    "Players can add pictures to appeals and reports, and you can swipe through appeals one at a time.",
+    "Mod team: announcements for your whole team, and a card for every mod.",
+    "34 new icons to collect, plus a super shiny version of all 48.",
+    "Windows app 1.5: desktop shortcuts to a player, progress on the taskbar and your own app icon."
+   ]
+  },
   {
    "id": 22,
    "date": "2026-12-30",
@@ -726,7 +750,8 @@ var Intro = (function () {
   addEventListener("keydown", function (e) { if (root.classList.contains("intro-on") && !e.ctrlKey && !e.metaKey && !e.altKey) end(); });
   try {
     var app = root.classList.contains("app") && !(window.pfmDesktop && pfmDesktop.hidden), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (app && !calm && read("pfm_screen_v1").intro !== false && !sessionStorage.getItem("pfm_intro_done") && !sessionStorage.getItem("pfm_panic_now")) play();
+    var today = new Date().toDateString(), shown = localStorage.getItem("pfm_intro_day") === today;
+    if (app && !calm && !shown && read("pfm_screen_v1").intro !== false && !sessionStorage.getItem("pfm_intro_done") && !sessionStorage.getItem("pfm_panic_now")) { play(); localStorage.setItem("pfm_intro_day", today); }
     if (app) sessionStorage.setItem("pfm_intro_done", "1"); // not again after a refresh
   } catch (e) {}
   return { play: play, then: function (f) { if (root.classList.contains("intro-on")) over = f; else f(); } };
@@ -753,6 +778,7 @@ var Intro = (function () {
     <button type="button" data-go="player">Player</button>
     <button type="button" data-go="names">Names</button>
     <button type="button" data-go="all-appeals">Appeals<span id="appeal-badge" class="badge-n hidden"></span></button>
+    <button type="button" data-go="reports">Reports<span id="report-badge" class="badge-n hidden"></span></button>
     <button type="button" data-go="activity">Activity</button>
     <button type="button" data-go="history">History</button>
     <button type="button" data-go="leaderboard">Mod team</button>
@@ -786,6 +812,17 @@ var Intro = (function () {
   <div id="pair-icon"><p class="note">Using the icon on your Home Screen? Press Copy code, open the app from its icon, then paste it under Your devices, I have a code.</p><div class="actions"><button type="button" id="pair-copy" class="ghost">Copy code</button></div></div>
   <div class="actions"><button type="button" id="pair-yes">Connect</button><button type="button" id="pair-no" class="ghost">Not now</button></div>
 </dialog>
+<dialog id="fo-pick" class="small-dlg" aria-labelledby="fo-pick-h"><h2 id="fo-pick-h"></h2><div id="fo-pick-list"></div><form id="fo-pick-form"><label for="fo-pick-new">New folder</label><div class="actions" style="margin-top:0"><input id="fo-pick-new" maxlength="30" autocomplete="off" style="flex:1"><button>Add</button></div></form><div class="actions"><button type="button" id="fo-pick-done">Done</button></div></dialog>
+<dialog id="fo-name" class="small-dlg" aria-labelledby="fo-name-h"><form id="fo-name-form"><h2 id="fo-name-h"></h2><label for="fo-name-in">Name</label><input id="fo-name-in" maxlength="30" autocomplete="off"><div class="actions"><button>Save</button><button type="button" id="fo-name-no" class="ghost">Cancel</button></div></form></dialog>
+<dialog id="mod-card" class="small-dlg" aria-label="Mod card"><img id="mc-img" alt=""><p class="note" id="mc-note" role="status"></p><div class="actions"><button type="button" id="mc-save">Save picture</button><button type="button" id="mc-copy" class="ghost">Copy picture</button><button type="button" id="mc-close" class="ghost">Close</button></div></dialog>
+<dialog id="game" aria-label="Secret game"><div id="gm-box"></div><div class="actions"><button type="button" id="gm-close" class="ghost">Close</button></div></dialog>
+<dialog id="swipe" aria-label="Swipe through appeals">
+  <div class="sw-top"><span id="sw-left"></span><button type="button" id="sw-close" class="ghost">Done</button></div>
+  <div id="sw-stage"><div id="sw-card"><p class="sw-mark no" aria-hidden="true">Deny</p><p class="sw-mark ok" aria-hidden="true">Lift ban</p><h2 id="sw-name"></h2><p class="note" id="sw-when" style="margin:0"></p><p id="sw-facts"></p><p id="sw-msg"></p><div id="sw-pics"></div><div id="sw-hold" class="hidden"><button type="button" id="sw-lift">Hold to lift the ban</button></div></div><p id="sw-empty" class="hidden"></p></div>
+  <div id="sw-undo" class="hidden" role="status"><span id="sw-undo-text"></span><button type="button" id="sw-undo-go" class="ghost">Undo</button></div>
+  <div id="sw-tools" class="actions"><button type="button" id="sw-no" class="danger ghost">Deny</button><button type="button" id="sw-skip" class="ghost">Skip</button><button type="button" id="sw-open" class="ghost">Open player</button><button type="button" id="sw-yes">Lift ban</button></div>
+  <p class="note sw-tip">Swipe left to deny, right to lift the ban.</p>
+</dialog>
 <dialog id="clip-view" aria-label="Clip from notes"><video id="clip-video" controls playsinline></video><p class="note" id="clip-note" role="status"></p><div class="actions"><button type="button" id="clip-save">Save clip</button><button type="button" id="clip-del" class="danger ghost">Delete</button><button type="button" id="clip-close" class="ghost">Close</button></div></dialog>
 <div id="vo-pop" popover="manual" role="status"><i aria-hidden="true"></i><span id="vo-live"></span></div>
 <dialog id="year" aria-label="Your year in review">
@@ -798,11 +835,10 @@ var Intro = (function () {
   <h2 id="ic-h" tabindex="-1">Icon collection</h2>
   <p class="note" id="ic-count"></p>
   <div id="ic-how"><span id="ic-mode"></span><div class="actions"><button type="button" id="ic-auto" class="ghost">Back to automatic</button></div></div>
-  <ul id="ic-grid"></ul>
-  <h3>Shiny</h3>
-  <p class="note">Each day there's a 1 in 30 chance that your icon turns shiny.</p>
-  <ul id="ic-shiny"></ul>
-  <h3>Holidays</h3>
+  <label class="tick hidden" id="ic-app-wrap"><input type="checkbox" id="ic-app">Use it as the app's icon too</label>
+  <div id="ic-tabs" role="tablist" aria-label="Kind of icon"></div>
+  <div id="ic-all"></div>
+  <h3>Turn off holidays</h3>
   <p class="note">Untick any you don't want on your status.</p>
   <div id="ic-off"></div>
   <div class="actions"><button type="button" id="ic-close">Close</button></div>
@@ -823,6 +859,7 @@ var Intro = (function () {
 <div id="peek" popover="manual" role="tooltip"></div>
 <dialog id="news" aria-labelledby="news-h">
   <h2 id="news-h" tabindex="-1">What's new</h2>
+  <video id="news-video" class="hidden" muted playsinline preload="none" aria-label="A short video of what's new"></video>
   <div id="news-list"></div>
   <details id="news-old"><summary>Older updates</summary><div id="news-older"></div></details>
   <div class="actions"><button type="button" id="news-close">Got it</button></div>
@@ -876,7 +913,7 @@ var Intro = (function () {
       <label for="fx-ban" style="margin-top:14px">When you ban someone</label>
       <div class="row" style="grid-template-columns:minmax(0,240px) auto;justify-content:start"><select id="fx-ban"><option value="hammer">Hammer slam</option><option value="crack">Screen crack</option><option value="stamp">Stamp</option><option value="off">No animation</option></select><button type="button" id="fx-try" class="ghost">Preview</button></div>
       <label class="tick" style="margin-top:16px"><input type="checkbox" id="party-on">Confetti when I clear my last appeal</label>
-      <label class="tick"><input type="checkbox" id="intro-on">Play the 3D logo when the app starts</label>
+      <label class="tick"><input type="checkbox" id="intro-on">Play the 3D logo the first time the app opens each day</label>
       <div class="actions"><button type="button" id="intro-try" class="ghost">Preview logo</button></div>
     </div>
     <div class="card hidden" id="desk" style="margin:18px 0 0">
@@ -973,6 +1010,11 @@ var Intro = (function () {
       <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Recent lookups</span>
       <div id="recent-lookups" class="actions" style="margin-top:0"></div>
     </div>
+    <div id="folders" style="margin-top:14px">
+      <div id="fo-tabs" class="actions" role="tablist" aria-label="Your folders" style="margin-top:0"></div>
+      <div id="fo-list" class="actions" style="margin-top:10px"></div>
+      <div class="actions" style="margin-top:10px"><button type="button" id="fo-more" class="ghost hidden"></button><button type="button" id="fo-bulk" class="ghost hidden">Add to bulk list</button><button type="button" id="fo-rename" class="ghost hidden">Rename folder</button><button type="button" id="fo-del" class="danger ghost hidden">Delete folder</button></div>
+    </div>
     <div id="watchlist-wrap" class="hidden" style="margin-top:12px">
       <span style="display:block;font-size:12px;color:var(--mute);margin-bottom:6px">Watchlist</span>
       <div id="watchlist-chips" class="actions" style="margin-top:0"></div>
@@ -1051,7 +1093,7 @@ var Intro = (function () {
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="evasion" class="card hidden" style="margin-top:14px"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
-    <div class="actions" style="margin-top:6px"><button type="button" id="toggle-watch" class="ghost">☆ Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button><button type="button" id="cf-open" class="ghost">Make case file</button></div>
+    <div class="actions" style="margin-top:6px"><button type="button" id="fo-star" class="ghost">☆ Favorite</button><button type="button" id="fo-put" class="ghost">Folders</button><button type="button" id="dk-link" class="ghost hidden">Desktop shortcut</button><button type="button" id="toggle-watch" class="ghost">Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button><button type="button" id="cf-open" class="ghost">Make case file</button></div>
     <div class="card hidden" id="case-file" style="margin-top:14px">
       <div class="sec-head"><h2>Case file</h2></div>
       <p class="note" style="margin:0">Check it before you share it.</p>
@@ -1267,7 +1309,7 @@ var Intro = (function () {
       <div>
         <div class="sec-head"><h2>New appeals</h2></div>
         <p style="margin:0">Appeals sent through your link show up below on their own. If this site is closed, they wait for you, usually for a few weeks.</p>
-        <div class="actions"><button type="button" id="aa-refresh" class="ghost">Check now</button><button type="button" id="aa-window" class="ghost">Open appeals in their own window</button></div>
+        <div class="actions"><button type="button" id="aa-refresh" class="ghost">Check now</button><button type="button" id="aa-swipe" class="ghost">Swipe through appeals</button><button type="button" id="aa-window" class="ghost">Open appeals in their own window</button></div>
         <p class="note" id="aa-status" role="status"></p>
         <details style="margin-top:14px"><summary>Add an appeal by hand</summary>
           <label for="aa-paste" style="margin-top:12px">Paste appeal links a player sent you</label><textarea id="aa-paste" class="mono" rows="3" style="resize:vertical"></textarea>
@@ -1293,6 +1335,27 @@ var Intro = (function () {
     <div id="aa-list" style="margin-top:16px"></div>
     <div class="actions hidden" id="aa-pages" style="align-items:center"><button type="button" id="aa-prev" class="ghost">Previous</button><span class="note" id="aa-page" style="margin:0"></span><button type="button" id="aa-next" class="ghost">Next</button></div>
     <p class="note">Your link and appeals belong to this browser, so other mods or a cleared browser can't open them. Anyone can type any player ID, so an appeal doesn't prove who wrote it.</p>
+  </section>
+
+  <section id="reports" class="hidden" aria-labelledby="re-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4.500 3 4.500H5"/></svg><h2 id="re-h">Player reports</h2></div>
+    <div class="split" style="margin-bottom:18px">
+      <div>
+        <div class="sec-head"><h2>Report link</h2></div>
+        <p style="margin:0 0 12px"><span class="status" id="re-state"></span></p>
+        <label for="re-link">Share this so players can report cheaters</label><input id="re-link" class="mono" readonly>
+        <div class="actions"><button type="button" id="re-copy">Copy link</button><button type="button" id="re-toggle" class="ghost"></button></div>
+        <p class="note">Your title ID isn't in this link or on the report page. The game name comes from your appeals link.</p>
+      </div>
+      <div>
+        <div class="sec-head"><h2>Reporters</h2></div>
+        <ul class="dev-list" id="rp-people"></ul>
+        <p class="note">Trusted people's reports go to the top. It's tied to their browser, so nobody can borrow it by typing their name.</p>
+      </div>
+    </div>
+    <div class="actions" style="align-items:center;margin-top:0"><select id="re-filter" aria-label="Show" style="width:auto"><option value="open">Waiting</option><option value="done">Done</option></select><button type="button" id="re-now" class="ghost">Check now</button><span class="note" id="re-status" role="status" style="margin:0"></span></div>
+    <div id="re-list"></div>
+    <div class="actions hidden" id="re-pages" style="align-items:center"><button type="button" id="re-prev" class="ghost">Previous</button><span class="note" id="re-page" style="margin:0"></span><button type="button" id="re-next" class="ghost">Next</button></div>
   </section>
 
   <section id="activity" aria-labelledby="l-h">
@@ -1349,6 +1412,12 @@ var Intro = (function () {
         <div id="rv-list"></div>
         <div class="actions hidden" id="rv-pages" style="align-items:center"><button type="button" id="rv-prev" class="ghost">Previous</button><span class="note" id="rv-page" style="margin:0"></span><button type="button" id="rv-next" class="ghost">Next</button></div>
       </div>
+    </div>
+    <div class="split hidden-split" style="margin:0 0 18px">
+      <div id="an-card" class="hidden"><div class="sec-head"><h2>Announcements</h2></div>
+        <div id="an-write" class="hidden"><label for="an-text">Tell your whole team something</label><textarea id="an-text" rows="2" maxlength="400" style="resize:vertical"></textarea><div class="actions"><button type="button" id="an-send">Send to team</button></div><p class="note" id="an-note" role="status"></p></div>
+        <div id="an-list"></div></div>
+      <div id="hs-card" class="hidden"><div class="sec-head"><h2>Secret game high scores</h2></div><ul class="dev-list" id="hs-list"></ul><div class="actions"><button type="button" id="hs-play" class="ghost">Play</button></div></div>
     </div>
     <div class="sec-head"><h2>Leaderboard</h2></div>
     <div class="row" style="grid-template-columns:minmax(0,240px)"><div><label for="lb-days">Period</label>
@@ -1811,7 +1880,7 @@ $("connect").onclick = () => run("Connect", async () => {
   $("bulk").classList.remove("hidden");
   $("history").classList.remove("hidden");
   $("leaderboard").classList.remove("hidden");
-  $("all-appeals").classList.remove("hidden");
+  $("all-appeals").classList.remove("hidden"); $("reports").classList.remove("hidden");
   $("names").classList.remove("hidden");
   histShown = HIST_PAGE;
   renderHistory();
@@ -1827,7 +1896,7 @@ $("connect").onclick = () => run("Connect", async () => {
   renderTagged();
   fillEvaderNames();
   Streamer.learnTitle(); renderBulkUndo(); BanFx.load(); setTimeout(openWanted, 60);
-  renderBackup(); Year.button(); if (!SECOND) Team.connected();
+  renderBackup(); Year.button(); if (!SECOND) Team.connected(); Folders.draw(); if (!SECOND) Reports.connected();
   renderBundles();
   renderNameSettings();
   loadCatalog();
@@ -1914,6 +1983,7 @@ function record(title, type, pid, detail = "", card = {}) {
     histWarned = true;
   }
   renderHistory();
+  if (type === "Ban") Reports.banned(title, pid, list[list.length - 1].name);
   if (type === "Ban" || type === "Unban") noteEvader(title, { ...list[list.length - 1], reason: card && card.reason });
   if (["Ban", "Unban", "Ban shortened"].includes(type)) queueBans(title, [pid]);
   if (type === "Ban" && card && !card.quiet) BanFx.play();
@@ -2227,6 +2297,39 @@ const appealReply = () => $("appeal-reply").value.trim();
 const APPEAL_STATUS = { open: ["warn", "Waiting"], accepted: ["ok", "Accepted"], shortened: ["ok", "Ban shortened"], denied: ["bad", "Denied"], closed: ["", "Closed"] };
 const APPEAL_REPLY = { accepted: "Your ban appeal was accepted and your ban has been lifted.", shortened: "Your ban appeal was reviewed and your ban has been shortened.", denied: "Your ban appeal was reviewed and denied.", closed: "Your ban appeal was reviewed and closed." };
 
+function openReports() { let n = 0; try { for (const k of Object.keys(localStorage)) if (k.startsWith("pfm_reports_v1:")) n += (readStore(k, []) || []).filter(r => r && r.status === "open").length; } catch {} return n; }
+// --- Pictures players send with an appeal or report. They come in locked pieces from the relays, get checked here, and
+// stay covered until you press Show, because they come from strangers.
+const SentPics = (() => {
+  let ready = null; const urls = new Map(), getting = new Map(), OK = /^[\w-]{22}$/;
+  const db = () => ready || (ready = new Promise((ok, no) => { const r = indexedDB.open("pfm_sent", 1); r.onupgradeneeded = () => r.result.createObjectStore("pics", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => { ready = null; no(new Error("storage")); }; }));
+  const ask = async (mode, job) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction("pics", mode), q = job(t.objectStore("pics")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(new Error("storage")); }); };
+  const check = list => (Array.isArray(list) ? list : []).filter(p => Array.isArray(p) && OK.test(p[0]) && Number.isInteger(p[1]) && p[1] > 0 && p[1] <= 4).slice(0, 3).map(p => [p[0], p[1]]);
+  const kind = b => b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && b[1] === 0x50 ? "image/png" : b[0] === 0x52 && b[8] === 0x57 && b[9] === 0x45 ? "image/webp" : "";
+  async function load(id, parts) {
+    try { const have = await ask("readonly", s => s.get(id)); if (have) return have.blob; } catch {}
+    const base = await crypto.subtle.importKey("raw", unb64(id), "HKDF", false, ["deriveKey"]), key = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: new TextEncoder().encode("pfm pic v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]), out = [];
+    for (let i = 0; i < parts; i++) {
+      const place = await sha256Hex("pfm pic " + id + " " + i), all = (await Promise.all(RELAYS.map(u => askRelay(u, place)))).filter(Boolean); let got = null;
+      for (const text of new Set(all.flat().map(m => m.content))) { if (!/^i1\.[\w-]{40,34000}$/.test(text)) continue; try { const a = unb64(text.slice(3)); got = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: a.slice(0, 12) }, key, a.slice(12))); break; } catch {} }
+      if (!got) throw new Error(all.length ? "This picture isn't there anymore. They're only kept for about a month." : "Couldn't get the picture. Try again in a bit."); out.push(got);
+    }
+    const whole = new Uint8Array(await new Blob(out).arrayBuffer()), type = kind(whole); if (!type) throw new Error("That file isn't a picture, so it wasn't opened.");
+    const blob = new Blob([whole], { type }); try { await ask("readwrite", s => s.put({ id, blob, t: Date.now() })); } catch {} return blob;
+  }
+  const get = (id, parts) => { if (!getting.has(id)) getting.set(id, load(id, parts).catch(e => { getting.delete(id); throw e; })); return getting.get(id); };
+  const html = pics => pics && pics.length ? `<div class="sent-pics">${check(pics).map((p, i) => urls.has(p[0]) ? `<img src="${urls.get(p[0])}" alt="Picture ${i + 1} from the player">` : `<button type="button" class="ghost" data-pic="${p[0]}" data-parts="${p[1]}">Show picture${pics.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}</div>` : "";
+  document.addEventListener("click", async e => {
+    const b = e.target instanceof Element && e.target.closest("[data-pic]"); if (!b) return; const id = b.dataset.pic; b.disabled = true; b.textContent = "Getting it…";
+    try { const blob = await get(id, Number(b.dataset.parts)), img = document.createElement("img"); if (!urls.has(id)) urls.set(id, URL.createObjectURL(blob)); img.src = urls.get(id); img.alt = "Picture from the player"; img.onerror = () => { const p = document.createElement("p"); p.className = "note bad"; p.textContent = "That picture is broken."; img.replaceWith(p); }; b.replaceWith(img); }
+    catch (x) { b.disabled = false; b.textContent = "Try again"; b.title = x.message; Say.open(x.message); }
+  });
+  // Saved as soon as they arrive, since the relays drop them after a while. Not shown.
+  const keep = pics => { for (const p of check(pics)) get(p[0], p[1]).catch(() => {}); };
+  function clear() { urls.forEach(u => URL.revokeObjectURL(u)); urls.clear(); }
+  (async () => { try { const old = Date.now() - 120 * 86400000, all = await ask("readonly", s => s.getAll()); for (const p of all) if (p.t < old) await ask("readwrite", s => s.delete(p.id)); } catch {} })();
+  return { check, html, keep, clear };
+})();
 // Appeal links are written by strangers, so check every part before keeping any of it.
 function unpackAppeal(code) {
   try {
@@ -2237,10 +2340,10 @@ function unpackAppeal(code) {
 function checkAppeal(d) {
   try {
     if (!Array.isArray(d) || d[0] !== 1) return null;
-    const [, id, tag, pid, player, contact, message, sent, back] = d;
+    const [, id, tag, pid, player, contact, message, sent, back, pics] = d;
     if (![id, tag, pid, player, contact, message].every(v => typeof v === "string") || !Number.isFinite(sent)) return null;
     if (!/^[0-9a-f]{16}$/.test(id) || !/^([a-z0-9]{8,24})?$/.test(tag) || !/^[0-9A-F]{14,16}$/.test(pid) || !player.trim() || !message.trim()) return null;
-    return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open", ...(/^[\w-]{22}$/.test(back || "") && { back }) };
+    return { id, tag, pid, player: player.slice(0, 60), contact: contact.slice(0, 60), message: message.slice(0, 900), created: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), status: "open", ...(/^[\w-]{22}$/.test(back || "") && { back }), ...(SentPics.check(pics).length && { pics: SentPics.check(pics) }) };
   } catch { return null; }
 }
 // Appeals sent straight from the form pass through free public Nostr relays (keep this list the same as in
@@ -2453,7 +2556,7 @@ async function sendPause() {
   try {
     const { kty, crv, x, y, d } = own.priv, utf8 = s => new TextEncoder().encode(s);
     const key = await crypto.subtle.importKey("jwk", { kty, crv, x, y, d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t, own.lookup ? 1 : 0, own.cool || 0])));
+    const body = b64(utf8(JSON.stringify([1, own.tag, p.on ? 1 : 0, p.msg, p.t, own.lookup ? 1 : 0, own.cool || 0, own.noReports ? 1 : 0])));
     const text = "c1." + body + "." + b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8("pfm control v1 " + body)));
     const place = [...new Uint8Array(await crypto.subtle.digest("SHA-256", utf8("pfm control " + own.tag)))].map(b => b.toString(16).padStart(2, "0")).join("");
     const event = await Relay.signedEvent(text, [["p", place], ["expiration", String(secs(Date.now()) + 90 * 86400)]]);
@@ -2667,7 +2770,7 @@ function fileAppeals(found, auto = false, wait = auto) {
     if (auto && (gone.has(a.id) || list.filter(x => x.status === "open" && x.pid === a.pid).length >= 3)) continue;
     const back = wait ? Cooldown.until(list, a.pid) : 0;
     if (back > Date.now()) { have.add(a.id); list.push({ ...a, status: "closed", reply: Cooldown.words(back), decided: Date.now(), early: true }); early++; continue; }
-    have.add(a.id); list.push(a); added++; fresh.push(a);
+    have.add(a.id); list.push(a); added++; fresh.push(a); SentPics.keep(a.pics);
   }
   // When the list is full, the oldest decided appeals make room first.
   while (list.length > APPEAL_MAX) { const old = list.findIndex(a => a.status !== "open"); list.splice(old < 0 ? 0 : old, 1); }
@@ -2685,9 +2788,9 @@ function reportFiled({ added, repeat, other }) {
 function updateIconBadge() {
   let n = 0;
   try { for (const k of Object.keys(localStorage)) if (k.startsWith("pfm_appeals_v1:")) n += (readStore(k, []) || []).filter(a => a && a.status === "open").length; } catch {}
-  if (Desk) { n += readStore(INBOX_KEY, []).length; Desk.count(n); }
+  const reports = openReports(); if (Desk) { n += readStore(INBOX_KEY, []).length; Desk.count(n, reports); }
   $("tb-appeals").textContent = n ? plural(n, "appeal") + " waiting" : "No appeals";
-  if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+  if (navigator.setAppBadge) (n + reports ? navigator.setAppBadge(n + reports) : navigator.clearAppBadge()).catch(() => {});
 }
 function renderBar() {
   const root = document.documentElement, bulk = !$("bulk-stop").classList.contains("hidden"), stream = document.body.classList.contains("streamer"), lost = navigator.onLine === false;
@@ -2752,7 +2855,7 @@ function renderAppealsTab() {
   $("aa-prev").disabled = !appealPage; $("aa-next").disabled = appealPage >= pages - 1;
   $("aa-list").innerHTML = shown.map(a => `<div class="appeal-item" data-appeal="${esc(a.id)}"><div class="top-line"><strong data-peek="${esc(a.pid)}">${esc(a.player)}</strong>${newTag(a.pid)}<span class="status ${APPEAL_STATUS[a.status][0]}">${APPEAL_STATUS[a.status][1]}</span><span class="mono">${esc(a.pid)}</span></div>
     <p class="note" style="margin-top:4px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p>
-    <p class="appeal-msg">${esc(a.message)}</p>${threadHtml(a)}${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
+    <p class="appeal-msg">${esc(a.message)}</p>${SentPics.html(a.pics)}${threadHtml(a)}${a.reply ? `<p class="note">Your message: ${esc(a.reply)}</p>` : ""}${a.status === "open" ? "" : `<p class="note${a.told ? " ok" : ""}">${a.told ? "The player's status page is up to date." : a.back ? "Updating the player's status page…" : "This appeal has no status page. Use Copy reply to tell the player."}</p>`}
     <div class="actions"><button type="button" data-review="${esc(a.pid)}">${a.status === "open" ? "Review player" : "Open player"}</button>${a.status === "open" ? `${canAsk(a) ? `<button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button>` : ""}<button type="button" class="ghost" data-close="${esc(a.id)}">Close</button>` : `<button type="button" class="ghost" data-reply="${esc(a.id)}">Copy reply</button>`}<button type="button" class="danger ghost" data-delete="${esc(a.id)}">Delete</button></div></div>`).join("")
     || `<p class="note">${newOnly ? (waiting.some(a => ageMissing(a.pid)) ? "Checking how old the accounts are…" : "No appeals waiting from new accounts.") : done ? "No decided appeals yet." : "No appeals waiting. Share your link with players to get some."}</p>`;
   findAges((newOnly ? waiting : shown.filter(a => a.status === "open")).map(a => a.pid));
@@ -2761,7 +2864,7 @@ function renderSentAppeal() {
   const mine = S.pid ? openAppeals(S.pid) : [];
   $("appeal-online").classList.toggle("hidden", !mine.length);
   $("appeal-reply-wrap").classList.toggle("hidden", !mine.length);
-  $("appeal-online").innerHTML = mine.map(a => `<strong>${esc(a.player)} wrote</strong><p class="note" style="margin-top:2px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p><p class="appeal-msg">${esc(a.message)}</p>${threadHtml(a)}${canAsk(a) ? `<div class="actions"><button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button></div>` : ""}`).join("");
+  $("appeal-online").innerHTML = mine.map(a => `<strong>${esc(a.player)} wrote</strong><p class="note" style="margin-top:2px">${esc(new Date(a.created).toLocaleString())}${a.contact ? ", Discord: " + esc(a.contact) : ""}</p><p class="appeal-msg">${esc(a.message)}</p>${SentPics.html(a.pics)}${threadHtml(a)}${canAsk(a) ? `<div class="actions"><button type="button" class="ghost" data-ask="${esc(a.id)}">Ask a question</button></div>` : ""}`).join("");
 }
 function decideAppeals(match, status, reply = "", until = 0) {
   const list = getAppeals(S.title), hit = list.filter(a => a.status === "open" && match(a));
@@ -2851,7 +2954,7 @@ window.addEventListener("storage", e => {
 // Drops everything loaded from the current title so nothing carries over into another one.
 function leaveTitle() {
   $("appeal-badge").classList.add("hidden");
-  Finder.reset(); closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); hidePeek(true); resetNameCheck();
+  if ($("swipe").open) Swipe.close(); SentPics.clear(); Finder.reset(); closeAsk(); clearCopy(); closeBundle(); closeCase(); closeCmd(); hidePeek(true); resetNameCheck();
   leaveViewing(); Ctx.close(); Say.close(); banCopy = null; clearPics(); Clips.clear();
   bulkStop = true;
   Object.keys(wipeTimers).forEach(k => { clearInterval(wipeTimers[k]); delete wipeTimers[k]; });
@@ -2862,7 +2965,7 @@ function disconnectAll(message) {
   leaveTitle();
   S.title = ""; S.key = "";
   $("key").value = ""; $("title").value = ""; $("label").value = ""; $("remember").checked = false;
-  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden"); $("all-appeals").classList.add("hidden"); $("names").classList.add("hidden");
+  $("find").classList.add("hidden"); $("player").classList.add("hidden"); $("bulk").classList.add("hidden"); $("history").classList.add("hidden"); $("leaderboard").classList.add("hidden"); $("all-appeals").classList.add("hidden"); $("reports").classList.add("hidden"); $("names").classList.add("hidden");
   $("conn-state").textContent = message;
 }
 $("disconnect").onclick = () => {
@@ -3085,7 +3188,7 @@ const isWatched = pid => (getWatchlist()[S.title] || []).some(w => w.pid === pid
 function renderWatchlist() {
   const list = getWatchlist()[S.title] || [];
   $("watchlist-wrap").classList.toggle("hidden", !list.length);
-  $("watchlist-chips").innerHTML = list.map(w => `<button type="button" class="ghost" data-pid="${esc(w.pid)}">★ ${esc(w.name)}</button>`).join("");
+  $("watchlist-chips").innerHTML = list.map(w => `<button type="button" class="ghost" data-pid="${esc(w.pid)}">${esc(w.name)}</button>`).join("");
 }
 $("watchlist-chips").addEventListener("click", e => {
   const b = e.target.closest("button[data-pid]"); if (!b) return;
@@ -3095,7 +3198,7 @@ $("watchlist-chips").addEventListener("click", e => {
 function updateWatchButton() {
   const btn = $("toggle-watch");
   const watched = isWatched(S.pid);
-  btn.textContent = watched ? "★ Remove from watchlist" : "☆ Add to watchlist";
+  btn.textContent = watched ? "Remove from watchlist" : "Add to watchlist";
   btn.classList.toggle("danger", watched);
 }
 $("toggle-watch").onclick = () => toggleWatch(S.pid, (S.info && S.info.TitleInfo && S.info.TitleInfo.DisplayName) || S.pid);
@@ -3766,7 +3869,7 @@ async function unlockProfiles(x, pass) {
 $("bk-keys").onchange = () => { renderProfiles(); if ($("bk-keys").checked) $("bk-pass").focus(); };
 
 // --- Backup and restore. Only the things listed here ever go in the file as plain text, so secret keys and webhooks can't.
-const BACKUP_KEYS = /^pfm_(?:(?:history|strikes|strike_days|alts|appeals|appeals_gone|banpage|tags|bundles|names|evasion)_v1:\w{1,40}|(?:appeal_tags|appeal_inbox|recent|notes|watchlist|admin_name|sound)_v1)$/;
+const BACKUP_KEYS = /^pfm_(?:(?:history|strikes|strike_days|alts|appeals|appeals_gone|banpage|tags|bundles|names|evasion|folders|reports|reporters|reports_gone)_v1:\w{1,40}|(?:appeal_tags|appeal_inbox|recent|notes|watchlist|admin_name|sound)_v1)$/;
 const BACKUP_TEXT = /^pfm_(?:strike_days_v1:|admin_name_v1$|sound_v1$)/, BACKUP_LISTS = /^pfm_(?:history|alts|appeals|appeals_gone|bundles)_v1:|^pfm_appeal_inbox_v1$/;
 const LAST_BACKUP = "pfm_last_backup_v1";
 const backupKeys = () => Object.keys(localStorage).filter(k => BACKUP_KEYS.test(k));
@@ -4339,7 +4442,7 @@ function renderRiskFlags() {
   if (alts.some(a => S.altBans[a.pid])) flags.push({ level: "bad", text: "A linked alt is banned" });
   else if (alts.length) flags.push({ level: "warn", text: plural(alts.length, "linked alt") });
   if (isWatched(S.pid)) {
-    flags.push({ level: "bad", text: "★ On your watchlist" });
+    flags.push({ level: "bad", text: "On your watchlist" });
   }
   const fresh = ageDays !== null && ageDays < newDays(), like = !activeBan && evadersLike(nameOf(u), S.pid).length > 0;
   if (fresh) {
@@ -4415,7 +4518,7 @@ async function renderPlayer() {
       setTimeout(() => { linkBtn.textContent = "Copy link"; }, 1200);
     } catch { alert("Couldn't copy automatically — here's the link:\n" + link); }
   };
-  loadNoteForCurrentPlayer(); renderPics(); Clips.draw(); renderRecentItems(); renderBanCopy();
+  loadNoteForCurrentPlayer(); renderPics(); Clips.draw(); Folders.draw(); renderRecentItems(); renderBanCopy();
   updateUndoVisibility();
   await Promise.all([loadBans(), loadInv(), loadPurchases(), loadAltBans()]);
 }
@@ -4889,7 +4992,7 @@ takeAppealFromAddress();
     $(b.dataset.go).scrollIntoView();
   }));
   const seen = new MutationObserver(sync);
-  ["find", "bulk", "player", "history", "leaderboard", "all-appeals"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
+  ["find", "bulk", "player", "history", "leaderboard", "all-appeals", "reports"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
   addEventListener("scroll", spy, { passive: true });
   addEventListener("resize", () => { if (current) place(); });
   const sizes = new ResizeObserver(() => { if (current) place(); }); // the appeals count changes button widths
@@ -5009,7 +5112,7 @@ const saveScreen = () => { try { writeStore(SCREEN_KEY, screenPrefs); } catch {}
 // sent to PlayFab or Discord isn't touched.
 const Streamer = (() => {
   const contacts = new Set(), known = new Map(), alias = new Map(), was = new WeakMap(), wasTip = new WeakMap(), fixed = new WeakSet();
-  const SPOTS = "#p-h,#recent-lookups button,#watchlist-chips button,#new-list button,#shot-list strong,#ctx .ctx-name,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
+  const SPOTS = "#p-h,#recent-lookups button,#fo-list [data-pid],#watchlist-chips button,#new-list button,#shot-list strong,#ctx .ctx-name,#tagged-list button,#nc-try-list button,#alt-list [data-open],#hist-rows [data-hist-pid],[data-peek],#evasion strong,#ev-results strong,.peek-name";
   const ID = /(?<![\w-])(?:[0-9A-F]{12,40}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/gi, MAIL = /[^\s@<>"'(),]+@[^\s@<>"'(),]+\.[^\s@<>"'(),]+/g, DOTS = "••••••••";
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); // wording that came with the page never holds a player's name
   while (texts.nextNode()) fixed.add(texts.currentNode);
@@ -5125,7 +5228,7 @@ const Panic = (() => {
     on = next;
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch {} // still covered after a refresh
     if (on) {
-      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("icons").open) $("icons").close(); if ($("year").open) $("year").close(); if ($("clip-view").open) $("clip-view").close(); if ($("pic-view").open) $("pic-view").close();
+      hidePeek(); BanFx.stop(); Ctx.close(); Say.close(); Upd.close(); if ($("shot").open) $("shot").close(); if ($("icons").open) $("icons").close(); for (const x of ["year", "clip-view", "fo-pick", "fo-name", "mod-card", "game"]) if ($(x).open) $(x).close(); if ($("swipe").open) Swipe.close(); if ($("pic-view").open) $("pic-view").close();
       document.querySelectorAll(".holding").forEach(b => b.dispatchEvent(new Event("blur"))); // let go of anything being held
       if (!$("panic").open) $("panic").showModal();
       $("panic").focus();
@@ -5239,13 +5342,18 @@ const News = (() => {
   const day = d => new Date(d + "T12:00").toLocaleDateString([], { dateStyle: "medium" });
   const html = list => list.map(u => `<section><h3>${esc(u.title)}</h3><p>${esc(day(u.date))}</p><ul>${u.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("");
   const seen = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch { return newest; } };
+  function showVideo(list) { // plays once and then stays on its last picture; press it to watch again
+    const v = $("news-video"), file = (list.find(u => /^[\w-]+\.webm$/.test(u.video || "")) || {}).video; v.classList.toggle("hidden", !file); if (!file) return;
+    v.onerror = () => v.classList.add("hidden"); if (v.getAttribute("src") !== file) v.src = file; v.controls = matchMedia("(prefers-reduced-motion: reduce)").matches; if (!v.controls) { v.currentTime = 0; v.play().catch(() => { v.controls = true; }); }
+  }
+  $("news-video").onclick = () => { const v = $("news-video"); if (!v.controls) { v.currentTime = 0; v.play().catch(() => {}); } }; $("news").addEventListener("close", () => $("news-video").pause());
   function open(list = UPDATES.slice(0, SHOWN)) {
     if (Panic.on() || $("news").open) return;
     const rest = UPDATES.filter(u => !list.includes(u));
     $("news-list").innerHTML = html(list); $("news-older").innerHTML = html(rest);
     $("news-old").open = false; $("news-old").classList.toggle("hidden", !rest.length);
     try { localStorage.setItem(KEY, String(newest)); } catch {}
-    $("news").showModal(); $("news").scrollTop = 0; $("news-h").focus({ preventScroll: true });
+    showVideo(list); $("news").showModal(); $("news").scrollTop = 0; $("news-h").focus({ preventScroll: true });
   }
   function start() {
     let before = false; try { before = Object.keys(localStorage).some(k => k.startsWith("pfm_") && k !== KEY); } catch {}
@@ -5435,6 +5543,8 @@ const Ctx = (() => {
     (S.pid !== pid || $("player").classList.contains("hidden")) && { text: "Open player", act: () => { $("q").value = pid; $("search").click(); $("find").scrollIntoView(); } },
     { text: "Copy player ID", act: () => copyText(pid) },
     { text: isWatched(pid) ? "Remove from watchlist" : "Add to watchlist", act: () => run("Watchlist", async () => toggleWatch(pid, name || pid)) },
+    { text: Folders.isFav(pid) ? "Remove from favorites" : "Add to favorites", act: () => run("Favorite", async () => Folders.put(pid, name, Folders.FAV, !Folders.isFav(pid))) },
+    Desk && Desk.link && { text: "Make a desktop shortcut", act: () => Desk.link(pid, name || pid) },
     { text: "Tag player…", keep: true, act: () => tagView(pid, name) },
     { text: "Add to bulk list", act: () => { const n = addToBulk([pid]); Say.open(n ? (name || pid) + " is in the bulk list" : (name || pid) + " was already in the bulk list", [["Go there", () => $("bulk").scrollIntoView(), true]]); } }] }; };
 
@@ -5636,7 +5746,9 @@ const Shapes = (() => {
       ...list(a => String(a.id), (a, b) => a.created - b.created, l => { while (l.length > APPEAL_MAX) { const old = l.findIndex(a => a.status !== "open"); l.splice(old < 0 ? 0 : old, 1); } return l; }),
       rank: a => a && a.status !== "open" ? 1 : 0 // a decision is never undone by a device that hadn't heard about it
     },
-    appeals_gone: list(String),
+    appeals_gone: list(String), reports_gone: list(String), reporters: map,
+    reports: { ...list(r => String(r.id), (a, b) => a.t - b.t, l => l.slice(-500)), rank: r => r && r.status !== "open" ? 1 : 0 },
+    folders: { split: x => new Map([...Object.entries(obj(obj(x).f)).map(([id, v]) => ["f|" + id, v]), ...Object.entries(obj(obj(x).p)).map(([pid, v]) => ["p|" + pid, v])]), join: m => { const o = { f: {}, p: {} }; for (const [rid, v] of m) o[rid[0] === "f" ? "f" : "p"][rid.slice(2)] = v; return o; } },
     bundles: list(b => String(b.id)),
     evasion: {
       split: x => new Map([...Object.entries(obj(obj(x).banned)).map(([pid, b]) => ["b|" + pid, b]), ...arr(obj(x).ok).map(v => ["o|" + (typeof v === "string" ? v : JSON.stringify(v)), v])]),
@@ -5652,7 +5764,7 @@ const Shapes = (() => {
       join: m => { const o = {}; for (const [rid, w] of m) { const t = two(rid)[0]; (o[t] = o[t] || []).push(w); } Object.values(o).forEach(l => l.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0))); return o; }
     }
   };
-  const KEY = /^pfm_(?:(history|strikes|strike_days|alts|names|tags|appeals|appeals_gone|bundles|evasion|banpage)_v1:\w{1,40}|(appeal_tags|notes|watchlist)_v1)$/;
+  const KEY = /^pfm_(?:(history|strikes|strike_days|alts|names|tags|appeals|appeals_gone|bundles|evasion|banpage|folders|reports|reporters|reports_gone)_v1:\w{1,40}|(appeal_tags|notes|watchlist)_v1)$/;
   const of = key => { const m = KEY.exec(key); return m && SHAPES[m[1] || m[2]]; };
   const read = (key, raw) => raw === null ? null : of(key).text ? raw : JSON.parse(raw);
   return {
@@ -6770,14 +6882,14 @@ const Team = (() => {
   const level = xp => { let i = 0; while (i + 1 < TOP && xp >= STEPS[i + 1]) i++; const next = STEPS[i + 1]; return { n: i + 1, left: next ? next - xp : 0, part: next ? (xp - STEPS[i]) / (next - STEPS[i]) : 1 }; };
   const weekStart = (t = Date.now(), back = 0) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 7 * back); return d.getTime(); };
   const points = e => /^Bulk/.test(e.detail || "") ? 0 : POINTS[e.type] || 0; // one big bulk run shouldn't win the week
-  const blank = name => ({ name, xp: 0, week: 0, last: 0, now: {}, then: {} });
+  const blank = name => ({ name, xp: 0, week: 0, last: 0, now: {}, then: {}, all: {} });
   let from = "", others = [], drawnAt = 0;
 
   function local() { // everyone in this browser's history
     const w = weekStart(), l = weekStart(undefined, 1), m = new Map();
     for (const e of getHistory(S.title)) {
       if (!POINTS[e.type]) continue; const k = low(e.by), x = m.get(k) || m.set(k, blank(e.by ? e.by.trim() : "")).get(k), p = points(e);
-      x.xp += p; if (e.t >= w) { x.week += p; x.now[e.type] = (x.now[e.type] || 0) + 1; } else if (e.t >= l) { x.last += p; x.then[e.type] = (x.then[e.type] || 0) + 1; }
+      x.xp += p; x.all[e.type] = (x.all[e.type] || 0) + 1; if (e.t >= w) { x.week += p; x.now[e.type] = (x.now[e.type] || 0) + 1; } else if (e.t >= l) { x.last += p; x.then[e.type] = (x.then[e.type] || 0) + 1; }
     }
     return m;
   }
@@ -6785,16 +6897,35 @@ const Team = (() => {
     const m = local(), w = weekStart(), l = weekStart(undefined, 1);
     for (const o of others) {
       const k = low(o.n); if (!k) continue; const x = m.get(k) || m.set(k, blank(o.n)).get(k);
-      const same = o.w === w, prev = o.w === l; x.xp = Math.max(x.xp, o.xp);
+      const same = o.w === w, prev = o.w === l; x.xp = Math.max(x.xp, o.xp); for (const [t, n] of Object.entries(o.a)) x.all[t] = Math.max(x.all[t] || 0, n); x.score = Math.max(x.score || 0, o.g);
       const now = same ? [o.p, o.c] : [0, {}], then = same ? [o.lp, o.lc] : prev ? [o.p, o.c] : [0, {}];
       if (now[0] > x.week) { x.week = now[0]; x.now = now[1]; } if (then[0] > x.last) { x.last = then[0]; x.then = then[1]; }
       if (o.on && Date.now() - o.at < 45 * 60000) x.on = o.on;
       x.hours = o.w === w ? o.h : 0; x.remote = true;
     }
-    const s = shift(); if (me() || s.on) { const k = low(me()), x = m.get(k) || m.set(k, blank(me())).get(k); if (s.on) x.on = s.on; x.hours = Math.max(x.hours || 0, hours()); x.mine = true; }
+    const s = shift(); if (me() || s.on) { const k = low(me()), x = m.get(k) || m.set(k, blank(me())).get(k); if (s.on) x.on = s.on; x.hours = Math.max(x.hours || 0, hours()); x.mine = true; x.score = Math.max(x.score || 0, myScore()); }
     return [...m.values()].sort((a, b) => b.week - a.week || b.xp - a.xp);
   }
   const winner = (list, which) => list.filter(x => x[which] > 0 && x.name).sort((a, b) => b[which] - a[which])[0];
+
+  const myScore = () => { try { return Math.max(0, Math.min(999999, Number(localStorage.getItem("pfm_game_best_v1")) || 0)); } catch { return 0; } };
+
+  // ---- Announcements: written by whoever made the team code, read by everyone in the team
+  const annOf = () => { if (boss()) return readStore(key("ann"), []).map(a => ({ ...a, by: me() })); const lead = others.filter(o => o.ann && o.boss).sort((a, b) => b.at - a.at)[0]; return lead ? lead.ann.map(a => ({ ...a, by: lead.n })) : []; };
+  function drawAnn() {
+    const list = annOf().sort((a, b) => b.t - a.t), t = team(), mine = !!t && t.boss === true; $("an-card").classList.toggle("hidden", !t); $("an-write").classList.toggle("hidden", !mine);
+    const html = list.map(a => `<div class="appeal-item"><p class="note" style="margin:0">${esc(a.by || "Owner")}, ${esc(new Date(a.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</p><p class="appeal-msg">${esc(a.text)}</p>${mine ? `<div class="actions"><button type="button" class="ghost" data-ann="${esc(a.id)}">Take down</button></div>` : ""}</div>`).join("") || `<p class="note">${mine ? "Nothing yet. Write something and your whole team sees it." : "No announcements right now."}</p>`;
+    if ($("an-list").dataset.now !== html) { $("an-list").dataset.now = html; $("an-list").innerHTML = html; }
+    if (mine || !list.length) return; const k = key("ann_seen"), last = Number(localStorage.getItem(k)) || 0; if (list[0].t <= last) return; try { localStorage.setItem(k, String(list[0].t)); } catch {}
+    Say.open(clip((list[0].by || "Owner") + ": " + list[0].text, 160), [["Read it", () => $("an-card").scrollIntoView({ block: "center" }), true]], 12000); if (Desk && Desk.note) Desk.note("New announcement", clip(list[0].text, 120), "an-card");
+  }
+  $("an-send").onclick = () => run("Announcement", async () => { const text = $("an-text").value.trim(); if (!text) { $("an-text").focus(); return; } writeStore(key("ann"), [{ id: b64(crypto.getRandomValues(new Uint8Array(6))), t: Date.now(), text: text.slice(0, 400) }, ...readStore(key("ann"), [])].slice(0, 5)); $("an-text").value = ""; drawAnn(); $("an-note").textContent = "Sending…"; const ok = await send(); $("an-note").textContent = ok ? "Sent. Your team gets it within a few minutes." : "Saved, but it couldn't be sent yet. It will try again soon."; });
+  $("an-list").addEventListener("click", e => { const b = e.target.closest("[data-ann]"); if (b) run("Announcement", async () => { writeStore(key("ann"), readStore(key("ann"), []).filter(a => a.id !== b.dataset.ann)); drawAnn(); soon(500); }); });
+
+  // ---- High scores for the secret game. Hidden until someone on the team has found it.
+  function drawScores(list) { const l = list.filter(x => x.name && x.score > 0).sort((a, b) => b.score - a.score).slice(0, 10); $("hs-card").classList.toggle("hidden", !l.length); $("hs-list").innerHTML = l.map((x, i) => `<li><span>${i + 1}. ${esc(x.name)}</span><strong style="font-weight:500">${x.score.toLocaleString()}</strong></li>`).join(""); }
+  $("hs-play").onclick = () => { $("game").showModal(); PfGame.start($("gm-box")); }; $("gm-close").onclick = () => $("game").close();
+  $("game").addEventListener("close", () => { PfGame.stop(); $("gm-box").replaceChildren(); if (S.title) { draw(); soon(1500); } });
 
   // ---- Roles
   let editing = false;
@@ -6806,6 +6937,7 @@ const Team = (() => {
   const badge = (name, xp) => { const r = roleOf(name); return (r ? `<b class="role">${esc(r)}</b>` : "") + `<span class="lvl">Level ${level(xp).n}</span>`; };
   const picker = name => { const now = roleOf(name), own = now && !ROLES.includes(now); return `<select data-role="${esc(name)}" aria-label="Role for ${esc(name)}"><option value="">No role</option>${ROLES.map(r => `<option${r === now ? " selected" : ""}>${r}</option>`).join("")}${own ? `<option selected>${esc(now)}</option>` : ""}<option value="*">Type my own…</option></select>`; };
   $("tm-roles").onclick = () => { editing = !editing; draw(); };
+  $("tm-list").addEventListener("click", e => { const b = e.target.closest("[data-card]"); if (!b) return; const x = everyone().find(y => low(y.name) === low(b.dataset.card)); if (x) Cards.open({ name: x.name, role: roleOf(x.name), level: level(x.xp), xp: x.xp, week: x.week, all: x.all }); });
   $("tm-list").addEventListener("change", e => {
     const b = e.target.closest("[data-role]"); if (!b) return; const name = b.dataset.role;
     if (b.value !== "*" || b.tagName === "INPUT") return setRole(name, b.value);
@@ -6855,13 +6987,14 @@ const Team = (() => {
   const lockFor = async code => crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc("pfm team v1") }, await crypto.subtle.importKey("raw", unb64(code), "HKDF", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   function mine() {
     const x = local().get(low(me())) || blank(me()), s = shift(), old = Date.now() - 14 * DAY;
-    return { v: 1, id: team().id, ...(team().boss && { roles: Object.fromEntries(Object.entries(readStore(key("roles"), {})).slice(0, 60)) }), n: clip(me(), 40), at: Date.now(), w: weekStart(), p: x.week, c: x.now, lp: x.last, lc: x.then, xp: x.xp, on: s.on, h: hours(), b: getHistory(S.title).filter(e => e.type === "Ban" && e.t > old && low(e.by) === low(me())).slice(-25).map(e => ({ t: e.t, pid: e.pid, name: clip(e.name || "", 40), detail: clip(e.detail || "", 120), ...(e.proof && e.proof.length < 200 && { proof: e.proof }) })) };
+    return { v: 1, id: team().id, a: x.all, g: myScore(), ...(team().boss && { boss: 1, ann: readStore(key("ann"), []).slice(0, 5), roles: Object.fromEntries(Object.entries(readStore(key("roles"), {})).slice(0, 60)) }), n: clip(me(), 40), at: Date.now(), w: weekStart(), p: x.week, c: x.now, lp: x.last, lc: x.then, xp: x.xp, on: s.on, h: hours(), b: getHistory(S.title).filter(e => e.type === "Ban" && e.t > old && low(e.by) === low(me())).slice(-25).map(e => ({ t: e.t, pid: e.pid, name: clip(e.name || "", 40), detail: clip(e.detail || "", 120), ...(e.proof && e.proof.length < 200 && { proof: e.proof }) })) };
   }
   const n0 = (v, max = 1e9) => Number.isFinite(v) && v >= 0 ? Math.min(v, max) : 0, tally = c => Object.fromEntries(Object.entries(c && typeof c === "object" ? c : {}).filter(([k]) => POINTS[k]).map(([k, v]) => [k, n0(v)]));
   function clean(o) { // written by someone else's browser, so check every part
     if (!o || o.v !== 1 || typeof o.id !== "string" || !/^[0-9a-f]{12}$/.test(o.id) || typeof o.n !== "string" || !Number.isFinite(o.at) || o.at > Date.now() + 600000) return null;
     const roles = o.roles && typeof o.roles === "object" && !Array.isArray(o.roles) ? Object.fromEntries(Object.entries(o.roles).slice(0, 60).filter(([k, v]) => typeof v === "string" && cleanRole(v)).map(([k, v]) => [low(k).slice(0, 40), cleanRole(v)])) : null;
-    return { id: o.id, ...(roles && { roles }), n: o.n.slice(0, 40), at: o.at, w: n0(o.w, 1e14), p: n0(o.p), c: tally(o.c), lp: n0(o.lp), lc: tally(o.lc), xp: n0(o.xp), on: n0(o.on, Date.now()), h: n0(o.h, 7 * DAY), b: (Array.isArray(o.b) ? o.b : []).slice(0, 25).filter(b => b && Number.isFinite(b.t) && /^[0-9A-F]{14,16}$/.test(b.pid || "")).map(b => ({ t: b.t, pid: b.pid, name: String(b.name || "").slice(0, 40), detail: String(b.detail || "").slice(0, 120), ...(typeof b.proof === "string" && cleanLink(b.proof) && { proof: b.proof }) })) };
+    const ann = o.boss === 1 && Array.isArray(o.ann) ? o.ann.slice(0, 5).filter(a => a && typeof a.text === "string" && a.text.trim() && Number.isFinite(a.t) && a.t <= Date.now() + 600000).map(a => ({ id: String(a.id || "").slice(0, 12), t: a.t, text: a.text.slice(0, 400) })) : null;
+    return { id: o.id, a: tally(o.a), g: Math.round(n0(o.g, 999999)), ...(ann && { boss: 1, ann }), ...(roles && { roles }), n: o.n.slice(0, 40), at: o.at, w: n0(o.w, 1e14), p: n0(o.p), c: tally(o.c), lp: n0(o.lp), lc: tally(o.lc), xp: n0(o.xp), on: n0(o.on, Date.now()), h: n0(o.h, 7 * DAY), b: (Array.isArray(o.b) ? o.b : []).slice(0, 25).filter(b => b && Number.isFinite(b.t) && /^[0-9A-F]{14,16}$/.test(b.pid || "")).map(b => ({ t: b.t, pid: b.pid, name: String(b.name || "").slice(0, 40), detail: String(b.detail || "").slice(0, 120), ...(typeof b.proof === "string" && cleanLink(b.proof) && { proof: b.proof }) })) };
   }
   let busy = false, wait = null, note = "";
   async function send() {
@@ -6922,22 +7055,179 @@ const Team = (() => {
     const star = last || now; $("mw-name").textContent = star ? star.name : "Nobody yet"; $("mw-role").innerHTML = star ? badge(star.name, star.xp) : ""; $("mw-text").textContent = last ? "Won last week with " + plural(last.last, "point") + "." + (now ? " This week " + now.name + " is ahead with " + now.week + "." : "") : now ? "Ahead this week with " + plural(now.week, "point") + "." : "Ban, answer appeals or add strikes to get points.";
     $("lv-name").textContent = rank(me(), my.xp); $("lv-bar").style.width = Math.round(lv.part * 100) + "%"; $("lv-text").textContent = plural(my.xp, "point") + (lv.left ? ". " + lv.left + " to go until level " + (lv.n + 1) + "." : ". That's the top level.");
     if (me()) { const k = key("level") + "|" + low(me()), was = Number(localStorage.getItem(k)) || 0; if (was !== lv.n) { try { localStorage.setItem(k, String(lv.n)); } catch {} if (was && lv.n > was) { Party.play(); Say.open("Level up! You're now level " + lv.n + "."); } } }
-    const t = team(), html = list.filter(x => x.name).map(x => `<li><span><i class="on-dot${x.on ? " on" : ""}" aria-hidden="true"></i>${esc(x.name)}<small>${x.on ? "On shift for " + long(Date.now() - x.on) : x.hours > 60000 ? long(x.hours) + " this week" : "Off shift"}</small></span><span class="ranks">${editing && boss() ? picker(x.name) + `<span class="lvl">Level ${level(x.xp).n}</span>` : badge(x.name, x.xp)}<small>${plural(x.week, "point")} this week</small></span></li>`).join("") || `<li class="note">Nobody here yet.</li>`;
+    const t = team(), html = list.filter(x => x.name).map(x => `<li><span><i class="on-dot${x.on ? " on" : ""}" aria-hidden="true"></i>${esc(x.name)}<small>${x.on ? "On shift for " + long(Date.now() - x.on) : x.hours > 60000 ? long(x.hours) + " this week" : "Off shift"}</small></span><span class="ranks">${editing && boss() ? picker(x.name) + `<span class="lvl">Level ${level(x.xp).n}</span>` : badge(x.name, x.xp)}<small>${plural(x.week, "point")} this week</small></span><button type="button" class="ghost" data-card="${esc(x.name)}" aria-label="Mod card for ${esc(x.name)}">Card</button></li>`).join("") || `<li class="note">Nobody here yet.</li>`;
     if ($("tm-list").dataset.now !== html && !(document.activeElement && document.activeElement.closest("#tm-list [data-role]") && document.activeElement.tagName === "INPUT")) { $("tm-list").dataset.now = html; $("tm-list").innerHTML = html; }
     if (!boss()) editing = false; $("tm-roles").classList.toggle("hidden", !boss() || !list.some(x => x.name)); $("tm-roles").textContent = editing ? "Done" : "Pick roles";
     $("tm-make").classList.toggle("hidden", !!t); $("tm-have").classList.toggle("hidden", !!t); $("tm-copy").classList.toggle("hidden", !t); $("tm-leave").classList.toggle("hidden", !t); if (t) $("tm-enter").classList.add("hidden");
     $("tm-note").className = "note" + (note ? " warn" : ""); $("tm-note").textContent = note || (t ? "Sharing with your team. Anyone with the code can see these numbers and your recent bans, so only give it to your mods." : "Mods on other computers? Make a code and send it to them, and everyone counts together.");
-    clock(); drawReview(); drawReport();
+    clock(); drawReview(); drawReport(); drawAnn(); drawScores(list);
   }
   function connected() { from = S.title; const s = shift(); if (s.on && Date.now() - s.last > 30 * 60000) end(S.title, s.last); others = readStore(key("team_seen"), []).map(o => clean({ v: 1, ...o })).filter(Boolean); page = 0; note = ""; $("rv-list").dataset.now = "-"; draw(); if (team()) { fetchAll(); soon(4000); } setTimeout(weekly, 8000); }
-  return { badge: name => { const x = everyone().find(y => low(y.name) === low(name)); return name && x ? badge(name, x.xp) : ""; }, setRole, roles, draw: () => { if (S.title && !SECOND) { draw(); soon(); } }, connected, reportCard, everyone, fetchAll, send };
+  const standing = () => { const list = everyone(), x = list.find(y => low(y.name) === low(me())), top = winner(list, "last"); return { level: x ? level(x.xp).n : 1, crown: !!top && low(top.name) === low(me()) }; };
+  return { standing, badge: name => { const x = everyone().find(y => low(y.name) === low(name)); return name && x ? badge(name, x.xp) : ""; }, setRole, roles, draw: () => { if (S.title && !SECOND) { draw(); soon(); } }, connected, reportCard, everyone, fetchAll, send };
+})();
+
+// --- Favorites and folders: your own way to sort players. One player can be in as many as you like.
+const Folders = (() => {
+  const key = (t = S.title) => "pfm_folders_v1:" + t.toUpperCase(), FAV = "fav"; let now = FAV, all = false;
+  const read = () => { const s = readStore(key(), {}); return { f: { ...s.f }, p: { ...s.p } }; }, save_ = s => writeStore(key(), s);
+  const has = (pid, id) => ((read().p[pid] || {}).in || []).includes(id), list = s => [[FAV, "Favorites"], ...Object.entries(s.f).sort((a, b) => a[1].t - b[1].t).map(([id, f]) => [id, f.n])];
+  const inside = (s, id) => Object.entries(s.p).filter(([, p]) => p.in.includes(id)).sort((a, b) => String(a[1].n).localeCompare(String(b[1].n)));
+  function put(pid, name, id, yes) {
+    const s = read(), p = s.p[pid] || { n: "", in: [] }; p.n = name || p.n || pid; p.in = [...new Set(yes ? [...p.in, id] : p.in.filter(x => x !== id))];
+    if (p.in.length) s.p[pid] = p; else delete s.p[pid]; save_(s); draw();
+  }
+  function make(name) {
+    name = String(name).replace(/\s+/g, " ").trim().slice(0, 30); if (!name) return ""; const s = read(), old = Object.entries(s.f).find(([, f]) => f.n.toLowerCase() === name.toLowerCase()); if (old) return old[0];
+    if (name.toLowerCase() === "favorites") return FAV; if (Object.keys(s.f).length >= 30) throw new Error("you can have up to 30 folders."); const id = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, "0")).join(""); s.f[id] = { n: name, t: Date.now() }; save_(s); return id;
+  }
+  function draw() {
+    if (!S.title) return; const s = read(), l = list(s); if (!l.some(([id]) => id === now)) now = FAV; const mine = inside(s, now), shown = all ? mine : mine.slice(0, 24);
+    $("fo-tabs").innerHTML = l.map(([id, n]) => `<button type="button" role="tab" data-folder="${id}" aria-selected="${id === now}"${id === now ? "" : ' class="ghost"'}>${id === FAV ? "★ " : ""}${esc(n)} ${inside(s, id).length}</button>`).join("") + '<button type="button" class="ghost" id="fo-new">New folder</button>';
+    $("fo-list").innerHTML = shown.map(([pid, p]) => `<button type="button" class="ghost" data-pid="${esc(pid)}">${esc(p.n)}</button>`).join("") || `<p class="note" style="margin:0">${now === FAV ? "Nobody yet. Open a player and press Favorite." : "This folder is empty. Open a player and press Folders to add them."}</p>`;
+    $("fo-more").classList.toggle("hidden", mine.length <= 24); $("fo-more").textContent = all ? "Show less" : "Show all " + mine.length; $("fo-bulk").classList.toggle("hidden", !mine.length); $("fo-rename").classList.toggle("hidden", now === FAV); $("fo-del").classList.toggle("hidden", now === FAV);
+    if (S.pid) { const f = has(S.pid, FAV), n = ((s.p[S.pid] || {}).in || []).filter(x => x !== FAV).length; $("fo-star").textContent = f ? "★ Favorite" : "☆ Favorite"; $("fo-star").setAttribute("aria-pressed", f); $("fo-put").textContent = n ? "Folders (" + n + ")" : "Folders"; if ($("fo-pick").open) drawPick(); }
+  }
+  function drawPick() { const s = read(), mine = (s.p[S.pid] || {}).in || []; $("fo-pick-list").innerHTML = list(s).map(([id, n]) => `<label class="tick"><input type="checkbox" value="${id}"${mine.includes(id) ? " checked" : ""}>${esc(n)}</label>`).join(""); }
+  const nameNow = () => nameOf(S.info) || S.pid;
+  function askName(title, value, then) { $("fo-name-h").textContent = title; $("fo-name-in").value = value; $("fo-name").showModal(); $("fo-name-in").select(); $("fo-name-form").onsubmit = e => { e.preventDefault(); run("Folder", async () => { then($("fo-name-in").value); $("fo-name").close(); draw(); }); }; }
+  $("fo-star").onclick = () => run("Favorite", async () => { const yes = !has(S.pid, FAV); put(S.pid, nameNow(), FAV, yes); });
+  $("fo-put").onclick = () => { $("fo-pick-h").textContent = "Folders for " + nameNow(); drawPick(); $("fo-pick-new").value = ""; $("fo-pick").showModal(); };
+  $("fo-pick-list").onchange = e => run("Folders", async () => put(S.pid, nameNow(), e.target.value, e.target.checked));
+  $("fo-pick-form").onsubmit = e => { e.preventDefault(); run("Folders", async () => { const id = make($("fo-pick-new").value); if (id) { put(S.pid, nameNow(), id, true); $("fo-pick-new").value = ""; drawPick(); } }); };
+  $("fo-pick-done").onclick = () => $("fo-pick").close(); $("fo-name-no").onclick = () => $("fo-name").close();
+  $("fo-tabs").addEventListener("click", e => { if (e.target.id === "fo-new") return askName("New folder", "", v => { const id = make(v); if (id) now = id; }); const b = e.target.closest("[data-folder]"); if (b) { now = b.dataset.folder; all = false; draw(); } });
+  $("fo-list").addEventListener("click", e => { const b = e.target.closest("[data-pid]"); if (b) { $("q").value = b.dataset.pid; $("search").click(); } });
+  $("fo-more").onclick = () => { all = !all; draw(); };
+  $("fo-rename").onclick = () => askName("Rename folder", read().f[now].n, v => { const s = read(); v = v.replace(/\s+/g, " ").trim().slice(0, 30); if (v) { s.f[now].n = v; save_(s); } });
+  $("fo-del").onclick = () => { const s = read(), n = inside(s, now).length; if (!confirm("Delete the folder " + s.f[now].n + "? " + (n ? plural(n, "player") + " won't be in it anymore, but nothing happens to them." : ""))) return; run("Delete folder", async () => { delete s.f[now]; for (const [pid, p] of Object.entries(s.p)) { p.in = p.in.filter(x => x !== now); if (!p.in.length) delete s.p[pid]; } save_(s); now = FAV; draw(); }); };
+  $("fo-bulk").onclick = () => { const n = addToBulk(inside(read(), now).map(([pid]) => pid)); log("Added " + plural(n, "player") + " to the bulk list", "ok"); $("bulk").scrollIntoView(); };
+  window.addEventListener("storage", e => { if (S.title && e.key === key()) draw(); });
+  return { draw, put, has, FAV, isFav: pid => has(pid, FAV) };
+})();
+
+// --- Player reports. Same road as appeals: locked on the report page, dropped on the relays, opened only here.
+// Trust follows a secret kept in the reporter's own browser, so typing someone else's name or ID doesn't borrow it.
+const Reports = (() => {
+  const key = (part, t = S.title) => "pfm_" + part + "_v1:" + t.toUpperCase(), KINDS = ["Cheating", "Bad name", "Being mean", "Scamming", "Something else"], PER = 5, MAX = 500;
+  const get = () => S.title ? readStore(key("reports"), []) : [], who = () => S.title ? readStore(key("reporters"), {}) : {}; let page = 0, busy = false; const seen = new Set();
+  const trust = me => { const w = who()[me]; if (!w) return ""; if (w.m === 1) return "good"; if (w.m === -1) return "off"; const n = w.r + w.w; return w.r >= 3 && w.r / n >= .8 ? "good" : w.w >= 3 && w.r / n <= .2 ? "bad" : ""; };
+  function check(d, tag) {
+    if (!Array.isArray(d) || d[0] !== 3) return null; const [, id, t, pid, name, kind, text, link, byPid, byName, contact, sent, me, pics] = d;
+    if (t !== tag || ![id, pid, name, text, link, byPid, byName, contact, me].every(v => typeof v === "string") || !Number.isFinite(sent) || !/^[0-9a-f]{16}$/.test(id) || !/^([0-9A-F]{14,16})?$/.test(pid) || !/^([0-9A-F]{14,16})?$/.test(byPid) || !/^[0-9a-f]{32}$/.test(me) || !(name.trim() || pid) || !text.trim()) return null;
+    return { id, pid, name: name.trim().slice(0, 60), kind: KINDS[kind] ? kind : 4, text: text.slice(0, 900), ...(cleanLink(link) && link.length < 400 && { link }), byPid, by: byName.trim().slice(0, 60), contact: contact.slice(0, 60), t: Math.min(Math.max(sent * 1000, 1.7e12), Date.now()), me, status: "open", ...(SentPics.check(pics).length && { pics: SentPics.check(pics) }) };
+  }
+  async function unlock(text, own) {
+    try {
+      if (!/^1\.[\w-]{120,14000}$/.test(text)) return null; const all = unb64(text.slice(2)), from = await crypto.subtle.importKey("raw", all.slice(0, 65), CURVE, false, []), mine = await crypto.subtle.importKey("jwk", own.priv, CURVE, false, ["deriveBits"]);
+      const base = await crypto.subtle.importKey("raw", await crypto.subtle.deriveBits({ name: "ECDH", public: from }, mine, 256), "HKDF", false, ["deriveKey"]), k = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: all.slice(0, 65), info: new TextEncoder().encode("pfm appeal v1") }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      return check(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(65, 77) }, k, all.slice(77)))), own.tag);
+    } catch { return null; }
+  }
+  function store(list) { while (list.length > MAX) { const i = list.findIndex(r => r.status !== "open"); list.splice(i < 0 ? 0 : i, 1); } writeStore(key("reports"), list); }
+  async function look() {
+    if (!S.title || busy || SECOND) return; const title = S.title, own = appealTag(); if (!own.priv) return; busy = true;
+    try {
+      const place = await sha256Hex("pfm reports " + own.tag), answers = (await Promise.all(RELAYS.map(u => askRelay(u, place)))).filter(Boolean); if (S.title !== title || !answers.length) return;
+      const list = get(), have = new Set([...list.map(r => r.id), ...readStore(key("reports_gone"), [])]), fresh = [];
+      for (const m of answers.flat()) { if (seen.has(m.id)) continue; seen.add(m.id); const r = await unlock(m.content, own); if (!r || have.has(r.id)) continue; have.add(r.id); if (own.noReports || trust(r.me) === "off" || list.filter(x => x.status === "open" && x.me === r.me).length >= 5) continue; list.push(r); fresh.push(r); }
+      if (S.title !== title) { seen.clear(); return; }
+      if (fresh.length) { list.sort((a, b) => a.t - b.t); store(list); fresh.forEach(r => SentPics.keep(r.pics)); log(plural(fresh.length, "new report") + " came in", "warn"); if (Desk && Desk.reports) Desk.reports(fresh); }
+      $("re-status").textContent = "Last checked " + new Date().toLocaleTimeString() + ".";
+    } catch (e) { log("Couldn't save reports: " + e.message, "bad"); } finally { busy = false; if (S.title === title) draw(); }
+  }
+  function decide(match, status, quiet) { // right and wrong change how much a reporter is trusted
+    const list = get(), hit = list.filter(r => r.status === "open" && match(r)), w = who(); if (!hit.length) return 0;
+    hit.forEach(r => { r.status = status; r.done = Date.now(); if (status === "closed") return; const x = w[r.me] = { n: "", r: 0, w: 0, ...w[r.me] }; x.n = r.by || x.n; x.p = r.byPid || x.p; x[status === "right" ? "r" : "w"]++; x.t = Date.now(); });
+    try { store(list); writeStore(key("reporters"), w); } catch (e) { log("Couldn't save that: " + e.message, "bad"); } if (!quiet) log("Report moved to Done", "ok"); draw(); return hit.length;
+  }
+  function banned(title, pid, name) { if (title !== S.title) return; const low = String(name || "").trim().toLowerCase(), n = decide(r => r.pid ? r.pid === pid : !!low && r.name.toLowerCase() === low, "right", true); if (n) log("Closed " + plural(n, "report") + " about " + (name || pid) + ", since they're banned now", "ok"); }
+  const TRUST = { good: ["ok", "Trusted reporter"], bad: ["bad", "Often wrong"] };
+  function draw() {
+    if (!S.title) return; const own = appealTag(), all = get(), open = all.filter(r => r.status === "open"), done = $("re-filter").value === "done", rank = r => trust(r.me) === "good" ? 0 : trust(r.me) === "bad" ? 2 : 1, list = done ? all.filter(r => r.status !== "open").sort((a, b) => b.done - a.done) : open.sort((a, b) => rank(a) - rank(b) || a.t - b.t);
+    $("report-badge").textContent = open.length; $("report-badge").classList.toggle("hidden", !open.length); updateIconBadge();
+    const page_ = PAGE_URL ? PAGE_URL + "report" : new URL("report.html", location.href).href; $("re-link").value = own.pub ? page_ + "?" + new URLSearchParams({ t: own.tag, k: own.pub, ...(own.name && { game: own.name }) }) : ""; $("re-toggle").textContent = own.noReports ? "Take reports again" : "Stop taking reports"; $("re-state").textContent = own.noReports ? "Not taking reports" : "Taking reports"; $("re-state").className = "status " + (own.noReports ? "warn" : "ok");
+    const pages = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(page, pages - 1); const from = page * PER, now = list.slice(from, from + PER), same = r => open.filter(x => r.pid ? x.pid === r.pid : x.name.toLowerCase() === r.name.toLowerCase()).length;
+    $("re-pages").classList.toggle("hidden", pages < 2); $("re-page").textContent = `${from + 1} to ${from + now.length} of ${list.length}`; $("re-prev").disabled = !page; $("re-next").disabled = page >= pages - 1;
+    $("re-list").innerHTML = now.map(r => { const t = TRUST[trust(r.me)], n = r.status === "open" ? same(r) : 0; return `<div class="appeal-item"><div class="top-line"><strong${r.pid ? ` data-peek="${esc(r.pid)}"` : ""}>${esc(r.name || r.pid)}</strong><span class="status warn">${KINDS[r.kind]}</span>${n > 1 ? `<span class="status bad">${n} reports</span>` : ""}${r.status === "open" ? "" : `<span class="status ${r.status === "right" ? "ok" : ""}">${{ right: "Was right", wrong: "Not true", closed: "Closed" }[r.status]}</span>`}${r.pid ? `<span class="mono">${esc(r.pid)}</span>` : ""}</div>
+      <p class="note" style="margin-top:4px">${esc(new Date(r.t).toLocaleString())}, from ${esc(r.by || "someone")}${r.contact ? ", Discord: " + esc(r.contact) : ""}${t ? ` <span class="status ${t[0]}">${t[1]}</span>` : ""}</p>
+      <p class="appeal-msg">${esc(r.text)}</p>${proofHtml(r.link)}${SentPics.html(r.pics)}
+      <div class="actions"><button type="button" data-find="${esc(r.pid || r.name)}">Open player</button>${r.status === "open" ? `<button type="button" class="ghost" data-right="${r.id}">They were right</button><button type="button" class="ghost" data-wrong="${r.id}">Not true</button>` : ""}<button type="button" class="ghost" data-off="${r.me}">Block reporter</button><button type="button" class="danger ghost" data-del="${r.id}">Delete</button></div></div>`; }).join("") || `<p class="note">${done ? "No finished reports yet." : "No reports waiting. Share your report link so players can send some."}</p>`;
+    const people = Object.entries(who()).filter(([me]) => trust(me)).sort((a, b) => b[1].r - a[1].r); $("rp-people").innerHTML = people.map(([me, w]) => { const t = trust(me); return `<li><span>${esc(w.n || "No name")}<small>${w.r} right, ${w.w} wrong</small></span><span><span class="status ${t === "good" ? "ok" : "bad"}">${t === "good" ? "Trusted" : t === "off" ? "Blocked" : "Often wrong"}</span> <button type="button" class="ghost" data-reset="${me}">${t === "off" ? "Unblock" : "Start over"}</button></span></li>`; }).join("") || `<li class="note">Nobody yet. A reporter gets trusted after 3 right reports, as long as they're right at least 4 out of 5 times.</li>`;
+  }
+  const mark = (me, change) => { const w = who(); w[me] = { n: (get().find(r => r.me === me) || {}).by || "", r: 0, w: 0, ...w[me] }; change(w, w[me]); try { writeStore(key("reporters"), w); } catch {} draw(); };
+  $("re-list").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const x = b.dataset;
+    if (x.find) { $("q").value = x.find; $("search").click(); $("find").scrollIntoView(); }
+    if (x.right) decide(r => r.id === x.right, "right"); if (x.wrong) decide(r => r.id === x.wrong, "wrong");
+    if (x.off && confirm("Block this reporter? You won't get reports from their browser anymore.")) { mark(x.off, (w, m) => { m.m = -1; }); decide(r => r.me === x.off, "closed", true); }
+    if (x.del && confirm("Delete this report?")) run("Delete report", async () => { writeStore(key("reports_gone"), [...readStore(key("reports_gone"), []), x.del].slice(-1000)); store(get().filter(r => r.id !== x.del)); draw(); });
+  });
+  $("rp-people").addEventListener("click", e => { const b = e.target.closest("[data-reset]"); if (b) mark(b.dataset.reset, (w, m) => { delete w[b.dataset.reset]; }); });
+  $("re-filter").onchange = () => { page = 0; draw(); }; $("re-prev").onclick = () => { page--; draw(); }; $("re-next").onclick = () => { page++; draw(); }; $("re-now").onclick = look; $("re-copy").onclick = () => copyFrom($("re-copy"), $("re-link").value);
+  $("re-toggle").onclick = () => run("Player reports", async () => { changeTag(t => { const p = t.pause; if (t.noReports) delete t.noReports; else t.noReports = true; t.pause = { on: !!(p && p.on), msg: (p && p.msg) || "", t: Math.max(Date.now(), p ? p.t + 1 : 0) }; }); draw(); renderPause(); await sendPause(); });
+  setInterval(() => { if (S.title) look(); }, 60000); window.addEventListener("storage", e => { if (S.title && [key("reports"), key("reporters")].includes(e.key)) draw(); });
+  return { draw, look, banned, decide, check, trust, connected() { seen.clear(); page = 0; draw(); prepareAppealLink().then(() => { draw(); look(); }).catch(() => {}); } };
+})();
+
+// --- Swipe mode: one appeal at a time. Left denies (with a few seconds to undo), right opens the hold button that lifts the ban.
+const Swipe = (() => {
+  let now = null, skipped = new Set(), later = null, drag = null, turn = 0;
+  const list = () => openAppeals().filter(a => !skipped.has(a.id) && !(later && later.pid === a.pid)).sort((a, b) => a.created - b.created), card = () => $("sw-card");
+  function close() { finish(); if ($("swipe").open) $("swipe").close(); now = null; skipped.clear(); renderAppealsTab(); }
+  function next() {
+    const l = list(), a = now = l[0] || null, mine = ++turn; card().style.transform = ""; card().className = ""; $("sw-hold").classList.add("hidden"); $("sw-left").textContent = l.length ? plural(l.length, "appeal") + " left" : ""; $("sw-empty").classList.toggle("hidden", !!a); card().classList.toggle("hidden", !a); $("sw-tools").classList.toggle("hidden", !a);
+    if (!a) { $("sw-empty").textContent = skipped.size ? "That's everyone except the " + skipped.size + " you skipped." : "All done. No appeals left!"; return; }
+    $("sw-name").textContent = a.player; $("sw-when").textContent = new Date(a.created).toLocaleString(); $("sw-msg").textContent = a.message; $("sw-pics").innerHTML = SentPics.html(a.pics); $("sw-facts").textContent = "Looking them up…";
+    api("/Admin/GetUserBans", { PlayFabId: a.pid }).then(b => { if (mine !== turn) return; const all = b.BanData || [], live = activeBans(all)[0], st = activeStrikes(S.title, a.pid).length; $("sw-facts").textContent = (live ? "Banned for: " + (live.Reason || "no reason given") + ". " + (live.Expires ? "Ends " + new Date(live.Expires).toLocaleDateString() + "." : "Permanent.") : "Not banned right now.") + " " + plural(all.length, "ban") + " ever, " + plural(st, "strike") + "."; }).catch(e => { if (mine === turn) $("sw-facts").textContent = "Couldn't look them up: " + e.message; });
+  }
+  function finish() { // the denial only happens once the undo time is over
+    if (!later) return; const { a, title, timer } = later; clearTimeout(timer); later = null; $("sw-undo").classList.add("hidden"); if (S.title !== title || !getAppeals(title).some(x => x.id === a.id && x.status === "open")) return;
+    log("Denied appeal from " + a.pid, "warn", true); record(title, "Appeal denied", a.pid, "", { name: a.player }); decideAppeals(x => x.pid === a.pid, "denied"); if (S.pid === a.pid) renderAppeal();
+  }
+  function deny() { if (!now) return; finish(); const a = now; later = { a, pid: a.pid, title: S.title, timer: setTimeout(finish, 5000) }; $("sw-undo-text").textContent = "Denied " + a.player + "."; $("sw-undo").classList.remove("hidden"); fling(-1); }
+  function fling(way) { const c = card(); c.classList.add("go"); c.style.transform = `translateX(${way * 130}%) rotate(${way * 14}deg)`; setTimeout(next, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220); }
+  function yes() { if (!now) return; card().style.transform = ""; card().className = "yes"; $("sw-hold").classList.remove("hidden"); $("sw-lift").focus({ preventScroll: true }); }
+  $("sw-undo-go").onclick = () => { if (!later) return; clearTimeout(later.timer); later = null; $("sw-undo").classList.add("hidden"); next(); };
+  makeHoldToConfirm($("sw-lift"), { canStart: () => now && { a: now, title: S.title }, onConfirm: ({ a, title }) => run("Approve appeal", async () => {
+    await api("/Admin/RevokeAllBansForUser", { PlayFabId: a.pid }); if (S.title !== title) return; log("Lifted ban for " + a.pid + " after appeal", "ok", true); record(title, "Unban", a.pid, "Appeal accepted", { name: a.player }); decideAppeals(x => x.pid === a.pid, "accepted"); fling(1); if (S.pid === a.pid) await loadBans();
+  }) });
+  card().addEventListener("pointerdown", e => { if (e.target.closest("button,a,img") || e.button) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; });
+  card().addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const x = e.clientX - drag.x, y = e.clientY - drag.y; if (!drag.on) { if (Math.abs(y) > 12 && Math.abs(y) > Math.abs(x)) { drag = null; return; } if (Math.abs(x) < 10) return; drag.on = true; try { card().setPointerCapture(e.pointerId); } catch {} card().classList.remove("yes"); $("sw-hold").classList.add("hidden"); } drag.dx = x; card().classList.add("drag"); card().style.transform = `translateX(${x}px) rotate(${x / 26}deg)`; card().classList.toggle("no", x < -70); card().classList.toggle("ok", x > 70); });
+  const up = () => { if (!drag) return; const x = drag.on ? drag.dx || 0 : 0; drag = null; card().classList.remove("drag", "no", "ok"); if (x < -110) deny(); else if (x > 110) yes(); else card().style.transform = ""; };
+  card().addEventListener("pointerup", up); card().addEventListener("pointercancel", () => { drag = null; card().classList.remove("drag", "no", "ok"); card().style.transform = ""; });
+  $("sw-no").onclick = deny; $("sw-yes").onclick = yes; $("sw-skip").onclick = () => { if (now) { skipped.add(now.id); next(); } }; $("sw-open").onclick = () => { const a = now; close(); if (a) reviewAppeal(a.pid); }; $("sw-close").onclick = close;
+  $("swipe").addEventListener("cancel", e => { e.preventDefault(); close(); }); $("swipe").addEventListener("keydown", e => { if (e.target.closest("#sw-lift")) return; if (e.key === "ArrowLeft") deny(); if (e.key === "ArrowRight") yes(); });
+  window.addEventListener("pagehide", finish);
+  $("aa-swipe").onclick = () => { if (!S.title) return; skipped.clear(); $("swipe").showModal(); next(); };
+  return { close, finish };
+})();
+
+// --- Mod cards: a picture of a mod's stats, like a trading card.
+const Cards = (() => {
+  let blob = null, who = ""; const F = "Geist, system-ui, sans-serif";
+  const pic = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  async function draw(m) {
+    await document.fonts.ready; const v = document.createElement("canvas"), x = v.getContext("2d"), W = v.width = 900, H = v.height = 1260, lv = m.level.n, hue = [220, 24, 130, 165, 210, 230, 262, 335, 0, 42][lv - 1], fit = (t, size, max) => { do x.font = "600 " + size + "px " + F; while (x.measureText(t).width > max && (size -= 2) > 20); return t; };
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, `hsl(${hue} 80% 62%)`); g.addColorStop(.5, `hsl(${hue + 20} 70% 34%)`); g.addColorStop(1, `hsl(${hue} 80% 58%)`); x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, W, H, 60); x.fill(); x.fillStyle = "#0c0718"; x.beginPath(); x.roundRect(26, 26, W - 52, H - 52, 40); x.fill();
+    const g2 = x.createRadialGradient(W / 2, 330, 40, W / 2, 330, 520); g2.addColorStop(0, `hsl(${hue} 80% 46% / .75)`); g2.addColorStop(1, "transparent"); x.fillStyle = g2; x.beginPath(); x.roundRect(26, 26, W - 52, H - 52, 40); x.fill();
+    const icon = await pic("icons/level-" + lv + ".png"); if (icon) x.drawImage(icon, W / 2 - 165, 96, 330, 330);
+    x.textAlign = "center"; x.fillStyle = "#fff"; fit(m.name, 84, W - 120); x.fillText(m.name, W / 2, 530); const role = m.role || "Mod", rw = (x.font = "500 38px " + F, x.measureText(role).width) + 56; x.fillStyle = `hsl(${hue} 85% 74%)`; x.beginPath(); x.roundRect(W / 2 - rw / 2, 562, rw, 62, 18); x.fill(); x.fillStyle = "#12062b"; x.fillText(role, W / 2, 606);
+    const c = m.all, cells = [["Points", m.xp], ["This week", m.week], ["Bans", c.Ban || 0], ["Unbans", c.Unban || 0], ["Strikes", c.Strike || 0], ["Gifts", (c.Grant || 0) + (c["Add currency"] || 0) + (c["Copy inventory"] || 0)]];
+    cells.forEach(([t, n], i) => { const a = 76 + (i % 2) * 384, b = 676 + Math.floor(i / 2) * 154; x.fillStyle = "rgba(255,255,255,.08)"; x.beginPath(); x.roundRect(a, b, 364, 134, 22); x.fill(); x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "600 62px " + F; x.fillText(Number(n).toLocaleString(), a + 26, b + 74); x.fillStyle = "rgba(255,255,255,.7)"; x.font = "400 29px " + F; x.fillText(t, a + 27, b + 114); });
+    x.textAlign = "center"; x.fillStyle = "rgba(255,255,255,.7)"; x.font = "500 28px " + F; x.fillText("PlayFab Manager", W / 2, 1192); return new Promise(r => v.toBlob(r, "image/png"));
+  }
+  async function open(m) { if (!m) return; who = m.name; blob = await draw(m); const u = URL.createObjectURL(blob), old = $("mc-img").src; $("mc-img").src = u; $("mc-img").alt = m.name + "'s mod card"; if (old.startsWith("blob:")) URL.revokeObjectURL(old); $("mc-note").textContent = ""; if (!$("mod-card").open) $("mod-card").showModal(); }
+  $("mc-close").onclick = () => $("mod-card").close(); $("mc-save").onclick = () => { if (blob) save(who.replace(/[^\w-]+/g, "-").slice(0, 40) + "-mod-card.png", blob, "image/png"); };
+  $("mc-copy").onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); $("mc-note").textContent = "Copied. Paste it into Discord."; } catch { $("mc-note").textContent = "This browser wouldn't copy the picture. Use Save picture instead."; } };
+  return { open };
 })();
 
 // --- Windows app. The program opens this same page and adds a few things a browser can't do; window.pfmDesktop is how
 // this page asks for them. Everything here is skipped in a normal browser.
 if (window.pfmDesktop) Desk = (() => {
   const d = window.pfmDesktop, POP = "pfm_popups_v1";
-  let count = 0, bulk = false, color = "", sent = "", prefs = {};
+  let count = 0, reports = 0, bulk = false, color = "", sent = "", prefs = {}, bar_ = -1;
   const popups = () => localStorage.getItem(POP) !== "off";
   function badge(n) { // the number on the taskbar icon
     if (!n) return null;
@@ -6946,7 +7236,17 @@ if (window.pfmDesktop) Desk = (() => {
     x.fillStyle = "#fff"; x.font = `600 ${n > 9 ? 17 : 22}px system-ui`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n > 99 ? "99" : n, 16, 17);
     return c.toDataURL("image/png");
   }
-  function send() { const now = count + "|" + bulk; if (now !== sent) { sent = now; d.status({ count, bulk, badge: badge(count) }); } }
+  function send() { const now = count + "|" + reports + "|" + bulk; if (now !== sent) { sent = now; d.status({ count, reports, bulk, badge: badge(count + reports) }); } }
+  // Progress on the taskbar icon, read from the same words the page shows.
+  if (d.progress) setInterval(() => {
+    const m = [["bulk-stop", "bulk-summary"], ["if-stop", "if-note"], ["nc-stop", "nc-status"]].map(([stop, text]) => $(stop) && $(text) && !$(stop).classList.contains("hidden") && ($(text).textContent.replace(/,(?=\d{3})/g, "").match(/(\d+) of (\d+)/) || (bulk && stop === "bulk-stop" ? [0, 0, 1] : null))).find(Boolean), p = m ? Math.min(1, Number(m[1]) / Math.max(1, Number(m[2]))) : -1;
+    if (p !== bar_) { bar_ = p; d.progress(p); }
+  }, 700);
+  async function link(pid, name) { if (!d.shortcut) return; const r = await d.shortcut(pid, screenPrefs.on && screenPrefs.names ? "" : name); Say.open(r && r.ok ? "Put a shortcut to " + name + " on your desktop." : "Couldn't make the shortcut" + (r && r.error ? ": " + r.error : ".")); }
+  if (d.shortcut) { $("dk-link").classList.remove("hidden"); $("dk-link").onclick = () => link(S.pid, nameOf(S.info) || S.pid); }
+  let openLater = ""; function openPid(pid) { if (!/^[0-9A-F]{14,16}$/.test(pid)) return; if (!S.title) { openLater = pid; Say.open("Connect to your title and it opens that player."); return; } openLater = ""; $("q").value = pid; $("search").click(); $("find").scrollIntoView(); }
+  setInterval(() => { if (openLater && S.title) openPid(openLater); }, 800);
+  function note(title, body, go) { if (!popups() || document.hasFocus()) return; const n = new Notification(title, { body, tag: "pfm-" + go }); n.onclick = () => { n.close(); d.show(); $(go).scrollIntoView(); }; }
   function draw(p) {
     if (!p) return; prefs = p;
     $("dk-keep").checked = p.keep; $("dk-panic").checked = p.panic; $("dk-login").checked = p.login; $("dk-pop").checked = popups();
@@ -7084,75 +7384,132 @@ if (window.pfmDesktop) Desk = (() => {
     return Math.floor(n / 31) * 100 + n % 31 + 1;
   }
   const md_ = t => (t.getMonth() + 1) * 100 + t.getDate();
+  const ONCE = (y, n) => { const d = new Date(y, 10, 1); return 1100 + (11 - d.getDay()) % 7 + 1 + 7 * (n - 1); }; // the nth Thursday in November
+  // Lunar eclipses until 2032. Some are faint, so check the sky, not just the icon.
+  const ECLIPSES = [20270220, 20270718, 20270817, 20280112, 20280706, 20281231, 20290626, 20291220, 20300615, 20301209, 20310507, 20310605, 20311030, 20320425, 20321018];
+  const METEORS = [103, 104, 422, 505, 506, 812, 813, 1021, 1117, 1213, 1214];
+  const season = (from, to) => t => md_(t) >= from && md_(t) <= to, on = (...days) => t => days.includes(md_(t));
   const ICONS = [
-    { id: "rainbow", name: "Rainbow", fits: () => ic.roll.id === "rainbow" },
-    { id: "gold", name: "Gold", fits: () => ic.roll.id === "gold" },
-    { id: "friday-13th", name: "Friday the 13th", holiday: true, fits: t => t.getDay() === 5 && t.getDate() === 13 },
-    { id: "new-year", name: "New Year's", holiday: true, fits: t => [1231, 101].includes(md_(t)) },
-    { id: "valentines", name: "Valentine's Day", holiday: true, fits: t => md_(t) === 214 },
-    { id: "st-patricks", name: "St. Patrick's Day", holiday: true, fits: t => md_(t) === 317 },
-    { id: "easter", name: "Easter", holiday: true, fits: t => md_(t) === easter(t.getFullYear()) },
-    { id: "marathon", name: "Marathon", fits: () => awake && Date.now() - awake >= MARATHON },
-    { id: "early-bird", name: "Early bird", fits: t => t.getHours() >= 5 && t.getHours() < 7 },
-    { id: "night-owl", name: "Night owl", fits: t => t.getHours() < 5 },
-    { id: "weekend", name: "Weekend mode", fits: t => [0, 6].includes(t.getDay()) },
-    { id: "halloween", name: "Halloween", holiday: true, fits: t => t.getMonth() === 9, day: 1031 },
-    { id: "winter", name: "Winter", holiday: true, fits: t => [11, 0, 1].includes(t.getMonth()), day: 1225 },
-    { id: "classic", name: "Classic", fits: () => true }
+    { id: "rainbow", name: "Rainbow", in: "rare", fits: () => ic.roll.id === "rainbow" },
+    { id: "gold", name: "Gold", in: "rare", fits: () => ic.roll.id === "gold" },
+    { id: "eleven-eleven", name: "11:11", in: "time", fits: t => t.getHours() % 12 === 11 && t.getMinutes() === 11 },
+    { id: "blood-moon", name: "Blood moon", in: "holiday", fits: t => ECLIPSES.includes(t.getFullYear() * 10000 + md_(t)) },
+    { id: "leap-day", name: "Leap day", in: "holiday", fits: on(229) },
+    { id: "friday-13th", name: "Friday the 13th", in: "holiday", fits: t => t.getDay() === 5 && t.getDate() === 13 },
+    { id: "new-year", name: "New Year's", in: "holiday", fits: on(1231, 101) },
+    { id: "valentines", name: "Valentine's Day", in: "holiday", fits: on(214) },
+    { id: "st-patricks", name: "St. Patrick's Day", in: "holiday", fits: on(317) },
+    { id: "easter", name: "Easter", in: "holiday", fits: t => md_(t) === easter(t.getFullYear()) },
+    { id: "groundhog-day", name: "Groundhog Day", in: "holiday", fits: on(202) },
+    { id: "pi-day", name: "Pi Day", in: "holiday", fits: on(314) },
+    { id: "april-fools", name: "April Fools", in: "holiday", fits: on(401) },
+    { id: "space-day", name: "Space day", in: "holiday", fits: on(504) },
+    { id: "fourth-of-july", name: "4th of July", in: "holiday", fits: on(704) },
+    { id: "thanksgiving", name: "Thanksgiving", in: "holiday", fits: t => md_(t) === ONCE(t.getFullYear(), 4) },
+    { id: "meteor-shower", name: "Meteor shower", in: "holiday", fits: t => METEORS.includes(md_(t)) && (t.getHours() >= 20 || t.getHours() < 5) },
+    { id: "three-am", name: "3 AM", in: "time", fits: t => t.getHours() === 3 },
+    { id: "marathon", name: "Marathon", in: "time", fits: () => awake && Date.now() - awake >= MARATHON },
+    { id: "early-bird", name: "Early bird", in: "time", fits: t => t.getHours() >= 5 && t.getHours() < 7 },
+    { id: "night-owl", name: "Night owl", in: "time", fits: t => t.getHours() < 5 },
+    { id: "finals-week", name: "Finals week", in: "holiday", fits: t => ![0, 6].includes(t.getDay()) && (season(1214, 1218)(t) || season(601, 612)(t)) },
+    { id: "weekend", name: "Weekend mode", in: "time", fits: t => [0, 6].includes(t.getDay()) },
+    { id: "monday", name: "Monday", in: "time", fits: t => t.getDay() === 1 },
+    { id: "halloween", name: "Halloween", in: "holiday", fits: t => t.getMonth() === 9, day: 1031 },
+    { id: "fall", name: "Fall", in: "holiday", fits: season(922, 1130), day: 922 },
+    { id: "summer", name: "Summer", in: "holiday", fits: season(621, 831), day: 621 },
+    { id: "winter", name: "Winter", in: "holiday", fits: t => [11, 0, 1].includes(t.getMonth()), day: 1225 },
+    // Earned: these come from what you do, and show for the rest of the day you get them.
+    { id: "og", name: "OG", in: "earned", got: () => Date.now() < Date.UTC(2027, 1, 1) },
+    { id: "first-ban", name: "First ban", in: "earned", got: m => m.bans >= 1 },
+    { id: "hundred-bans", name: "100 bans", in: "earned", got: m => m.bans >= 100 },
+    { id: "peacemaker", name: "Peacemaker", in: "earned", got: m => m.unbans >= 10 },
+    { id: "gift-giver", name: "Gift giver", in: "earned", got: m => m.gifts >= 50 },
+    { id: "speedy", name: "Speedy", in: "earned", got: m => m.fast },
+    { id: "perfect-week", name: "Perfect week", in: "earned", got: m => m.week },
+    { id: "mod-of-the-week", name: "Mod of the week", in: "earned", got: m => m.crown },
+    { id: "one-year", name: "One year", in: "earned", got: m => m.year },
+    ...Array.from({ length: 10 }, (_, i) => ({ id: "level-" + (i + 1), name: "Level " + (i + 1), in: "earned", got: m => m.level > i })),
+    { id: "classic", name: "Classic", in: "rare", fits: () => true }
   ];
+  const HOLIDAYS = ICONS.filter(x => x.in === "holiday"), GROUPS = [["rare", "Classic and rare"], ["time", "Time of day"], ["holiday", "Holidays and seasons"], ["earned", "Earned"]];
+  const KINDS = { "": ["Normal", "found", ""], shiny: ["Shiny", "shiny", "Shiny "], super: ["Super shiny", "super", "Super shiny "] };
   const BADGES = { owner: "Owner", dev: "Developer", mod: "Mod", helper: "Helper" };
-  const icSaved = readStore(IC, {}) || {}, ic = { found: { ...icSaved.found }, off: Array.isArray(icSaved.off) ? icSaved.off : [], roll: { ...icSaved.roll }, shiny: { ...icSaved.shiny }, pick: typeof icSaved.pick === "string" ? icSaved.pick : "", still: icSaved.still === true, badge: BADGES[icSaved.badge] ? icSaved.badge : "" }, icKeep = () => { try { writeStore(IC, ic); } catch {} };
-  const icPic = (x, small, shiny, moving) => moving ? "icons/" + x.id + (shiny ? "-shiny" : "") + ".gif" : shiny ? "icons/" + x.id + "-shiny.png" : x.id === "classic" ? "app-icon-" + (small ? 192 : 512) + ".png" : "icons/" + x.id + ".png";
+  const icSaved = readStore(IC, {}) || {}, ic = { found: { ...icSaved.found }, off: Array.isArray(icSaved.off) ? icSaved.off : [], roll: { ...icSaved.roll }, shiny: { ...icSaved.shiny }, super: { ...icSaved.super }, pick: typeof icSaved.pick === "string" ? icSaved.pick : "", still: icSaved.still === true, badge: BADGES[icSaved.badge] ? icSaved.badge : "", app: icSaved.app === true, since: Number(icSaved.since) || Date.now(), days: Array.isArray(icSaved.days) ? icSaved.days : [], today: { ...icSaved.today } }, icKeep = () => { try { writeStore(IC, ic); } catch {} };
+  const icFile = (x, kind) => x.id === "classic" && !kind ? "" : x.id + (kind ? "-" + kind : ""), icPic = (x, small, kind, moving) => moving ? "icons/" + x.id + (kind ? "-" + kind : "") + ".gif" : icFile(x, kind) ? "icons/" + icFile(x, kind) + ".png" : "app-icon-" + (small ? 192 : 512) + ".png";
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   // Hours in a row: 20 minutes without touching anything starts it over. Kept for this window, so updating doesn't lose it.
-  let awake = 0, lastTouch = 0, icNow = "";
+  let awake = 0, lastTouch = 0, icNow = "", icTab = "", icApp = null, earnedAt = 0, earnedFor = "";
   try { [awake, lastTouch] = JSON.parse(sessionStorage.getItem("pfm_awake_v1")) || [0, 0]; } catch {}
   function touched() {
     const now = Date.now(); if (now - lastTouch < 5000 && now >= lastTouch) return;
     if (!awake || now - lastTouch > 1200000 || now < lastTouch) awake = now;
     lastTouch = now; try { sessionStorage.setItem("pfm_awake_v1", JSON.stringify([awake, lastTouch])); } catch {}
   }
+  const tellIcons = names => { if (!names.length) return; Say.open(names.length > 3 ? names.length + " new icons: " + names.slice(0, 2).join(", ") + " and more." : "New icon" + (names.length > 1 ? "s" : "") + ": " + names.join(" and ") + ".", [["Icon collection", openIcons, true]]); if ($("icons").open) drawIcons(); };
+  function checkEarned(t, day) { // reads the whole history, so only every 20 seconds
+    if (Date.now() - earnedAt < 20000 && earnedFor === S.title) return; earnedAt = Date.now(); earnedFor = S.title;
+    if (ic.days[ic.days.length - 1] !== day) { const y = new Date(t); y.setDate(y.getDate() - 1); ic.days = ic.days[ic.days.length - 1] === y.getFullYear() * 10000 + md_(y) ? [...ic.days, day].slice(-7) : [day]; icKeep(); }
+    const m = { bans: 0, unbans: 0, gifts: 0, fast: false, week: ic.days.length >= 7, level: 0, crown: false };
+    if (S.title) {
+      const me = getAdminName().trim().toLowerCase(), h = getHistory(S.title), mine = h.filter(e => String(e.by || "").trim().toLowerCase() === me), n = (...k) => mine.filter(e => k.includes(e.type)).length;
+      m.bans = n("Ban"); m.unbans = n("Unban"); m.gifts = n("Grant", "Add currency", "Copy inventory"); if (h.length && h[0].t < ic.since) { ic.since = h[0].t; icKeep(); }
+      m.fast = getAppeals(S.title).some(a => ["accepted", "shortened", "denied"].includes(a.status) && a.decided > a.created && a.decided - a.created < 60000);
+      if (me) { const x = Team.standing(); m.level = x.level; m.crown = x.crown; }
+    }
+    m.year = Date.now() - ic.since > 365 * 86400000;
+    const got = ICONS.filter(x => x.got && !ic.found[x.id] && x.got(m)); if (!got.length) return;
+    got.forEach(x => { ic.found[x.id] = Date.now(); }); ic.today = { day, id: got[got.length - 1].id }; icKeep(); tellIcons(got.map(x => x.name));
+  }
+  const luck = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
   function pickIcon() {
     const t = new Date(), day = t.getFullYear() * 10000 + md_(t);
     if (awake && Date.now() - lastTouch > 1200000) awake = 0;
-    if (rpOn() && ic.roll.day !== day) { const n = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; ic.roll = { day, id: n < .01 ? "rainbow" : n < .05 ? "gold" : "", shiny: crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 < 1 / 30 }; icKeep(); } // once a day: 1 in 100, then 1 in 25
-    const rare = x => ["gold", "rainbow"].includes(x.id), fit = ICONS.filter(x => !(x.holiday && ic.off.includes(x.id)) && (ic.roll.day === day || !rare(x)) && x.fits(t)), auto = rare(fit[0]) ? fit[0] : fit.find(x => x.day === md_(t)) || fit[0], autoShiny = ic.roll.day === day && ic.roll.shiny === true;
+    if (rpOn() && ic.roll.day !== day) { const n = luck(); ic.roll = { day, id: n < .01 ? "rainbow" : n < .05 ? "gold" : "", shiny: luck() < 1 / 30, super: luck() < 1 / 500 }; icKeep(); } // once a day
+    checkEarned(t, day);
+    const rare = x => x.id === "gold" || x.id === "rainbow", fresh = ic.roll.day === day, fit = ICONS.filter(x => x.fits && !(x.in === "holiday" && ic.off.includes(x.id)) && (fresh || !rare(x)) && x.fits(t)), won = ic.today.day === day && ICONS.find(x => x.id === ic.today.id);
+    const auto = rare(fit[0]) || fit[0].id === "eleven-eleven" ? fit[0] : won || fit.find(x => x.day === md_(t)) || fit[0], autoKind = !fresh ? "" : ic.roll.super ? "super" : ic.roll.shiny ? "shiny" : "";
     if (rpOn()) { // what today gives you is yours even while you're showing one you picked
       const got = [];
       if (!ic.found[auto.id]) { ic.found[auto.id] = Date.now(); if (auto.id !== "classic") got.push(auto.name); }
-      if (autoShiny && !ic.shiny[auto.id]) { ic.shiny[auto.id] = Date.now(); got.push("shiny " + auto.name); }
+      for (const kind of ["shiny", "super"]) if (fresh && ic.roll[kind] && ic.roll["had_" + kind] !== true) { // already have today's one? Then it's a surprise from the ones you've found
+        const need = ICONS.filter(x => ic.found[x.id] && !ic[kind][x.id]), x = need.includes(auto) ? auto : need[Math.floor(luck() * need.length)]; ic.roll["had_" + kind] = true;
+        if (x) { ic[kind][x.id] = Date.now(); got.push(KINDS[kind][2].toLowerCase() + x.name); } icKeep();
+      }
       if (got.length || !icSaved.found) { icKeep(); icSaved.found = ic.found; }
-      if (got.length) { Say.open("New icon: " + got.join(" and ") + "." + (ic.pick ? "" : " It's on your Discord status now."), [["Icon collection", openIcons, true]]); if ($("icons").open) drawIcons(); }
+      tellIcons(got);
     }
-    let [id, s] = ic.pick.split("|"), x = ICONS.find(i => i.id === id), shiny = s === "shiny"; if (!x || !(shiny ? ic.shiny : ic.found)[x.id]) { x = auto; shiny = autoShiny; }
-    const now = x.id + (shiny ? "|shiny" : ""), small = icPic(x, true, shiny, !ic.still && !calm.matches);
+    let [id, kind = ""] = ic.pick.split("|"), x = ICONS.find(i => i.id === id); if (!x || !KINDS[kind] || !ic[KINDS[kind][1]][x.id]) { x = auto; kind = autoKind && ic[autoKind][auto.id] ? autoKind : ""; }
+    const now = x.id + (kind ? "|" + kind : ""), small = icPic(x, true, kind, !ic.still && !calm.matches);
     if ($("rp-v-pic").getAttribute("src") !== small) $("rp-v-pic").src = small;
     if (icNow !== now) { icNow = now; if ($("icons").open) drawIcons(); }
-    return { x, shiny, name: (shiny ? "Shiny " : "") + (shiny && x.id === "classic" ? "PlayFab Manager" : x.name) };
+    const forApp = ic.app ? icFile(x, kind) : ""; if (d.appIcon && icApp !== forApp) { icApp = forApp; d.appIcon(forApp); }
+    return { x, kind, name: KINDS[kind][2] + (kind && x.id === "classic" ? "PlayFab Manager" : x.name) };
   }
   const icDate = t => esc(new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }));
   function drawIcons() {
-    const have = ICONS.filter(x => ic.found[x.id]).length, shine = ICONS.filter(x => ic.shiny[x.id]).length;
-    $("ic-count").textContent = (have === ICONS.length ? "You found all " + have + " icons" : "You have " + have + " of " + ICONS.length + " icons") + " and " + shine + " of " + ICONS.length + " shiny ones. You get one when it shows up for the first time.";
+    const n = k => ICONS.filter(x => ic[KINDS[k][1]][x.id]).length, all = ICONS.length, own = ic[KINDS[icTab][1]];
+    $("ic-count").textContent = n("") === all && n("shiny") === all && n("super") === all ? "You have every single one. Nothing left to find." : "You have " + n("") + " of " + all + " icons. " + { "": "Most show up on certain days or times. Earned ones come from what you do.", shiny: "Each day there's a 1 in 30 chance of a shiny one.", super: "Each day there's a 1 in 500 chance of a super shiny one. Good luck." }[icTab];
     $("ic-mode").textContent = ic.pick ? "You picked this one. It stays until you change it." : "On automatic. Press an icon to keep it on your status."; $("ic-auto").classList.toggle("hidden", !ic.pick);
-    const tile = (x, shiny) => { const got = (shiny ? ic.shiny : ic.found)[x.id], id = x.id + (shiny ? "|shiny" : ""), on = id === icNow && rpOn(); return got ? `<li${on ? ' class="ic-now"' : ""}><button type="button" data-icon="${id}" aria-pressed="${ic.pick === id}"><img src="${icPic(x, true, shiny)}" alt="" loading="lazy">${esc(x.name)}<small>${on ? "On now" : icDate(got)}</small></button></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`; };
-    $("ic-grid").innerHTML = [...ICONS].reverse().map(x => tile(x, false)).join(""); $("ic-shiny").innerHTML = [...ICONS].reverse().map(x => tile(x, true)).join("");
+    $("ic-tabs").innerHTML = Object.entries(KINDS).map(([k, v]) => `<button type="button" role="tab" data-kind="${k}" aria-selected="${k === icTab}"${k === icTab ? "" : ' class="ghost"'}>${v[0]} ${n(k)}/${all}</button>`).join("");
+    const tile = x => { const got = own[x.id], id = x.id + (icTab ? "|" + icTab : ""), now = id === icNow && rpOn(); return got ? `<li${now ? ' class="ic-now"' : ""}><button type="button" data-icon="${id}" aria-pressed="${ic.pick === id}"><img src="${icPic(x, true, icTab)}" alt="" loading="lazy" width="84" height="84">${esc(x.name)}<small>${now ? "On now" : icDate(got)}</small></button></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`; };
+    $("ic-all").innerHTML = GROUPS.map(([g, title]) => { const list = ICONS.filter(x => x.in === g); if (g !== "earned") list.reverse(); return `<h3>${title}</h3><ul>${list.map(tile).join("")}</ul>`; }).join("");
   }
   function unlockIcons() {
     if (!d || !d.presence) return false;
-    for (const x of ICONS) { if (!ic.found[x.id]) ic.found[x.id] = Date.now(); if (!ic.shiny[x.id]) ic.shiny[x.id] = Date.now(); }
+    for (const x of ICONS) for (const k of ["found", "shiny", "super"]) if (!ic[k][x.id]) ic[k][x.id] = Date.now();
     icKeep(); setTimeout(openIcons, 50); return true;
   }
   function choose(id) { const top = $("icons").scrollTop; ic.pick = ic.pick === id ? "" : id; icKeep(); presence(); drawIcons(); $("icons").scrollTop = top; const b = id && $("icons").querySelector(`[data-icon="${id}"]`); if (b) b.focus({ preventScroll: true }); }
   function openIcons() {
-    $("ic-off").innerHTML = ICONS.filter(x => x.holiday).reverse().map(x => `<label class="tick"><input type="checkbox" value="${x.id}"${ic.off.includes(x.id) ? "" : " checked"}>${esc(x.name)}</label>`).join("");
+    $("ic-off").innerHTML = HOLIDAYS.slice().reverse().map(x => `<label class="tick"><input type="checkbox" value="${x.id}"${ic.off.includes(x.id) ? "" : " checked"}>${esc(x.name)}</label>`).join("");
     drawIcons(); if (!$("icons").open) $("icons").showModal(); $("icons").scrollTop = 0; $("ic-h").focus({ preventScroll: true });
   }
+  $("ic-tabs").addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (!b) return; icTab = b.dataset.kind; drawIcons(); $("ic-tabs").querySelector(`[data-kind="${icTab}"]`).focus(); });
   function rpNow() {
     const pic = pickIcon();
     const [what, more] = doing(), all = S.title && nums.title === S.title ? picked().filter(k => nums.got[k] > 0).map(k => NUMS[k].say(nums.got[k].toLocaleString("en-US"))) : [];
     const extra = [gameName(), all[Math.floor(Date.now() / 30000) % (all.length || 1)]].filter(Boolean); // all of them at once gets cut off, so they take turns
-    return { id: RP_ID, details: extra.length && more ? what + ", " + more.toLowerCase() : what, state: extra.length ? extra.join(" · ") : more, ...(rpStart && { start: rpStart }), image: SITE_ + icPic(pic.x, false, pic.shiny, !ic.still), imageText: pic.name === "Classic" ? "PlayFab Manager" : pic.name, ...(ic.badge && { small: SITE_ + "icons/badge-" + ic.badge + ".png", smallText: BADGES[ic.badge] }), link: SITE_, buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] };
+    return { id: RP_ID, details: extra.length && more ? what + ", " + more.toLowerCase() : what, state: extra.length ? extra.join(" · ") : more, ...(rpStart && { start: rpStart }), image: SITE_ + icPic(pic.x, false, pic.kind, !ic.still), imageText: pic.name === "Classic" ? "PlayFab Manager" : pic.name, ...(ic.badge && { small: SITE_ + "icons/badge-" + ic.badge + ".png", smallText: BADGES[ic.badge] }), link: SITE_, buttons: [{ label: "Open website", url: "https://drpepperfr.github.io/playfabmanager/" }, { label: "Join Discord", url: $("discord-join").href }] };
   }
   function drawPreview(p) {
     const put_ = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; }, s = rpStart ? Math.max(0, Math.floor((Date.now() - rpStart) / 1000)) : 0, two = n => String(n).padStart(2, "0");
@@ -7187,7 +7544,7 @@ if (window.pfmDesktop) Desk = (() => {
     });
     $("rp-setup").onclick = () => countPlayers(true);
     for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) window.addEventListener(e, touched, { passive: true, capture: true });
-    $("icons").addEventListener("click", e => { const b = e.target.closest("[data-icon]"); if (b) choose(b.dataset.icon); }); $("ic-auto").onclick = () => choose("");
+    $("icons").addEventListener("click", e => { const b = e.target.closest("[data-icon]"); if (b) choose(b.dataset.icon); }); if (d.appIcon) { $("ic-app-wrap").classList.remove("hidden"); $("ic-app").checked = ic.app; $("ic-app").onchange = () => { ic.app = $("ic-app").checked; icKeep(); presence(); }; } $("ic-auto").onclick = () => choose("");
     $("ic-move").checked = !ic.still; $("ic-move").onchange = () => { ic.still = !$("ic-move").checked; icKeep(); presence(); };
     if (d.version.split(".").map(Number).reduce((a, n) => a * 1000 + n, 0) >= 1004000) $("ic-badge-wrap").classList.remove("hidden"); // older versions can't send it
     const badge = () => { $("rp-v-small").classList.toggle("hidden", !ic.badge); if (ic.badge) $("rp-v-small").src = "icons/badge-" + ic.badge + ".png"; }; $("ic-badge").value = ic.badge; badge(); $("ic-badge").onchange = () => { ic.badge = $("ic-badge").value; icKeep(); badge(); presence(); };
@@ -7347,6 +7704,7 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
     if (what === "mini") openMini();
     if (what === "talk") Voice.listen();
     if (what.startsWith("clip:")) copied(what.slice(5));
+    if (what.startsWith("open:")) openPid(what.slice(5));
     if (what.startsWith("discord:")) drawRp(what.slice(8));
     if (what.startsWith("live:")) wentLive(what.slice(5));
     if (what.startsWith("update:")) $("dk-update-note").textContent = "Downloading, " + what.slice(7) + "%";
@@ -7356,7 +7714,8 @@ h1{margin:16px 0 4px;font-size:14px;font-weight:500}p{margin:6px 0;color:#c9bfe2
   d.get().then(draw); key(); Voice.changed = mic => { if ("clip" in prefs) set({ mic }); };
   return { unlockIcons,
     key, appeals, draw: drawMini,
-    count(n) { count = n; send(); },
+    count(n, r = 0) { count = n; reports = r; send(); }, link: d.shortcut ? link : null, note,
+    reports: list => note(list.length > 1 ? list.length + " new reports" : "New report", list.length > 1 || screenPrefs.on ? "Open the app to read them." : clip(list[0].name || "A player", 40) + ": " + clip(list[0].text, 90), "reports"),
     bar(b, stream) { bulk = b; send(); const c = b ? "#991b1b" : stream ? "#a16207" : Theme.tint("#4c1d95"); if (c !== color) { color = c; d.bar(c); } }
   };
 })();

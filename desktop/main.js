@@ -7,7 +7,7 @@ const SITE = (!app.isPackaged && process.env.PFM_SITE) || "https://drpepperfr.gi
 const ICON = path.join(__dirname, "icon.png"), OFFLINE = path.join(__dirname, "offline.html");
 const RELEASES = (!app.isPackaged && process.env.PFM_RELEASES) || "https://api.github.com/repos/DrPepperFr/playfabmanager/releases/latest", SETUP = "PlayFab-Manager-Setup.exe";
 const GO = ["appeals", "find player", "bulk actions"];
-let win = null, mini = null, second = null, snip = null, snipKey = "", micKey = "", live = "", updating = false, tray = null, quitting = false, panicKey = "", status = { count: 0, bulk: false };
+let win = null, mini = null, second = null, snip = null, snipKey = "", micKey = "", live = "", updating = false, tray = null, quitting = false, panicKey = "", status = { count: 0, reports: 0, bulk: false };
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -161,9 +161,38 @@ else {
     fs.unlink(f, () => fs.rmdir(path.dirname(f), () => {})); delete settings.lastSetup; saveSettings();
   }
 
+  const waiting = () => [[status.count, "appeal"], [status.reports, "report"]].filter(([n]) => n).map(([n, w]) => n + " " + w + (n === 1 ? "" : "s")).join(" and ");
+
+  // ---- The app's own icon, one of the site's icons. A copy is kept so it's there right away next time. The desktop and
+  // Start menu shortcuts keep the normal one.
+  const MINE = path.join(app.getPath("userData"), "icon-now.png");
+  let iconName = settings.icon || "";
+  const iconNow = () => { if (settings.icon) { const i = nativeImage.createFromPath(MINE); if (!i.isEmpty()) return i; } return nativeImage.createFromPath(ICON); };
+  function useIcon() { const i = iconNow(); try { if (win) win.setIcon(i.resize({ width: 256, height: 256 })); if (tray) tray.setImage(i.resize({ width: 32, height: 32 })); } catch {} }
+  async function setIcon(name) {
+    if (name === iconName) return; iconName = name;
+    if (!name) { settings.icon = ""; saveSettings(); useIcon(); fs.unlink(MINE, () => {}); return; }
+    try {
+      const r = await net.fetch(new URL("icons/" + name + ".png", SITE).href); if (!r.ok) throw new Error(); const b = Buffer.from(await r.arrayBuffer());
+      if (iconName !== name) return; if (b.length > 1e6 || nativeImage.createFromBuffer(b).isEmpty()) throw new Error();
+      fs.writeFileSync(MINE, b); settings.icon = name; saveSettings(); useIcon();
+    } catch { if (iconName === name) iconName = settings.icon || ""; }
+  }
+
+  // ---- A desktop shortcut that opens one player. Only the player ID goes in it.
+  function shortcut(pid, name) {
+    const clean = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "").replace(/\s+/g, " ").replace(/[. ]+$/, "").trim().slice(0, 50) || "Player " + pid.slice(-4);
+    let file = path.join(app.getPath("desktop"), clean + ".lnk"); if (/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(clean)) file = path.join(app.getPath("desktop"), "Player " + clean + ".lnk");
+    if (process.platform !== "win32") return app.isPackaged ? { error: "This only works on Windows." } : { ok: true, file, args: "--open=" + pid };
+    try {
+      for (let n = 2; fs.existsSync(file) && n < 20; n++) { try { if (shell.readShortcutLink(file).args === "--open=" + pid) break; } catch {} file = path.join(app.getPath("desktop"), clean + " " + n + ".lnk"); } // never write over something else
+      return shell.writeShortcutLink(file, "create", { target: process.execPath, args: "--open=" + pid, description: "Open " + clean + " in PlayFab Manager", icon: process.execPath, iconIndex: 0 }) ? { ok: true } : { error: "Windows didn't allow it." };
+    } catch { return { error: "Windows didn't allow it." }; }
+  }
+
   function drawTray() {
     if (!tray) return;
-    tray.setToolTip("PlayFab Manager" + (status.count ? ", " + status.count + (status.count === 1 ? " appeal" : " appeals") + " waiting" : ""));
+    tray.setToolTip("PlayFab Manager" + (waiting() ? ", " + waiting() + " waiting" : ""));
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: "Open PlayFab Manager", click: show },
       { label: "Mini window", click: () => tell("mini") },
@@ -192,16 +221,16 @@ else {
   function createWindow(hidden) {
     const b = onScreen(settings.win) ? settings.win : { width: 1320, height: 860 };
     win = new BrowserWindow({
-      ...b, minWidth: 380, minHeight: 480, show: false, backgroundColor: "#07040f", icon: ICON, title: "PlayFab Manager",
+      ...b, minWidth: 380, minHeight: 480, show: false, backgroundColor: "#07040f", icon: iconNow(), title: "PlayFab Manager",
       titleBarStyle: "hidden", titleBarOverlay: { color: "#4c1d95", symbolColor: "#ffffff", height: 40 },
       webPreferences: {
         preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
-        backgroundThrottling: false, // appeals still get checked while it's in the tray
+        v8CacheOptions: "bypassHeatCheck", backgroundThrottling: false, // appeals still get checked while it's in the tray
         additionalArguments: ["--pfm-version=" + app.getVersion(), ...(hidden ? ["--pfm-hidden"] : [])]
       }
     });
     guard(win); remember(win, "win");
-    if (!hidden) win.once("ready-to-show", show);
+    if (!hidden) show(); // right away in the app's own dark colour, instead of waiting for the page
     win.webContents.setWindowOpenHandler(({ url, frameName }) => {
       if (frameName === "pfm-second" && isSite(url) && isSite(win.webContents.getURL())) { // the same site, but without any of this program's extras
         const spot = onScreen(settings.second) ? settings.second : { width: 640, height: 880 };
@@ -271,11 +300,14 @@ else {
   });
   ipcMain.on("pfm:status", (e, s) => {
     if (!fromSite(e) || !s) return;
-    status = { count: Math.max(0, Math.min(9999, Number(s.count) || 0)), bulk: s.bulk === true };
+    status = { count: Math.max(0, Math.min(9999, Number(s.count) || 0)), reports: Math.max(0, Math.min(9999, Number(s.reports) || 0)), bulk: s.bulk === true };
     drawTray();
-    if (process.platform === "win32") win.setOverlayIcon(typeof s.badge === "string" && s.badge.startsWith("data:image/png;base64,") && s.badge.length < 20000 ? nativeImage.createFromDataURL(s.badge) : null, status.count ? status.count + " appeals waiting" : "");
+    if (process.platform === "win32") win.setOverlayIcon(typeof s.badge === "string" && s.badge.startsWith("data:image/png;base64,") && s.badge.length < 20000 ? nativeImage.createFromDataURL(s.badge) : null, waiting() ? waiting() + " waiting" : "");
   });
   ipcMain.on("pfm:bar", (e, color) => { if (fromSite(e) && /^#[0-9a-f]{6}$/i.test(color)) try { win.setTitleBarOverlay({ color, symbolColor: "#ffffff", height: 40 }); } catch {} });
+  ipcMain.on("pfm:progress", (e, p) => { if (fromSite(e) && Number.isFinite(p)) win.setProgressBar(p < 0 ? -1 : Math.min(1, Math.max(.02, p))); });
+  ipcMain.on("pfm:icon", (e, name) => { if (fromSite(e) && typeof name === "string" && /^[a-z0-9-]{0,40}$/.test(name)) setIcon(name); });
+  ipcMain.handle("pfm:shortcut", (e, pid, name) => fromSite(e) && /^[0-9A-F]{14,16}$/.test(pid) ? shortcut(pid, name) : null);
   ipcMain.on("pfm:show", e => { if (fromSite(e)) show(); });
 
   ipcMain.on("pfm:snip", e => { if (fromSite(e)) setTimeout(startSnip, 250); });
@@ -285,7 +317,8 @@ else {
 
   // ---- Start
   const wants = argv => GO.find(g => argv.includes("--go=" + g.replace(" ", "-")));
-  app.on("second-instance", (_, argv) => { const g = wants(argv); show(); if (g) tell("go:" + g); });
+  const player = argv => (argv.map(a => /^--open=([0-9A-F]{14,16})$/.exec(a)).find(Boolean) || [])[1];
+  app.on("second-instance", (_, argv) => { const g = wants(argv), p = player(argv); show(); if (g) tell("go:" + g); if (p) tell("open:" + p); });
   app.on("before-quit", () => { quitting = true; });
   app.on("window-all-closed", () => app.quit());
   app.whenReady().then(() => {
@@ -294,11 +327,11 @@ else {
     const sound = (what, types) => what === "media" && settings.mic && Array.isArray(types) && types.length === 1 && types[0] === "audio"; // the microphone, never a camera, and only with mic commands on
     session.defaultSession.setPermissionRequestHandler((wc, what, done, d) => done(allowed(wc, what, d.requestingUrl) || (win && wc === win.webContents && isSite(d.requestingUrl || wc.getURL()) && sound(what, d.mediaTypes))));
     session.defaultSession.setPermissionCheckHandler((wc, what, origin, d) => origin.replace(/\/$/, "") === new URL(SITE).origin && (["notifications", "clipboard-sanitized-write", "fullscreen", "persistent-storage"].includes(what) || sound(what, d && d.mediaType ? [d.mediaType] : [])));
-    tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 32, height: 32 }));
+    tray = new Tray(iconNow().resize({ width: 32, height: 32 }));
     tray.on("click", show); drawTray();
     if (process.platform === "win32") app.setUserTasks(GO.map(g => ({ program: process.execPath, arguments: "--go=" + g.replace(" ", "-"), iconPath: process.execPath, iconIndex: 0, title: g[0].toUpperCase() + g.slice(1), description: "Open " + g })));
     createWindow(process.argv.includes("--hidden"));
     setSnipKey(); setMicKey(); watchCopies(); tidy(); look(); setInterval(look, 8000);
-    const g = wants(process.argv); if (g) win.webContents.once("did-finish-load", () => tell("go:" + g));
+    const g = wants(process.argv), p = player(process.argv); if (g || p) win.webContents.once("did-finish-load", () => { if (g) tell("go:" + g); if (p) tell("open:" + p); });
   });
 }

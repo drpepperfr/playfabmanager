@@ -46,6 +46,7 @@ a{color:var(--accent)}
 .bad-note{margin:12px 0 0}
 #code{height:120px;margin-top:4px;font-size:13px}
 [hidden]{display:none!important}
+#pic-list{display:flex;flex-wrap:wrap;gap:12px}#pic-list:not(:empty){margin-bottom:12px}#pic-list div{width:130px}#pic-list img{display:block;width:130px;height:96px;object-fit:cover;border-radius:9px}#pic-list button{margin-top:6px;width:100%}#pic-note:empty{display:none}
 </style>
 </head>
 <body>
@@ -67,6 +68,10 @@ a{color:var(--accent)}
     <label for="message">Why should the ban be lifted?</label>
     <textarea id="message" rows="7" maxlength="900"></textarea>
     <p class="small">Up to 900 characters. Don't include passwords or personal details like your address.</p>
+    <p style="margin:18px 0 8px">Pictures (optional)</p>
+    <div id="pic-list"></div>
+    <button type="button" id="pic-add" class="ghost" style="margin-top:0">Add a picture</button><input type="file" id="pic-file" accept="image/*" multiple hidden aria-label="Pictures">
+    <p class="small" id="pic-note" role="status"></p>
     <button id="send">Send my appeal</button>
   </form>
   <div id="paused" hidden>
@@ -185,6 +190,47 @@ function post(url, event) {
     ws.onmessage = m => { let d; try { d = JSON.parse(m.data); } catch { return; } if (d[0] === "OK" && d[1] === event.id) finish(d[2] === true); };
   });
 }
+// ---- Pictures. Each one is made smaller here (which also drops where and when it was taken), locked with its own secret,
+// and sent in pieces small enough for the relays. The secret only travels inside the locked appeal or report.
+const PIC_MAX = 3, PIECE = 23000; let pics = [], picBusy = 0;
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), c = document.createElement("canvas"), x = c.getContext("2d");
+  for (const [side, q] of [[1280, .7], [1280, .5], [1024, .5], [860, .42], [700, .35], [520, .3]]) {
+    const k = Math.min(1, side / Math.max(bmp.width, bmp.height)); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k)); x.drawImage(bmp, 0, 0, c.width, c.height);
+    let b = await new Promise(r => c.toBlob(r, "image/webp", q)); if (!b || b.type !== "image/webp") b = await new Promise(r => c.toBlob(r, "image/jpeg", q)); // Safari can't write webp
+    if (b && b.size <= PIECE * 4) return b;
+  }
+  throw new Error("too big");
+}
+function drawPics() {
+  $("pic-list").replaceChildren(...pics.map((p, i) => { const d = document.createElement("div"), im = document.createElement("img"), b = document.createElement("button"); im.src = p.url; im.alt = "Picture " + (i + 1); b.type = "button"; b.className = "ghost"; b.textContent = "Remove"; b.onclick = () => { URL.revokeObjectURL(p.url); pics.splice(i, 1); drawPics(); }; d.append(im, b); return d; }));
+  $("pic-add").hidden = pics.length >= PIC_MAX; $("pic-add").textContent = pics.length ? "Add another picture" : "Add a picture";
+}
+async function takePics(files) {
+  $("pic-note").textContent = "";
+  for (const f of files) {
+    if (pics.length >= PIC_MAX) { $("pic-note").textContent = "You can add up to " + PIC_MAX + " pictures."; break; }
+    try { const blob = await shrink(f); if (pics.length < PIC_MAX) pics.push({ blob, url: URL.createObjectURL(blob) }); } catch { $("pic-note").textContent = "That picture couldn't be opened. Try a PNG or JPG."; }
+  }
+  drawPics();
+}
+$("pic-add").onclick = () => $("pic-file").click();
+$("pic-file").onchange = () => { const f = [...$("pic-file").files]; $("pic-file").value = ""; takePics(f); };
+document.addEventListener("paste", e => { const f = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith("image/")); if (f.length && !$("form").hidden) { e.preventDefault(); takePics(f); } });
+async function sendPic(p) { // [secret, how many pieces], or null when it didn't get there
+  if (p.sent) return p.sent;
+  const id = b64(crypto.getRandomValues(new Uint8Array(16))), all = new Uint8Array(await p.blob.arrayBuffer()), parts = Math.ceil(all.length / PIECE), base = await crypto.subtle.importKey("raw", unb64(id), "HKDF", false, ["deriveKey"]);
+  const aes = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8("pfm pic v1") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  for (let i = 0; i < parts; i++) {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), text = "i1." + b64(await new Blob([iv, await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aes, all.slice(i * PIECE, (i + 1) * PIECE))]).arrayBuffer());
+    const event = await signedEvent(text, [["p", toHex(await sha(utf8("pfm pic " + id + " " + i)))], ["expiration", String(Math.floor(Date.now() / 1000) + 30 * 86400)]]);
+    if (!(await Promise.all(RELAYS.map(u => post(u, event)))).includes(true)) return null;
+  }
+  return p.sent = [id, parts];
+}
+async function sendPics(say) { // null when one of them couldn't be sent
+  const out = []; for (let i = 0; i < pics.length; i++) { say(pics.length > 1 ? "Sending picture " + (i + 1) + " of " + pics.length + "…" : "Sending your picture…"); const s = await sendPic(pics[i]).catch(() => null); if (!s) return null; out.push(s); } return out;
+}
 // true: at least one relay has it. false: none do, so use the link. "long": too big.
 async function sendAppeal(data) {
   if (!key || !tag || !window.crypto || !crypto.subtle) return false;
@@ -261,6 +307,10 @@ $("form").addEventListener("submit", async e => {
   if (paused) { sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal"; return showForm(); }
   const later = await coolUntil();
   if (later) { sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal"; return problem("Your last appeal was denied. You can send another one on " + new Date(later).toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" }) + "."); }
+  const sentPics = await sendPics(t => { $("send").textContent = t; });
+  if (!sentPics) { sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal"; return problem("Your picture couldn't be sent. Try again, or remove it and send your appeal without it."); }
+  if (sentPics.length) data.push(sentPics);
+  $("send").textContent = "Sending…";
   const sent = await sendAppeal(data);
   sending = false; $("send").disabled = false; $("send").textContent = "Send my appeal";
   if (sent === "long" || (!sent && link.length > MAX_LINK)) return problem("Your message is too long to send. Please shorten it a bit.", "message");

@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld("pfmDesktop", {
   snip: () => ipcRenderer.send("pfm:snip"),
   onSnip: fn => ipcRenderer.on("pfm:snip", (_, pics) => fn(pics)),
   presence: p => ipcRenderer.send("pfm:presence", p),
+  progress: p => ipcRenderer.send("pfm:progress", p),
+  appIcon: name => ipcRenderer.send("pfm:icon", name),
+  shortcut: (pid, name) => ipcRenderer.invoke("pfm:shortcut", pid, name),
   updateCheck: () => ipcRenderer.invoke("pfm:update-check"),
   update: () => ipcRenderer.invoke("pfm:update")
 });
