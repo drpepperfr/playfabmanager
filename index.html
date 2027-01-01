@@ -319,7 +319,7 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 #clip-list:empty{display:none}#clip-list{margin-top:12px}#clip-list small{display:block;color:var(--mute);font-size:13px}#clip-view{width:min(960px,calc(100vw - 24px));margin:auto;padding:16px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}#clip-view video{display:block;width:100%;max-height:70vh;border-radius:8px;background:#000}#clip-view::backdrop{background:rgba(4,2,10,.8)}
 #vo-pop{position:fixed;inset:auto 0 9vh;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);padding:14px 22px;border:1px solid var(--accent);border-radius:14px;background:var(--panel-2);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.5)}#vo-pop i{display:inline-block;width:11px;height:11px;margin-right:12px;border-radius:50%;background:var(--danger)}
 @media(prefers-reduced-motion:no-preference){#vo-pop i{animation:vo-beat 1s ease-in-out infinite alternate}}@keyframes vo-beat{to{transform:scale(.55);opacity:.5}}.vo-list{margin:0;padding-left:20px;line-height:1.7}#cmd-mic{margin-top:10px}#cmd-mic.hidden{display:none}
-.second :is(.hero,#start,#find,#bulk,#player,#reports,#names,#activity,#history,#leaderboard,#stats,#about,nav.menu,.wrap>.note:not(#second-note),#ban-page,#all-appeals>.split,.top){display:none!important}.second .shell{padding:0 14px}.second .wrap{padding:14px 0 30px}.second #second-note{font-size:17px}
+.second :is(.hero,#settings,#no-player,#start,#find,#bulk,#player,#reports,#names,#activity,#history,#leaderboard,#stats,#about,nav.menu,.wrap>.note:not(#second-note),#ban-page,#all-appeals>.split,.top){display:none!important}.second .shell{padding:0 14px}.second .wrap{padding:14px 0 30px}.second #second-note{font-size:17px}
 #ic-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}#ic-all h3{margin:22px 0 0}#ic-all ul{margin-top:12px}#fo-tabs button,#ic-tabs button{padding:7px 13px}
 .small-dlg{width:min(440px,calc(100vw - 24px));max-height:92vh;overflow:auto;margin:auto;padding:22px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink)}.small-dlg::backdrop,#game::backdrop,#swipe::backdrop{background:rgba(4,2,10,.8)}.small-dlg h2{margin:0 0 12px;font-size:20px}#fo-pick-list{margin-bottom:14px}#mc-img{display:block;width:100%;max-height:70vh;object-fit:contain}#mc-note:empty,#an-note:empty{display:none}
 .sent-pics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.sent-pics img{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--line)}
@@ -332,6 +332,19 @@ button .new-tag{margin-left:8px;padding:2px 7px;font-size:12px}button .new-tag::
 #news-video{display:block;width:100%;aspect-ratio:16/9;margin:14px 0 16px;border-radius:12px;background:#07040f;cursor:pointer}#news-video.hidden{display:none}
 #demo-bar{display:none}.demo #demo-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:10px 0 20px;padding:12px 14px 12px 18px;border:1px solid var(--accent);border-radius:12px;background:var(--panel-2)}#demo-bar p{margin:0}
 .demo :is(#demo-try,#stats,#desk,[data-go="stats"],#get-exe,#remember-wrap,#devices){display:none!important}#demo-try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}#demo-try p{margin:0}
+.pg-off{display:none!important}.pg-say{margin:-6px 0 16px}.paged .wrap>section{margin-top:18px}.paged.is-live .wrap>.top{padding-top:10px}
+body:not(.paged) :is(#pl-tabs){display:none}[data-sub]>.split:first-child,[data-sub]>.danger-zone:first-child{margin-top:0!important}
+#menu-now{display:none}@media(min-width:1241px){.menu{gap:12px}.menu-list button{padding:0 8px;font-size:13.5px}.live-card>span{display:none}}
+@media(min-width:941px) and (max-width:1240px){.menu{flex-wrap:wrap;gap:8px 14px}.menu-list{order:9;flex:1 0 100%;justify-content:space-between}.menu-list button{padding:0 7px;font-size:13.5px}.menu .live-card{order:-1;margin:0 auto 0 0}}
+@media(max-width:940px){#menu-now{display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:52px;padding:0 16px;font-size:16px;text-align:left}#menu-now .iko{width:18px;height:18px;margin:0 0 0 auto;transition:transform .15s}#menu-now[aria-expanded="true"] .iko{transform:rotate(180deg)}#menu-now.new::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.menu .menu-list{display:none;position:absolute;top:calc(100% - 4px);left:0;right:0;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.6);background:#161027}.menu .menu-list.open{display:grid}.menu-list .menu-mark{display:none}.menu .menu-list button{height:48px;line-height:48px;padding:0 14px;text-align:left;font-size:15px;border:1px solid var(--line)}.menu .menu-list button[aria-current="true"]{background:#2f1d5c}}
+.sub-tabs{display:flex;gap:6px;margin:20px 0 18px;padding:5px;width:max-content;max-width:100%;box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}.wrap .sub-tabs button{flex:none;padding:10px 20px;border:0;background:none;color:var(--mute);filter:none}.wrap .sub-tabs button[aria-pressed="true"]{background:#2f1d5c;color:var(--ink)}.sub-tabs .dot{display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--danger)}.sub-tabs .dot.hidden{display:none}
+#float{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;align-items:flex-end}#float button{min-width:60px;height:60px;padding:0 14px;border:1px solid #4b3a78;border-radius:16px;background:#1d1433;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:manipulation;user-select:none}#float button.hidden{display:none}#float button:disabled{opacity:.35}#float .iko{width:30px;height:30px;margin:0;vertical-align:middle}#fl-top{height:46px!important}.second #float{display:none}
+.zoom-w{position:relative;display:inline-block;max-width:100%}.zoom-w>img{vertical-align:top}#yr-card .zoom-w,.small-dlg>.zoom-w{display:block}.zoom-w:has(>img.hidden) .zoom-b{display:none}#ic-all li{position:relative}
+.zoom-b.zoom-b{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(13,7,30,.82);color:#fff}.zoom-b .iko{width:20px;height:20px;margin:0}#note-pics .zoom-b,#ic-all .zoom-b{width:32px;height:32px;right:5px;bottom:5px;border-radius:9px;overflow:visible}#ic-all .zoom-b{top:5px;bottom:auto}.zoom-s .zoom-b{width:26px;height:26px;right:-9px;bottom:-9px;border-radius:8px}.zoom-s .zoom-b .iko{width:14px;height:14px}.streamer :is(#note-pics,#who,#pic-view,#case-file) .zoom-b{display:none}
+#zoom{width:min(1200px,calc(100vw - 20px));max-width:none;max-height:none;margin:auto;padding:14px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink)}#zoom::backdrop{background:rgba(4,2,10,.86)}#zm-stage{display:grid;place-items:center;height:min(74vh,900px);overflow:hidden;border-radius:10px;background:#07040f;touch-action:none}#zm-stage.big{cursor:grab}#zm-stage.big:active{cursor:grabbing}#zm-img{min-width:min(320px,70vw);max-width:100%;max-height:min(74vh,900px);object-fit:contain;user-select:none}#zoom .actions{justify-content:center;align-items:center}#zm-size{min-width:54px;text-align:center}#zm-in,#zm-out{width:54px;padding-inline:0;font-size:22px}
+@media(hover:hover){button:hover:not(:disabled,.menu-list button,#panic button){box-shadow:0 0 0 2px rgba(190,150,255,.75),0 0 22px rgba(160,110,255,.55)}.wrap button.danger:hover:not(:disabled){box-shadow:0 0 0 2px rgba(255,140,150,.7),0 0 22px rgba(255,90,110,.45)}.menu-list button:hover:not(:disabled){background:rgba(160,110,255,.22);box-shadow:inset 0 0 0 1px rgba(190,150,255,.6)}}
+@media(prefers-reduced-motion:no-preference){button{transition:box-shadow .12s,background-color .12s,border-color .12s,filter .12s}}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -492,8 +505,20 @@ if (/[?&]win=appeals(&|$)/.test(location.search) && window.opener) document.docu
 </script>
 <script type="application/json" id="updates">
 {
- "build": 2026123102,
+ "build": 2027010101,
  "updates": [
+  {
+   "id": 25,
+   "date": "2027-01-01",
+   "title": "Everything has its own page",
+   "items": [
+    "Each button at the top opens its own page now, so there's no more long scroll. Look someone up and their page opens.",
+    "Players are split into Info, Bans, Items and Wipe. A red dot means they're banned.",
+    "New Settings page for colors, sounds, devices, backups, mic commands and your Discord webhook.",
+    "Zoom in on any picture, and jump to the top with one press. There are big scroll arrows too, in Settings.",
+    "Liked the long page better? You can turn it back on in Settings."
+   ]
+  },
   {
    "id": 24,
    "date": "2026-12-31",
@@ -795,19 +820,20 @@ var Intro = (function () {
   <button type="button" id="tb-panic" title="Cover the screen"></button>
 </header>
 <nav class="menu" aria-label="Sections">
+  <button type="button" id="menu-now" class="ghost" aria-expanded="false" aria-controls="menu-list"><span id="menu-name">Connect</span><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
   <div class="menu-list" id="menu-list">
     <span class="menu-mark" aria-hidden="true"></span>
     <button type="button" data-go="start">Connect</button>
     <button type="button" data-go="find">Find player</button>
-    <button type="button" data-go="bulk">Bulk actions</button>
     <button type="button" data-go="player">Player</button>
+    <button type="button" data-go="bulk">Bulk actions</button>
     <button type="button" data-go="names">Names</button>
     <button type="button" data-go="all-appeals">Appeals<span id="appeal-badge" class="badge-n hidden"></span></button>
     <button type="button" data-go="reports">Reports<span id="report-badge" class="badge-n hidden"></span></button>
-    <button type="button" data-go="activity">Activity</button>
-    <button type="button" data-go="history">History</button>
     <button type="button" data-go="leaderboard">Mod team</button>
-    <button type="button" data-go="stats">Site stats</button>
+    <button type="button" data-go="history">History</button>
+    <button type="button" data-go="activity">Activity</button>
+    <button type="button" data-go="settings">Settings</button>
   </div>
   <button type="button" id="cmd-open" class="ghost" aria-label="Command bar" title="Command bar (Ctrl K)"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M12.500 17H19"/></svg></button>
   <button type="button" id="stream-toggle" class="ghost" aria-pressed="false" aria-label="Streamer mode" title="Streamer mode"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.600"/><path class="str-on" d="M4 20 20 4"/></svg></button>
@@ -868,6 +894,11 @@ var Intro = (function () {
   <div id="ic-off"></div>
   <div class="actions"><button type="button" id="ic-close">Close</button></div>
 </dialog>
+<dialog id="zoom" aria-label="Picture">
+  <div id="zm-stage"><img id="zm-img" alt="" draggable="false"></div>
+  <div class="actions"><button type="button" id="zm-out" class="ghost" aria-label="Zoom out">−</button><span id="zm-size" role="status"></span><button type="button" id="zm-in" class="ghost" aria-label="Zoom in">+</button><button type="button" id="zm-fit" class="ghost">Fit</button><button type="button" id="zm-close">Close</button></div>
+</dialog>
+<div id="float"><button type="button" id="fl-top" class="hidden">Top</button><button type="button" id="fl-up" class="hidden" aria-label="Scroll up"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" id="fl-down" class="hidden" aria-label="Scroll down"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
 <dialog id="pic-view" aria-label="Picture from notes">
   <img id="pic-big" alt="Picture from this player's notes">
   <p class="note" id="pic-info"></p>
@@ -929,106 +960,12 @@ var Intro = (function () {
       <div id="profiles" class="actions" style="margin-top:10px"></div>
       <p class="note">Stored only in this browser's local storage, in plain text, never in the repo or anywhere online. Anyone else who uses this browser profile can see and use them, so don't tick "remember" on a shared or public computer. Use "Forget" to remove one.</p>
     </div>
-    <div class="card" id="screen" style="margin:18px 0 0">
-      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h2>Streaming and effects</h2></div>
-      <p style="margin:0 0 8px">Color</p><div id="looks" role="radiogroup" aria-label="Color"></div>
-      <label class="tick" style="margin-top:16px"><input type="checkbox" id="st-on">Streamer mode: hide IDs, emails, links and your title ID</label>
-      <label class="tick"><input type="checkbox" id="st-names">Hide player names too</label>
-      <p style="margin:16px 0 0">Panic key: <strong id="pk-name" style="font-weight:500"></strong>. It covers the whole page until you press it again.</p>
-      <div class="actions"><button type="button" id="pk-change" class="ghost">Change key</button><button type="button" id="pk-try" class="ghost">Cover now</button></div>
-      <p class="note" id="pk-note" role="status"></p>
-      <label for="fx-ban" style="margin-top:14px">When you ban someone</label>
-      <div class="row" style="grid-template-columns:minmax(0,240px) auto;justify-content:start"><select id="fx-ban"><option value="hammer">Hammer slam</option><option value="crack">Screen crack</option><option value="stamp">Stamp</option><option value="off">No animation</option></select><button type="button" id="fx-try" class="ghost">Preview</button></div>
-      <label class="tick" style="margin-top:16px"><input type="checkbox" id="party-on">Confetti when I clear my last appeal</label>
-      <label class="tick"><input type="checkbox" id="intro-on">Play the 3D logo the first time the app opens each day</label>
-      <div class="actions"><button type="button" id="intro-try" class="ghost">Preview logo</button></div>
-    </div>
-    <div class="card hidden" id="desk" style="margin:18px 0 0">
-      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><h2>Windows app</h2></div>
-      <label class="tick" style="margin-top:0"><input type="checkbox" id="dk-keep">Keep running by the clock when I close the window</label>
-      <label class="tick"><input type="checkbox" id="dk-pop">Pop up when a new appeal comes in</label>
-      <label class="tick hidden" id="dk-clip-wrap"><input type="checkbox" id="dk-clip">Pop up who it is when I copy a player ID in another program</label>
-      <label class="tick"><input type="checkbox" id="dk-panic">Panic key works in games and other programs</label>
-      <p class="note" id="dk-panic-note" style="margin:6px 0 0"></p>
-      <label class="tick"><input type="checkbox" id="dk-login">Start with my PC</label>
-      <div class="actions"><button type="button" id="dk-mini" class="ghost">Open mini window</button><button type="button" id="dk-test" class="ghost">Test a pop-up</button></div>
-      <div id="dk-more" class="hidden">
-        <label class="tick" style="margin-top:20px"><input type="checkbox" id="dk-watch">Turn on streamer mode when I'm recording or streaming</label>
-        <div id="dk-programs" style="padding-left:27px"><div style="display:flex;flex-wrap:wrap;gap:0 20px"><label class="tick"><input type="checkbox" id="dk-obs">OBS</label><label class="tick"><input type="checkbox" id="dk-slobs">Streamlabs</label><label class="tick"><input type="checkbox" id="dk-medal">Medal</label></div><label for="dk-others" style="margin-top:12px">Other programs</label><input id="dk-others" autocomplete="off" spellcheck="false" placeholder="e.g. XSplit.Core.exe" style="max-width:380px"><p class="note" style="margin-top:6px">Medal is often open all the time, so only tick it if you want that.</p></div>
-        <label class="tick"><input type="checkbox" id="dk-snip">Snip a player's name with <span id="dk-snip-name" class="mono"></span></label>
-        <p class="note" id="dk-snip-note" role="status" style="margin:6px 0 0"></p>
-        <div class="actions"><button type="button" id="dk-snip-key" class="ghost">Change key</button><button type="button" id="dk-snip-go" class="ghost">Snip now</button></div>
-        <div id="dk-rp-wrap" class="hidden"><label class="tick"><input type="checkbox" id="dk-rp">Show what I'm doing on my Discord profile</label>
-        <p class="note" id="dk-rp-note" role="status" style="margin:6px 0 0"></p>
-          <div id="rp-opts" style="padding-left:27px">
-            <label for="rp-game" style="margin-top:12px">Your game's name</label><input id="rp-game" maxlength="50" autocomplete="off" style="max-width:380px" placeholder="Leave empty to keep it off">
-            <div style="display:flex;flex-wrap:wrap;gap:0 20px"><label class="tick"><input type="checkbox" id="rp-total">Total players</label><label class="tick"><input type="checkbox" id="rp-today">Players today</label><label class="tick"><input type="checkbox" id="rp-fresh">New players today</label></div>
-            <p class="note" id="rp-nums-note" role="status" style="margin:6px 0 0"></p>
-            <div class="actions hidden" id="rp-setup-wrap" style="margin-top:8px"><button type="button" id="rp-setup" class="ghost">Set up counting</button></div>
-            <p style="margin:16px 0 8px;font-weight:500">What other people see</p>
-            <div class="rp-card"><div class="rp-pic"><img id="rp-v-pic" src="app-icon-192.png" alt="" width="72" height="72"><img id="rp-v-small" class="hidden" alt=""></div><div><strong>PlayFab Manager</strong><span id="rp-v-details"></span><span id="rp-v-state"></span><span id="rp-v-time"></span></div><a id="rp-v-b1" target="_blank" rel="noopener noreferrer"></a><a id="rp-v-b2" target="_blank" rel="noopener noreferrer"></a></div>
-            <p class="note" style="margin-top:8px">Discord hides the two buttons from you, but everyone else gets them.</p>
-            <label class="tick"><input type="checkbox" id="ic-move">Moving icons</label>
-            <div id="ic-badge-wrap" class="hidden" style="max-width:260px"><label for="ic-badge" style="margin-top:12px">Small badge in the corner</label><select id="ic-badge"><option value="">None</option><option value="owner">Owner</option><option value="dev">Developer</option><option value="mod">Mod</option><option value="helper">Helper</option></select></div>
-            <div class="actions" style="margin-top:14px"><button type="button" id="ic-open" class="ghost">Icon collection</button></div>
-          </div></div>
-        <div class="actions" style="margin-top:20px"><button type="button" id="dk-update">Check for updates</button></div>
-        <p class="note" id="dk-update-note" role="status"></p>
-      </div>
-      <p class="note" id="dk-version"></p>
-    </div>
-    <div class="card" id="voice-card" style="margin:18px 0 0">
-      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><h2>Mic commands</h2></div>
-      <label class="tick" style="margin-top:0"><input type="checkbox" id="vo-on">Turn on mic commands</label>
-      <p class="note" style="margin:6px 0 0">Downloads 45 MB the first time. Your voice is read on this device and never sent anywhere.</p>
-      <div id="vo-more" class="hidden"><p style="margin:14px 0 6px">Press <span class="mono" id="vo-key">Ctrl + Shift + K</span>, then say something like:</p>
-        <ul class="vo-list"><li>“Find NightOwl”</li><li>“Open appeals”</li><li>“Ban NightOwl for seven days”</li><li>“Streamer mode”</li><li>“Cover the screen”</li></ul>
-        <p class="note">It knows players you've looked up or handled before. A ban, unban or strike only fills in the command bar, so nothing happens until you hold the button.</p>
-        <div class="actions"><button type="button" id="vo-talk">Talk</button></div></div>
-      <p class="note" id="vo-note" role="status"></p>
-    </div>
-    <div class="card" id="devices" style="margin:18px 0 0">
-      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="1.5"/><path d="M6 19h6M9 15v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg><h2>Your devices</h2></div>
-      <p class="note" id="sy-state" role="status" style="margin-top:0"></p>
-      <ul class="dev-list" id="sy-list"></ul>
-      <div class="actions" id="sy-actions"><button type="button" id="sy-add">Connect a device</button><button type="button" id="sy-use" class="ghost">I have a code</button></div>
-      <div id="sy-enter" class="hidden" style="margin-top:14px"><label for="sy-code">Code from your other device</label><input id="sy-code" autocomplete="off" spellcheck="false" placeholder="Paste the code or link"><div class="actions"><button type="button" id="sy-go">Connect</button><button type="button" id="sy-cam" class="ghost">Scan with camera</button></div><video id="sy-video" class="hidden" muted playsinline></video><p class="note">If this device already has things saved, they're kept. Where both have something different for the same thing, your other device's version is used, and that includes your appeals link.</p></div>
-      <div id="sy-host" class="hidden" style="margin-top:14px">
-        <div id="sy-wait"><canvas id="sy-qr" role="img" aria-label="QR code to connect a device"></canvas><p>Scan this with your phone's camera. For the Windows app or another browser, press Copy code and paste it there under I have a code.</p><p class="note">It works for 5 minutes. Only show it to your own devices.</p><div class="actions"><button type="button" id="sy-copy" class="ghost">Copy code</button><button type="button" id="sy-host-stop" class="ghost">Cancel</button></div></div>
-        <div id="sy-guest" class="hidden"><p style="margin-top:0"><strong id="sy-guest-name"></strong> wants to connect. Check that it shows this number:</p><p class="pair-code" id="sy-guest-code"></p><label class="tick"><input type="checkbox" id="sy-keys">Also send it my saved PlayFabs</label><p class="note" style="margin:6px 0 0">These have your secret keys in them, so only do this for your own device. They're locked on the way.</p><div class="actions"><button type="button" id="sy-yes">Allow</button><button type="button" id="sy-no" class="ghost">Don't allow</button></div></div>
-      </div>
-      <div id="sy-joining" class="hidden" style="margin-top:14px"><p style="margin-top:0">Press Allow on your other device if it shows this number:</p><p class="pair-code" id="sy-join-code"></p><div class="actions"><button type="button" id="sy-join-stop" class="ghost">Cancel</button></div></div>
-      <div id="sy-name-wrap" class="hidden" style="max-width:320px;margin-top:14px"><label for="sy-name">Name of this device</label><input id="sy-name" maxlength="40" autocomplete="off"></div>
-      <div class="actions"><button type="button" id="sy-leave" class="ghost hidden">Hold to stop syncing here</button></div>
-      <details id="past-wrap"><summary>Go back in time</summary><p class="note">Puts your saved strikes, notes, tags, history and bundles back to how they were. It changes your synced devices too, but not anything in PlayFab. Decided appeals stay decided.</p><ul class="dev-list" id="past-list"></ul></details>
-      <p class="note">Your saved PlayFabs, Discord webhook, pictures and settings don't sync.</p>
-    </div>
-    <div class="card" id="backup" style="margin:18px 0 0">
-      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
-      <p style="margin:0;max-width:72ch">Saves your strikes, history, notes, tags, bundles, word lists, appeals and player links to one file. Load it here if your browser gets cleared, or to move to another PC.</p>
-      <label class="tick"><input type="checkbox" id="bk-keys">Include my saved PlayFabs, locked with a password</label>
-      <p class="note" id="bk-keys-note" style="margin:6px 0 0"></p>
-      <div id="bk-pass-wrap" class="hidden">
-        <div class="row" style="grid-template-columns:repeat(2,minmax(0,280px));justify-content:start;margin-top:10px"><div><label for="bk-pass">Password for this backup</label><input type="password" id="bk-pass" autocomplete="new-password"></div><div><label for="bk-pass2">Type it again</label><input type="password" id="bk-pass2" autocomplete="new-password"></div></div>
-        <p class="note">Use at least 10 characters, and don't lose it. Nobody can get your PlayFabs out of the file without it, not even you.</p>
-      </div>
-      <div class="actions"><button type="button" id="bk-save">Download backup</button><button type="button" id="bk-pick" class="ghost">Load a backup</button><input type="file" id="bk-file" accept=".json,application/json" class="hidden" aria-label="Backup file"></div>
-      <p class="note" id="bk-last"></p>
-      <div id="bk-plan" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-        <dl class="facts" id="bk-facts"></dl>
-        <p class="note" style="margin:0">Loading this replaces what this browser has for the same things. Anything newer than the backup is lost.</p>
-        <div id="bk-unlock-wrap" class="hidden" style="max-width:320px;margin-top:12px"><label for="bk-unlock">Password for the saved PlayFabs</label><input type="password" id="bk-unlock" autocomplete="off"><p class="note">Leave it empty to load everything else without them.</p></div>
-        <div class="actions"><button type="button" id="bk-load">Hold to load</button><button type="button" id="bk-cancel" class="ghost">Cancel</button></div>
-      </div>
-      <p class="note" id="bk-status" role="status"></p>
-      <div class="actions hidden" id="bk-undo-wrap" style="margin-top:8px"><button type="button" id="bk-undo" class="ghost">Undo load</button></div>
-      <p class="note">Keep the file private. It can open your appeals. Your Discord webhook is never in it, and your PlayFab secret keys only go in if you tick the box above.</p>
-    </div>
   </section>
   </div>
 
   <section id="find" class="hidden" aria-labelledby="f-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><h2 id="f-h">Find a player</h2></div>
+    <p class="note pg-say">Type a name, ID, username or email. Their page opens when they're found.</p>
     <div class="row">
       <div style="grid-column:span 2"><label for="q">PlayFab ID, username, email, or display name</label><input id="q" placeholder="e.g. 8A3F21C9D0B4E7A1" autocomplete="off"></div>
       <div class="actions" style="margin:0"><button id="search">Look up</button><button type="button" id="shot-open" class="ghost">From a screenshot</button><input type="file" id="shot-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" aria-label="Screenshot"></div>
@@ -1115,12 +1052,15 @@ var Intro = (function () {
     </div>
   </section>
 
+  <section id="no-player" class="pg-off"><h2>No player open</h2><p class="note" style="margin-top:6px">Find someone first and they show up here.</p><div class="actions"><button type="button" id="np-find">Find a player</button></div></section>
   <section id="player" class="hidden" aria-labelledby="p-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3"/><path d="M6 19c1.5-3 4-4.5 6-4.5s4.5 1.5 6 4.5"/></svg><h2 id="p-h">Player</h2></div>
     <div class="actions" id="risk-flags" style="margin-top:0"></div>
     <div id="evasion" class="card hidden" style="margin-top:14px"></div>
     <div id="viewing-badge" style="margin-top:6px"></div>
     <div class="actions" style="margin-top:6px"><button type="button" id="fo-star" class="ghost">☆ Favorite</button><button type="button" id="fo-put" class="ghost">Folders</button><button type="button" id="dk-link" class="ghost hidden">Desktop shortcut</button><button type="button" id="toggle-watch" class="ghost">Add to watchlist</button><button type="button" id="name-reset" class="ghost">Hold to reset name</button><button type="button" id="cf-open" class="ghost">Make case file</button></div>
+    <div class="sub-tabs" id="pl-tabs" role="group" aria-label="Parts of this player's page"><button type="button" data-tab="info">Info</button><button type="button" data-tab="bans">Bans<span id="pl-ban" class="dot hidden" role="img" aria-label="Banned"></span></button><button type="button" data-tab="items">Items</button><button type="button" data-tab="wipe">Wipe</button></div>
+    <div data-sub="info">
     <div class="card hidden" id="case-file" style="margin-top:14px">
       <div class="sec-head"><h2>Case file</h2></div>
       <p class="note" style="margin:0">Check it before you share it.</p>
@@ -1149,21 +1089,22 @@ var Intro = (function () {
       <p class="note">You can also paste a picture with Ctrl+V. Pictures and clips stay in this browser and aren't in your backup file. Clips can be up to 300 MB.</p>
     </div>
 
-    <div class="split">
+    <div class="split" style="margin-top:14px">
       <div>
-        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h13l-3 4 3 4H5"/></svg><h2>Strikes</h2></div>
-        <div class="pips" id="strike-pips"></div>
-        <p id="strike-count" style="margin:0 0 12px"></p>
-        <label for="strike-reason">What happened</label><input id="strike-reason" placeholder="Spamming chat, minor exploit" autocomplete="off">
-        <div class="actions"><button type="button" id="strike-add">Add strike</button><button type="button" id="strike-remove" class="ghost">Remove last</button></div>
-        <div id="strike-suggest" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-          <p class="note" id="strike-suggest-text" style="margin:0"></p>
-          <div class="actions" style="margin-top:10px"><button type="button" id="strike-use" class="ghost">Fill in this ban</button></div>
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3.4 2.8-5 5.500-5s4.700 1.600 5.500 5"/><path d="M15.500 5.800a3 3 0 0 1 0 5.400M17 14.300c2 .600 3.100 2.200 3.500 4.700"/></svg><h2>Alt accounts</h2></div>
+        <ul class="strike-list" id="alt-list" style="margin-top:0"></ul>
+        <label for="alt-q" style="margin-top:12px">Link another account</label><input id="alt-q" class="mono" placeholder="PlayFab ID, username or email" autocomplete="off">
+        <div class="actions"><button type="button" id="alt-link" class="ghost">Link as alt</button></div>
+        <div id="alt-hints" class="hidden" style="margin-top:14px"><p class="note" style="margin:0 0 8px">Similar names you've handled before. Only a hint, so check before linking.</p><div class="actions" id="alt-hint-list" style="margin:0"></div></div>
+        <div id="alt-ban-wrap" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+          <p class="note" id="alt-ban-text" style="margin:0"></p>
+          <div class="actions" style="margin-top:10px"><button type="button" id="alt-ban" class="danger">Hold to ban all</button></div>
         </div>
-        <ul class="strike-list" id="strike-list"></ul>
-        <label for="strike-expiry" style="margin-top:14px">Strikes expire after (all players)</label>
-        <select id="strike-expiry"><option value="0">Never</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select>
       </div>
+    </div>
+    </div>
+    <div data-sub="bans">
+    <div class="split" style="margin-top:14px">
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 8.5l7 7"/></svg><h2>Ban status</h2></div>
         <p id="banstate" style="margin:0 0 10px"></p>
@@ -1186,6 +1127,34 @@ var Intro = (function () {
         <label for="proof" style="margin-top:8px">Proof link (optional)</label><input id="proof" type="url" placeholder="https:// clip, screenshot or message" autocomplete="off">
         <div class="actions"><button id="ban" class="danger">Hold to ban</button><button id="unban" class="danger ghost">Hold to unban</button></div>
       </div>
+      <div id="appeal" class="hidden">
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6h5L5 7ZM19 7l-2.500 6h5L19 7Z"/></svg><h2>Appeal review</h2></div>
+        <div id="appeal-online" class="hidden"></div>
+        <dl class="facts" id="appeal-facts"></dl>
+        <label for="appeal-note">Decision note (optional)</label><input id="appeal-note" autocomplete="off" placeholder="Why you decided this">
+        <div id="appeal-reply-wrap" class="hidden"><label for="appeal-reply" style="margin-top:10px">Message to the player (optional)</label><input id="appeal-reply" maxlength="500" autocomplete="off" placeholder="They will see this on their status page"></div>
+        <label for="appeal-length" style="margin-top:10px">Shorten so it ends</label>
+        <select id="appeal-length"><option value="1">1 day from now</option><option value="3">3 days from now</option><option value="7">7 days from now</option><option value="14">14 days from now</option><option value="30">30 days from now</option></select>
+        <div class="actions"><button type="button" id="appeal-shorten">Hold to shorten</button><button type="button" id="appeal-lift" class="ghost">Hold to lift ban</button><button type="button" id="appeal-deny" class="danger ghost">Deny appeal</button></div>
+      </div>
+      <div>
+        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h13l-3 4 3 4H5"/></svg><h2>Strikes</h2></div>
+        <div class="pips" id="strike-pips"></div>
+        <p id="strike-count" style="margin:0 0 12px"></p>
+        <label for="strike-reason">What happened</label><input id="strike-reason" placeholder="Spamming chat, minor exploit" autocomplete="off">
+        <div class="actions"><button type="button" id="strike-add">Add strike</button><button type="button" id="strike-remove" class="ghost">Remove last</button></div>
+        <div id="strike-suggest" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <p class="note" id="strike-suggest-text" style="margin:0"></p>
+          <div class="actions" style="margin-top:10px"><button type="button" id="strike-use" class="ghost">Fill in this ban</button></div>
+        </div>
+        <ul class="strike-list" id="strike-list"></ul>
+        <label for="strike-expiry" style="margin-top:14px">Strikes expire after (all players)</label>
+        <select id="strike-expiry"><option value="0">Never</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select>
+      </div>
+    </div>
+    </div>
+    <div data-sub="items">
+    <div class="split" style="margin-top:14px">
       <div>
         <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><h2>Grant items</h2></div>
         <label for="item-picker">Browse catalog (optional — adds to the list below)</label>
@@ -1202,31 +1171,6 @@ var Intro = (function () {
         <div class="actions"><button id="grant">Grant items</button><button type="button" id="undo-grant" class="ghost hidden">Undo last grant</button></div>
       </div>
     </div>
-
-    <div class="split" style="margin-top:14px">
-      <div>
-        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3.4 2.8-5 5.500-5s4.700 1.600 5.500 5"/><path d="M15.500 5.800a3 3 0 0 1 0 5.400M17 14.300c2 .600 3.100 2.200 3.500 4.700"/></svg><h2>Alt accounts</h2></div>
-        <ul class="strike-list" id="alt-list" style="margin-top:0"></ul>
-        <label for="alt-q" style="margin-top:12px">Link another account</label><input id="alt-q" class="mono" placeholder="PlayFab ID, username or email" autocomplete="off">
-        <div class="actions"><button type="button" id="alt-link" class="ghost">Link as alt</button></div>
-        <div id="alt-hints" class="hidden" style="margin-top:14px"><p class="note" style="margin:0 0 8px">Similar names you've handled before. Only a hint, so check before linking.</p><div class="actions" id="alt-hint-list" style="margin:0"></div></div>
-        <div id="alt-ban-wrap" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
-          <p class="note" id="alt-ban-text" style="margin:0"></p>
-          <div class="actions" style="margin-top:10px"><button type="button" id="alt-ban" class="danger">Hold to ban all</button></div>
-        </div>
-      </div>
-      <div id="appeal" class="hidden">
-        <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6h5L5 7ZM19 7l-2.500 6h5L19 7Z"/></svg><h2>Appeal review</h2></div>
-        <div id="appeal-online" class="hidden"></div>
-        <dl class="facts" id="appeal-facts"></dl>
-        <label for="appeal-note">Decision note (optional)</label><input id="appeal-note" autocomplete="off" placeholder="Why you decided this">
-        <div id="appeal-reply-wrap" class="hidden"><label for="appeal-reply" style="margin-top:10px">Message to the player (optional)</label><input id="appeal-reply" maxlength="500" autocomplete="off" placeholder="They will see this on their status page"></div>
-        <label for="appeal-length" style="margin-top:10px">Shorten so it ends</label>
-        <select id="appeal-length"><option value="1">1 day from now</option><option value="3">3 days from now</option><option value="7">7 days from now</option><option value="14">14 days from now</option><option value="30">30 days from now</option></select>
-        <div class="actions"><button type="button" id="appeal-shorten">Hold to shorten</button><button type="button" id="appeal-lift" class="ghost">Hold to lift ban</button><button type="button" id="appeal-deny" class="danger ghost">Deny appeal</button></div>
-      </div>
-    </div>
-
     <div class="card" id="bundles" style="margin-top:14px">
       <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 5.500h18V9H3zM12 5.500V20"/><path d="M12 5.500C9 5.500 7.500 4.500 7.500 3.200c0-2 3.500-1.700 4.500 2.300 1-4 4.500-4.300 4.500-2.300 0 1.300-1.500 2.300-4.500 2.300Z"/></svg><h2>Item bundles</h2></div>
       <div id="bundle-list"></div>
@@ -1264,6 +1208,8 @@ var Intro = (function () {
     <p class="note" style="margin:0 0 8px">Covers roughly the last 6 months by default.</p>
     <div class="scroll"><table><thead><tr><th>When</th><th>Type</th><th>Item</th><th>Store</th><th>Transaction ID</th></tr></thead><tbody id="purchases"><tr><td colspan="5" style="color:var(--mute)">Loading…</td></tr></tbody></table></div>
 
+    </div>
+    <div data-sub="wipe">
     <div class="danger-zone">
       <div class="sec-head danger"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg><h2 style="color:var(--danger);margin-bottom:0">Danger zone: wipe player</h2></div>
       <p class="note" style="margin-top:8px">Permanent, no reliable undo. This deletes the player's whole master account — their items, currency, data, and the account itself — and it's not scoped to just this title: it removes them from every title in your studio, run by PlayFab as a background job. Type their PlayFab ID below to confirm.</p>
@@ -1273,10 +1219,12 @@ var Intro = (function () {
       </div>
       <p class="note" id="del-status"></p>
     </div>
+    </div>
   </section>
 
   <section id="names" class="hidden" aria-labelledby="n-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h7"/><path d="M15 17l2.500 2.500L22 14"/></svg><h2 id="n-h">Name checker</h2></div>
+    <p class="note pg-say">Find bad names, and names that look like a banned player coming back.</p>
     <div class="split" style="margin-bottom:18px">
       <div>
         <div class="sec-head"><h2>Check names</h2></div>
@@ -1317,6 +1265,7 @@ var Intro = (function () {
   <p id="second-note" class="note hidden" role="status"></p>
   <section id="all-appeals" class="hidden" aria-labelledby="aa-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg><h2 id="aa-h">All appeals</h2></div>
+    <p class="note pg-say">Banned players asking to come back.</p>
     <div class="split" style="margin-bottom:18px">
       <div>
         <div class="sec-head"><h2>Link for players</h2></div>
@@ -1366,6 +1315,7 @@ var Intro = (function () {
 
   <section id="reports" class="hidden" aria-labelledby="re-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4.500 3 4.500H5"/></svg><h2 id="re-h">Player reports</h2></div>
+    <p class="note pg-say">Players telling you about someone breaking the rules.</p>
     <div class="split" style="margin-bottom:18px">
       <div>
         <div class="sec-head"><h2>Report link</h2></div>
@@ -1387,23 +1337,13 @@ var Intro = (function () {
 
   <section id="activity" aria-labelledby="l-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg><h2 id="l-h">Activity</h2></div>
+    <p class="note pg-say">What's happened since you opened this page.</p>
     <ul id="log"><li class="note">Nothing yet.</li></ul>
-    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-      <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin-bottom:0;cursor:pointer"><input type="checkbox" id="webhook-enable" style="width:auto">Send this log to a Discord webhook?</label>
-      <div id="webhook-row" class="hidden" style="margin-top:12px">
-        <div class="row">
-          <div style="grid-column:span 2"><label for="webhook-url">Discord webhook URL</label><input id="webhook-url" class="mono" placeholder="https://discord.com/api/webhooks/..." autocomplete="off"></div>
-          <div class="actions" style="margin:0"><button type="button" id="webhook-test" class="ghost">Send test message</button></div>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="webhook-all">Also post connections, lookups, watchlist changes and errors</label>
-        <p class="note" id="webhook-status" role="status"></p>
-      </div>
-      <p class="note">Posts a card to your channel for every ban, unban, grant, revoke and wipe, plus one summary card per bulk run. These settings are saved in this browser only. Keep the URL private: anyone who has it can post to that channel.</p>
-    </div>
   </section>
 
   <section id="history" class="hidden" aria-labelledby="hist-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5"/><path d="M4.5 10a8 8 0 1 1-.5 4"/><path d="M12 8v4l3 2"/></svg><h2 id="hist-h">Action history</h2></div>
+    <p class="note pg-say">Every ban, strike, gift and change, saved on this device.</p>
     <div class="row">
       <div><label for="hist-q">Search player, detail or admin</label><input id="hist-q" autocomplete="off" placeholder="PlayFab ID, name, reason, item"></div>
       <div><label for="hist-type">Action</label>
@@ -1419,6 +1359,7 @@ var Intro = (function () {
 
   <section id="leaderboard" class="hidden" aria-labelledby="lb-h">
     <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7 10M17 5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 14v4M8 20.5h8"/></svg><h2 id="lb-h">Mod team</h2></div>
+    <p class="note pg-say">Your mods, their roles and who's done the most.</p>
     <div class="team-top">
       <div><p class="note" style="margin:0">Mod of the week</p><p class="big" id="mw-name"></p><p id="mw-role" style="margin:0 0 8px"></p><p class="note" id="mw-text" style="margin:0"></p></div>
       <div><p class="note" style="margin:0">Your level</p><p class="big" id="lv-name"></p><div class="lv-track"><i id="lv-bar"></i></div><p class="note" id="lv-text" style="margin:0"></p></div>
@@ -1451,6 +1392,121 @@ var Intro = (function () {
       <select id="lb-days"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></div></div>
     <div class="scroll" style="margin-top:14px"><table class="lb"><thead><tr><th>Rank</th><th>Mod</th><th>Actions</th><th>Bans</th><th>Unbans</th><th>Strikes</th><th>Grants</th><th>Revokes</th><th>Wipes</th><th>Appeals</th><th>Name resets</th></tr></thead><tbody id="lb-rows"></tbody></table></div>
     <p class="note">This table counts actions saved in this browser's history, by the name set under Connect. Points: 3 for a ban or for denying or shortening an appeal, 2 for an unban or strike, 1 for a gift, revoke or name reset. Bulk actions don't give points.</p>
+  </section>
+
+  <section id="settings" aria-labelledby="set-h">
+    <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><h2 id="set-h">Settings</h2></div>
+    <p class="note pg-say">How the site looks, sounds and connects to your other stuff.</p>
+    <div class="card" id="screen" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h2>Streaming and effects</h2></div>
+      <p style="margin:0 0 8px">Color</p><div id="looks" role="radiogroup" aria-label="Color"></div>
+      <label class="tick" style="margin-top:16px"><input type="checkbox" id="st-on">Streamer mode: hide IDs, emails, links and your title ID</label>
+      <label class="tick"><input type="checkbox" id="st-names">Hide player names too</label>
+      <p style="margin:16px 0 0">Panic key: <strong id="pk-name" style="font-weight:500"></strong>. It covers the whole page until you press it again.</p>
+      <div class="actions"><button type="button" id="pk-change" class="ghost">Change key</button><button type="button" id="pk-try" class="ghost">Cover now</button></div>
+      <p class="note" id="pk-note" role="status"></p>
+      <label for="fx-ban" style="margin-top:14px">When you ban someone</label>
+      <div class="row" style="grid-template-columns:minmax(0,240px) auto;justify-content:start"><select id="fx-ban"><option value="hammer">Hammer slam</option><option value="crack">Screen crack</option><option value="stamp">Stamp</option><option value="off">No animation</option></select><button type="button" id="fx-try" class="ghost">Preview</button></div>
+      <label class="tick" style="margin-top:16px"><input type="checkbox" id="party-on">Confetti when I clear my last appeal</label>
+      <label class="tick"><input type="checkbox" id="intro-on">Play the 3D logo the first time the app opens each day</label>
+      <label class="tick" style="margin-top:16px"><input type="checkbox" id="arrows-on">Big scroll arrows on the side</label>
+      <label class="tick"><input type="checkbox" id="one-page">Put everything on one long page, like before</label>
+      <div class="actions"><button type="button" id="intro-try" class="ghost">Preview logo</button></div>
+    </div>
+    <div class="card hidden" id="desk" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><h2>Windows app</h2></div>
+      <label class="tick" style="margin-top:0"><input type="checkbox" id="dk-keep">Keep running by the clock when I close the window</label>
+      <label class="tick"><input type="checkbox" id="dk-pop">Pop up when a new appeal comes in</label>
+      <label class="tick hidden" id="dk-clip-wrap"><input type="checkbox" id="dk-clip">Pop up who it is when I copy a player ID in another program</label>
+      <label class="tick"><input type="checkbox" id="dk-panic">Panic key works in games and other programs</label>
+      <p class="note" id="dk-panic-note" style="margin:6px 0 0"></p>
+      <label class="tick"><input type="checkbox" id="dk-login">Start with my PC</label>
+      <div class="actions"><button type="button" id="dk-mini" class="ghost">Open mini window</button><button type="button" id="dk-test" class="ghost">Test a pop-up</button></div>
+      <div id="dk-more" class="hidden">
+        <label class="tick" style="margin-top:20px"><input type="checkbox" id="dk-watch">Turn on streamer mode when I'm recording or streaming</label>
+        <div id="dk-programs" style="padding-left:27px"><div style="display:flex;flex-wrap:wrap;gap:0 20px"><label class="tick"><input type="checkbox" id="dk-obs">OBS</label><label class="tick"><input type="checkbox" id="dk-slobs">Streamlabs</label><label class="tick"><input type="checkbox" id="dk-medal">Medal</label></div><label for="dk-others" style="margin-top:12px">Other programs</label><input id="dk-others" autocomplete="off" spellcheck="false" placeholder="e.g. XSplit.Core.exe" style="max-width:380px"><p class="note" style="margin-top:6px">Medal is often open all the time, so only tick it if you want that.</p></div>
+        <label class="tick"><input type="checkbox" id="dk-snip">Snip a player's name with <span id="dk-snip-name" class="mono"></span></label>
+        <p class="note" id="dk-snip-note" role="status" style="margin:6px 0 0"></p>
+        <div class="actions"><button type="button" id="dk-snip-key" class="ghost">Change key</button><button type="button" id="dk-snip-go" class="ghost">Snip now</button></div>
+        <div id="dk-rp-wrap" class="hidden"><label class="tick"><input type="checkbox" id="dk-rp">Show what I'm doing on my Discord profile</label>
+        <p class="note" id="dk-rp-note" role="status" style="margin:6px 0 0"></p>
+          <div id="rp-opts" style="padding-left:27px">
+            <label for="rp-game" style="margin-top:12px">Your game's name</label><input id="rp-game" maxlength="50" autocomplete="off" style="max-width:380px" placeholder="Leave empty to keep it off">
+            <div style="display:flex;flex-wrap:wrap;gap:0 20px"><label class="tick"><input type="checkbox" id="rp-total">Total players</label><label class="tick"><input type="checkbox" id="rp-today">Players today</label><label class="tick"><input type="checkbox" id="rp-fresh">New players today</label></div>
+            <p class="note" id="rp-nums-note" role="status" style="margin:6px 0 0"></p>
+            <div class="actions hidden" id="rp-setup-wrap" style="margin-top:8px"><button type="button" id="rp-setup" class="ghost">Set up counting</button></div>
+            <p style="margin:16px 0 8px;font-weight:500">What other people see</p>
+            <div class="rp-card"><div class="rp-pic"><img id="rp-v-pic" src="app-icon-192.png" alt="" width="72" height="72"><img id="rp-v-small" class="hidden" alt=""></div><div><strong>PlayFab Manager</strong><span id="rp-v-details"></span><span id="rp-v-state"></span><span id="rp-v-time"></span></div><a id="rp-v-b1" target="_blank" rel="noopener noreferrer"></a><a id="rp-v-b2" target="_blank" rel="noopener noreferrer"></a></div>
+            <p class="note" style="margin-top:8px">Discord hides the two buttons from you, but everyone else gets them.</p>
+            <label class="tick"><input type="checkbox" id="ic-move">Moving icons</label>
+            <div id="ic-badge-wrap" class="hidden" style="max-width:260px"><label for="ic-badge" style="margin-top:12px">Small badge in the corner</label><select id="ic-badge"><option value="">None</option><option value="owner">Owner</option><option value="dev">Developer</option><option value="mod">Mod</option><option value="helper">Helper</option></select></div>
+            <div class="actions" style="margin-top:14px"><button type="button" id="ic-open" class="ghost">Icon collection</button></div>
+          </div></div>
+        <div class="actions" style="margin-top:20px"><button type="button" id="dk-update">Check for updates</button></div>
+        <p class="note" id="dk-update-note" role="status"></p>
+      </div>
+      <p class="note" id="dk-version"></p>
+    </div>
+    <div class="card" id="discord-posts" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9h8M8 12h5"/></svg><h2>Discord posts</h2></div>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin-bottom:0;cursor:pointer"><input type="checkbox" id="webhook-enable" style="width:auto">Send this log to a Discord webhook?</label>
+      <div id="webhook-row" class="hidden" style="margin-top:12px">
+        <div class="row">
+          <div style="grid-column:span 2"><label for="webhook-url">Discord webhook URL</label><input id="webhook-url" class="mono" placeholder="https://discord.com/api/webhooks/..." autocomplete="off"></div>
+          <div class="actions" style="margin:0"><button type="button" id="webhook-test" class="ghost">Send test message</button></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13.5px;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="webhook-all">Also post connections, lookups, watchlist changes and errors</label>
+        <p class="note" id="webhook-status" role="status"></p>
+      </div>
+      <p class="note">Posts a card to your channel for every ban, unban, grant, revoke and wipe, plus one summary card per bulk run. These settings are saved in this browser only. Keep the URL private: anyone who has it can post to that channel.</p>
+    </div>
+    <div class="card" id="voice-card" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><h2>Mic commands</h2></div>
+      <label class="tick" style="margin-top:0"><input type="checkbox" id="vo-on">Turn on mic commands</label>
+      <p class="note" style="margin:6px 0 0">Downloads 45 MB the first time. Your voice is read on this device and never sent anywhere.</p>
+      <div id="vo-more" class="hidden"><p style="margin:14px 0 6px">Press <span class="mono" id="vo-key">Ctrl + Shift + K</span>, then say something like:</p>
+        <ul class="vo-list"><li>“Find NightOwl”</li><li>“Open appeals”</li><li>“Ban NightOwl for seven days”</li><li>“Streamer mode”</li><li>“Cover the screen”</li></ul>
+        <p class="note">It knows players you've looked up or handled before. A ban, unban or strike only fills in the command bar, so nothing happens until you hold the button.</p>
+        <div class="actions"><button type="button" id="vo-talk">Talk</button></div></div>
+      <p class="note" id="vo-note" role="status"></p>
+    </div>
+    <div class="card" id="devices" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="1.5"/><path d="M6 19h6M9 15v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg><h2>Your devices</h2></div>
+      <p class="note" id="sy-state" role="status" style="margin-top:0"></p>
+      <ul class="dev-list" id="sy-list"></ul>
+      <div class="actions" id="sy-actions"><button type="button" id="sy-add">Connect a device</button><button type="button" id="sy-use" class="ghost">I have a code</button></div>
+      <div id="sy-enter" class="hidden" style="margin-top:14px"><label for="sy-code">Code from your other device</label><input id="sy-code" autocomplete="off" spellcheck="false" placeholder="Paste the code or link"><div class="actions"><button type="button" id="sy-go">Connect</button><button type="button" id="sy-cam" class="ghost">Scan with camera</button></div><video id="sy-video" class="hidden" muted playsinline></video><p class="note">If this device already has things saved, they're kept. Where both have something different for the same thing, your other device's version is used, and that includes your appeals link.</p></div>
+      <div id="sy-host" class="hidden" style="margin-top:14px">
+        <div id="sy-wait"><canvas id="sy-qr" role="img" aria-label="QR code to connect a device"></canvas><p>Scan this with your phone's camera. For the Windows app or another browser, press Copy code and paste it there under I have a code.</p><p class="note">It works for 5 minutes. Only show it to your own devices.</p><div class="actions"><button type="button" id="sy-copy" class="ghost">Copy code</button><button type="button" id="sy-host-stop" class="ghost">Cancel</button></div></div>
+        <div id="sy-guest" class="hidden"><p style="margin-top:0"><strong id="sy-guest-name"></strong> wants to connect. Check that it shows this number:</p><p class="pair-code" id="sy-guest-code"></p><label class="tick"><input type="checkbox" id="sy-keys">Also send it my saved PlayFabs</label><p class="note" style="margin:6px 0 0">These have your secret keys in them, so only do this for your own device. They're locked on the way.</p><div class="actions"><button type="button" id="sy-yes">Allow</button><button type="button" id="sy-no" class="ghost">Don't allow</button></div></div>
+      </div>
+      <div id="sy-joining" class="hidden" style="margin-top:14px"><p style="margin-top:0">Press Allow on your other device if it shows this number:</p><p class="pair-code" id="sy-join-code"></p><div class="actions"><button type="button" id="sy-join-stop" class="ghost">Cancel</button></div></div>
+      <div id="sy-name-wrap" class="hidden" style="max-width:320px;margin-top:14px"><label for="sy-name">Name of this device</label><input id="sy-name" maxlength="40" autocomplete="off"></div>
+      <div class="actions"><button type="button" id="sy-leave" class="ghost hidden">Hold to stop syncing here</button></div>
+      <details id="past-wrap"><summary>Go back in time</summary><p class="note">Puts your saved strikes, notes, tags, history and bundles back to how they were. It changes your synced devices too, but not anything in PlayFab. Decided appeals stay decided.</p><ul class="dev-list" id="past-list"></ul></details>
+      <p class="note">Your saved PlayFabs, Discord webhook, pictures and settings don't sync.</p>
+    </div>
+    <div class="card" id="backup" style="margin:18px 0 0">
+      <div class="sec-head"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 16v4h16v-4"/></svg><h2>Backup and restore</h2></div>
+      <p style="margin:0;max-width:72ch">Saves your strikes, history, notes, tags, bundles, word lists, appeals and player links to one file. Load it here if your browser gets cleared, or to move to another PC.</p>
+      <label class="tick"><input type="checkbox" id="bk-keys">Include my saved PlayFabs, locked with a password</label>
+      <p class="note" id="bk-keys-note" style="margin:6px 0 0"></p>
+      <div id="bk-pass-wrap" class="hidden">
+        <div class="row" style="grid-template-columns:repeat(2,minmax(0,280px));justify-content:start;margin-top:10px"><div><label for="bk-pass">Password for this backup</label><input type="password" id="bk-pass" autocomplete="new-password"></div><div><label for="bk-pass2">Type it again</label><input type="password" id="bk-pass2" autocomplete="new-password"></div></div>
+        <p class="note">Use at least 10 characters, and don't lose it. Nobody can get your PlayFabs out of the file without it, not even you.</p>
+      </div>
+      <div class="actions"><button type="button" id="bk-save">Download backup</button><button type="button" id="bk-pick" class="ghost">Load a backup</button><input type="file" id="bk-file" accept=".json,application/json" class="hidden" aria-label="Backup file"></div>
+      <p class="note" id="bk-last"></p>
+      <div id="bk-plan" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <dl class="facts" id="bk-facts"></dl>
+        <p class="note" style="margin:0">Loading this replaces what this browser has for the same things. Anything newer than the backup is lost.</p>
+        <div id="bk-unlock-wrap" class="hidden" style="max-width:320px;margin-top:12px"><label for="bk-unlock">Password for the saved PlayFabs</label><input type="password" id="bk-unlock" autocomplete="off"><p class="note">Leave it empty to load everything else without them.</p></div>
+        <div class="actions"><button type="button" id="bk-load">Hold to load</button><button type="button" id="bk-cancel" class="ghost">Cancel</button></div>
+      </div>
+      <p class="note" id="bk-status" role="status"></p>
+      <div class="actions hidden" id="bk-undo-wrap" style="margin-top:8px"><button type="button" id="bk-undo" class="ghost">Undo load</button></div>
+      <p class="note">Keep the file private. It can open your appeals. Your Discord webhook is never in it, and your PlayFab secret keys only go in if you tick the box above.</p>
+    </div>
   </section>
 
   <section id="stats" aria-labelledby="stats-h">
@@ -2345,10 +2401,10 @@ const SentPics = (() => {
     const blob = new Blob([whole], { type }); try { await ask("readwrite", s => s.put({ id, blob, t: Date.now() })); } catch {} return blob;
   }
   const get = (id, parts) => { if (!getting.has(id)) getting.set(id, load(id, parts).catch(e => { getting.delete(id); throw e; })); return getting.get(id); };
-  const html = pics => pics && pics.length ? `<div class="sent-pics">${check(pics).map((p, i) => urls.has(p[0]) ? `<img src="${urls.get(p[0])}" alt="Picture ${i + 1} from the player">` : `<button type="button" class="ghost" data-pic="${p[0]}" data-parts="${p[1]}">Show picture${pics.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}</div>` : "";
+  const html = pics => pics && pics.length ? `<div class="sent-pics">${check(pics).map((p, i) => urls.has(p[0]) ? `<span class="zoom-w"><img src="${urls.get(p[0])}" alt="Picture ${i + 1} from the player">${Zoom.BTN}</span>` : `<button type="button" class="ghost" data-pic="${p[0]}" data-parts="${p[1]}">Show picture${pics.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}</div>` : "";
   document.addEventListener("click", async e => {
     const b = e.target instanceof Element && e.target.closest("[data-pic]"); if (!b) return; const id = b.dataset.pic; b.disabled = true; b.textContent = "Getting it…";
-    try { const blob = await get(id, Number(b.dataset.parts)), img = document.createElement("img"); if (!urls.has(id)) urls.set(id, URL.createObjectURL(blob)); img.src = urls.get(id); img.alt = "Picture from the player"; img.onerror = () => { const p = document.createElement("p"); p.className = "note bad"; p.textContent = "That picture is broken."; img.replaceWith(p); }; b.replaceWith(img); }
+    try { const blob = await get(id, Number(b.dataset.parts)), img = document.createElement("img"); if (!urls.has(id)) urls.set(id, URL.createObjectURL(blob)); img.src = urls.get(id); img.alt = "Picture from the player"; img.onerror = () => { const p = document.createElement("p"); p.className = "note bad"; p.textContent = "That picture is broken."; img.parentNode.replaceWith(p); }; b.replaceWith(Zoom.wrap(img)); }
     catch (x) { b.disabled = false; b.textContent = "Try again"; b.title = x.message; Say.open(x.message); }
   });
   // Saved as soon as they arrive, since the relays drop them after a while. Not shown.
@@ -4516,7 +4572,7 @@ async function renderPlayer() {
 
   $("p-h").textContent = t.DisplayName ? t.DisplayName : "Player (no display name set)";
 
-  $("who").innerHTML = (avatar ? `<img src="${esc(avatar)}" alt="" width="48" height="48" style="border-radius:6px;object-fit:cover">` : "") + [
+  $("who").innerHTML = (avatar ? `<div class="zoom-w zoom-s"><img src="${esc(avatar)}" alt="Their picture" width="48" height="48" style="border-radius:6px;object-fit:cover">${Zoom.BTN}</div>` : "") + [
     ["PlayFab ID", `<span class="mono" style="font-size:14px;color:var(--ink)">${esc(u.PlayFabId)}</span> <button type="button" id="copy-pid" class="ghost" style="padding:5px 9px;font-size:13px;margin-top:4px">Copy ID</button> <button type="button" id="copy-plink" class="ghost" style="padding:5px 9px;font-size:13px;margin-top:4px">Copy link</button>`],
     ["Display name", esc(t.DisplayName || "none set")],
     ["Username", esc(u.Username || "none (not a username/password account)")],
@@ -4526,7 +4582,7 @@ async function renderPlayer() {
     ["Last login", fmt(t.LastLogin)],
     ["Linked accounts", linked.length ? esc(linked.join(" · ")) : "none"]
   ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("");
-  $("player").classList.remove("hidden");
+  $("player").classList.remove("hidden"); Pages.loaded(S.pid);
   const copyBtn = $("copy-pid");
   if (copyBtn) copyBtn.onclick = async () => {
     try {
@@ -4981,43 +5037,159 @@ setInterval(refreshActive, 20000);
 renderWaiting();
 takeAppealFromAddress();
 
-// --- Side menu: display only. It watches which sections are visible and never touches the tools themselves.
-(() => {
-  const list = $("menu-list"), items = [...list.querySelectorAll("button[data-go]")];
-  const shown = b => !$(b.dataset.go).classList.contains("hidden");
-  let current = null, lockUntil = 0;
-  function place() {
-    list.style.setProperty("--x", current.offsetLeft + "px");
-    list.style.setProperty("--w", current.offsetWidth + "px");
+// --- Jump to top, and big scroll arrows. Press an arrow to move about a screen, or hold it to keep going.
+const Float = (() => {
+  const KEY = "pfm_arrows_v1", box = $("float"), quest = /OculusBrowser|Quest/i.test(navigator.userAgent);
+  let arrows = quest, held = 0, timer = 0;
+  try { const v = localStorage.getItem(KEY); if (v) arrows = v === "1"; } catch {}
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  function check() {
+    const max = document.documentElement.scrollHeight - innerHeight, far = scrollY > 500;
+    $("fl-top").classList.toggle("hidden", !far); $("fl-up").classList.toggle("hidden", !arrows || max < 60); $("fl-down").classList.toggle("hidden", !arrows || max < 60);
+    $("fl-up").disabled = scrollY < 4; $("fl-down").disabled = scrollY > max - 4;
   }
+  function stop() { clearTimeout(timer); cancelAnimationFrame(held); timer = held = 0; }
+  for (const [id, way] of [["fl-up", -1], ["fl-down", 1]]) {
+    const b = $(id); let ran = false;
+    b.addEventListener("pointerdown", e => { if (e.button) return; ran = false; stop(); timer = setTimeout(() => { ran = true; const step = () => { scrollBy({ top: way * 16, behavior: "instant" }); held = requestAnimationFrame(step); }; step(); }, 300); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(n => b.addEventListener(n, stop));
+    b.onclick = () => { stop(); if (ran) { ran = false; return; } scrollBy({ top: way * innerHeight * .75, behavior: calm() }); };
+  }
+  $("fl-top").onclick = () => scrollTo({ top: 0, behavior: calm() });
+  addEventListener("blur", stop); addEventListener("scroll", check, { passive: true }); addEventListener("resize", check);
+  new ResizeObserver(check).observe(document.body);
+  $("arrows-on").checked = arrows;
+  $("arrows-on").onchange = () => { arrows = $("arrows-on").checked; try { localStorage.setItem(KEY, arrows ? "1" : "0"); } catch {} check(); };
+  check(); return { check };
+})();
+
+// --- Zoom: the button on a picture opens it big. Scroll, pinch or use the buttons to zoom, and drag to move around.
+const Zoom = (() => {
+  const box = $("zoom"), img = $("zm-img"), stage = $("zm-stage"), at = new Map();
+  let k = 1, x = 0, y = 0, gap = 0;
+  function put() {
+    const w = img.offsetWidth * k, h = img.offsetHeight * k, mx = Math.max(0, (w - stage.clientWidth) / 2), my = Math.max(0, (h - stage.clientHeight) / 2);
+    x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+    img.style.transform = `translate(${x}px,${y}px) scale(${k})`; $("zm-in").disabled = k >= 8; $("zm-out").disabled = k <= 1; $("zm-size").textContent = Math.round(k * 100) + "%"; stage.classList.toggle("big", k > 1);
+  }
+  // Keeps the spot under the pointer where it is
+  function to(n, px = 0, py = 0) { n = Math.max(1, Math.min(8, n)); x = px - (px - x) * n / k; y = py - (py - y) * n / k; k = n; put(); }
+  const mid = (cx, cy) => { const r = stage.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
+  function open(from) { k = 1; x = y = 0; at.clear(); img.src = from.currentSrc || from.src; img.alt = from.alt || "Picture"; box.showModal(); img.decode().catch(() => {}).then(put); $("zm-in").focus(); }
+  // Capture, so the picture's own buttons (like picking an icon) don't also fire
+  document.addEventListener("click", e => { const b = e.target instanceof Element && e.target.closest("[data-zoom]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const p = b.parentElement.querySelector("img"); if (p && p.src) open(p); }, true);
+  $("zm-in").onclick = () => to(k * 1.5); $("zm-out").onclick = () => to(k / 1.5); $("zm-fit").onclick = () => { x = y = 0; to(1); }; $("zm-close").onclick = () => box.close();
+  stage.addEventListener("wheel", e => { e.preventDefault(); to(k * Math.exp(-e.deltaY * .0016), ...mid(e.clientX, e.clientY)); }, { passive: false });
+  stage.addEventListener("dblclick", e => to(k > 1 ? 1 : 3, ...mid(e.clientX, e.clientY)));
+  stage.addEventListener("pointerdown", e => { if (e.button) return; try { stage.setPointerCapture(e.pointerId); } catch {} at.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; });
+  stage.addEventListener("pointermove", e => {
+    const was = at.get(e.pointerId); if (!was) return; at.set(e.pointerId, [e.clientX, e.clientY]);
+    if (at.size === 2) { const [a, b] = [...at.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) to(k * d / gap, ...mid((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); gap = d; }
+    else if (at.size === 1) { x += e.clientX - was[0]; y += e.clientY - was[1]; put(); }
+  });
+  ["pointerup", "pointercancel"].forEach(n => stage.addEventListener(n, e => { at.delete(e.pointerId); gap = 0; }));
+  box.addEventListener("keydown", e => { if (e.key === "+" || e.key === "=") to(k * 1.5); else if (e.key === "-") to(k / 1.5); else if (/^Arrow/.test(e.key) && k > 1) { e.preventDefault(); if (e.key === "ArrowLeft") x += 60; if (e.key === "ArrowRight") x -= 60; if (e.key === "ArrowUp") y += 60; if (e.key === "ArrowDown") y -= 60; put(); } });
+  box.addEventListener("close", () => { img.removeAttribute("src"); });
+  addEventListener("resize", () => { if (box.open) put(); });
+  const BTN = '<button type="button" class="zoom-b" data-zoom aria-label="Zoom in on this picture" title="Zoom"><svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.500"/><path d="M15.500 15.500 21 21M10.500 7.500v6M7.500 10.500h6"/></svg></button>';
+  function wrap(el) { const s = document.createElement("span"); s.className = "zoom-w"; if (el.parentNode) el.replaceWith(s); s.append(el); s.insertAdjacentHTML("beforeend", BTN); return s; }
+  ["cf-preview", "mc-img", "yr-img", "pic-big"].forEach(id => wrap($(id)));
+  return { BTN, wrap, open };
+})();
+
+// --- Pages: every button in the menu opens its own page, and a player's page is split into Info, Bans, Items and Wipe.
+// Nothing is taken off the page, only hidden, so every tool works the same. Anything that scrolls to a spot opens the
+// page it's on first. Settings has a switch for one long page, like it used to be.
+const Pages = (() => {
+  const KEY = "pfm_one_page_v1", list = $("menu-list"), items = [...list.querySelectorAll("button[data-go]")];
+  const on = () => !SECOND && !one;
+  let one = false, now = "start", sub = "info", current = null, lockUntil = 0, was = false, lastPid = "";
+  try { one = localStorage.getItem(KEY) === "1"; } catch {}
+  const boxes = [...document.querySelectorAll(".wrap > section, .wrap > .top, .wrap > .note")].filter(x => x.id !== "second-note");
+  const pageOf = box => items.some(b => b.dataset.go === box.id) ? box.id : "start"; // stats, the security note and "what it does" sit under Connect
+  const subs = [...document.querySelectorAll("#player > [data-sub]")], tabs = [...document.querySelectorAll("#pl-tabs [data-tab]")];
+  const shown = b => b.dataset.go === "player" && on() ? was : !$(b.dataset.go).classList.contains("hidden");
+  const jump = y => scrollTo({ top: y, behavior: "instant" });
+  function place() { list.style.setProperty("--x", current.offsetLeft + "px"); list.style.setProperty("--w", current.offsetWidth + "px"); }
   function mark(b) {
     if (b === current) return;
-    current = b;
-    items.forEach(x => x.setAttribute("aria-current", x === b));
-    place();
+    current = b; items.forEach(x => x.setAttribute("aria-current", x === b)); $("menu-name").textContent = b.firstChild.textContent; place();
     if (list.scrollWidth > list.clientWidth) list.scrollLeft = b.offsetLeft - 40;
   }
-  function spy() {
-    if (Date.now() < lockUntil) return;
+  function draw() {
+    const go = on();
+    document.body.classList.toggle("paged", go);
+    boxes.forEach(x => x.classList.toggle("pg-off", go && pageOf(x) !== now));
+    subs.forEach(x => x.classList.toggle("pg-off", go && x.dataset.sub !== sub));
+    tabs.forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === sub));
+    $("no-player").classList.toggle("pg-off", !go || now !== "player" || !$("player").classList.contains("hidden"));
+    if (go) mark(items.find(b => b.dataset.go === now));
+  }
+  // how: "back" came from the back button, "swap" doesn't add a step to go back to
+  function show(id, how) {
+    if (!on()) return;
+    const b = items.find(x => x.dataset.go === id); if (!b || !shown(b)) id = "start";
+    if (id === now) { draw(); return; }
+    try { if (how !== "back") { history.replaceState({ pg: now, y: scrollY }, ""); history[how === "swap" ? "replaceState" : "pushState"]({ pg: id }, ""); } } catch {}
+    now = id; if (typeof hidePeek === "function") hidePeek(true);
+    draw(); jump(0); Float.check();
+  }
+  function part(id) { if (sub === id) return; sub = id; draw(); Float.check(); }
+  // Opens whatever page something is on. True if it's the page itself, so there's nothing left to scroll to.
+  function reveal(el) {
+    if (!on()) return false;
+    const box = boxes.find(x => x.contains(el)); if (!box) return false;
+    const s = el.closest("#player > [data-sub]"); show(pageOf(box)); if (s) part(s.dataset.sub);
+    return el === box && box.id === pageOf(box) || el.id === "start";
+  }
+  const scroll = Element.prototype.scrollIntoView, focus = HTMLElement.prototype.focus;
+  Element.prototype.scrollIntoView = function (how) { if (reveal(this)) return jump(0); scroll.call(this, how); };
+  HTMLElement.prototype.focus = function (how) { if (on() && this.closest(".pg-off")) reveal(this); focus.call(this, how); };
+  function spy() { // one long page: the menu follows where you've scrolled to
+    if (on() || Date.now() < lockUntil) return;
     const vis = items.filter(shown), end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0;
-    let best = vis[0];
-    vis.forEach(b => { if ($(b.dataset.go).getBoundingClientRect().top < innerHeight * .35) best = b; });
-    mark(end ? vis[vis.length - 1] : best);
+    let best = vis[0], top = -1e9;
+    vis.forEach(b => { const y = $(b.dataset.go).getBoundingClientRect().top; if (y < innerHeight * .35 && y > top) { best = b; top = y; } });
+    if (end) best = vis.reduce((a, b) => $(b.dataset.go).getBoundingClientRect().top > $(a.dataset.go).getBoundingClientRect().top ? b : a);
+    mark(best);
   }
   function sync() {
+    const live = !$("find").classList.contains("hidden"), turned = live !== was; was = live;
     items.forEach(b => { b.disabled = !shown(b); });
-    const live = shown(items[1]);
     document.body.classList.toggle("is-live", live);
     $("live-title").textContent = live ? S.title : "Offline";
     renderBar();
     $("live-sub").textContent = live ? "Connected" : "Connect a title to start";
-    spy();
+    if (!on()) return spy();
+    if (turned && live && now === "start") show("find", "swap"); // connected, so there's nothing left to do on Connect
+    else if (turned && !live && !["settings", "activity"].includes(now)) show("start", "swap");
+    else draw();
   }
+  // A lookup worked. From Find or Connect that opens the player; anywhere else you stay where you are.
+  function loaded(pid) {
+    if (pid !== lastPid) { lastPid = pid; sub = "info"; }
+    if (now === "find" || now === "start" && was) show("player"); else draw();
+  }
+  // Phones get one button with the page's name, and it opens the list
+  const open = yes => { list.classList.toggle("open", yes); $("menu-now").setAttribute("aria-expanded", yes); };
+  $("menu-now").onclick = () => open(!list.classList.contains("open"));
+  document.addEventListener("click", e => { if (!e.target.closest("#menu-now,#menu-list")) open(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+  const fresh = () => $("menu-now").classList.toggle("new", ["appeal-badge", "report-badge"].some(id => !$(id).classList.contains("hidden")));
+  ["appeal-badge", "report-badge"].forEach(id => new MutationObserver(fresh).observe($(id), { attributes: true, attributeFilter: ["class"] })); fresh();
   items.forEach(b => b.addEventListener("click", () => {
-    lockUntil = Date.now() + 900;
-    mark(b);
-    $(b.dataset.go).scrollIntoView();
+    open(false);
+    if (on()) { show(b.dataset.go); jump(0); return; }
+    lockUntil = Date.now() + 900; mark(b); $(b.dataset.go).scrollIntoView();
   }));
+  $("pl-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) part(b.dataset.tab); });
+  $("np-find").onclick = () => { show("find"); $("q").focus(); };
+  const ban = () => $("pl-ban").classList.toggle("hidden", !S.bans || !S.bans.some(b => b.Active && (!b.Expires || new Date(b.Expires) > Date.now())));
+  new MutationObserver(ban).observe($("banstate"), { childList: true, subtree: true, characterData: true });
+  addEventListener("popstate", e => { if (!on()) return; const s = e.state || {}; show(s.pg || (was ? "find" : "start"), "back"); if (s.y) jump(s.y); });
+  try { history.replaceState({ ...history.state, pg: "start" }, ""); } catch {}
+  $("one-page").checked = one;
+  $("one-page").onchange = () => { one = $("one-page").checked; try { localStorage.setItem(KEY, one ? "1" : "0"); } catch {} now = "settings"; draw(); sync(); $("one-page").scrollIntoView({ block: "center" }); };
   const seen = new MutationObserver(sync);
   ["find", "bulk", "player", "history", "leaderboard", "all-appeals", "reports"].forEach(id => seen.observe($(id), { attributes: true, attributeFilter: ["class"] }));
   addEventListener("scroll", spy, { passive: true });
@@ -5025,7 +5197,8 @@ takeAppealFromAddress();
   const sizes = new ResizeObserver(() => { if (current) place(); }); // the appeals count changes button widths
   items.forEach(b => sizes.observe(b));
   if (document.fonts) document.fonts.ready.then(() => { if (current) place(); });
-  sync();
+  setTimeout(() => { draw(); sync(); }, 0); draw();
+  return { loaded, show };
 })();
 
 // --- Undo for the last bulk ban. Keeps the exact ban IDs PlayFab gave back, so older bans on the same players stay.
@@ -5498,7 +5671,7 @@ async function renderPics() {
     const b = document.createElement("button"), img = document.createElement("img"), u = URL.createObjectURL(p.blob);
     picUrls.push(u); img.src = u; img.alt = ""; b.type = "button"; b.setAttribute("aria-label", "Open picture " + (n + 1) + " of " + list.length); b.append(img);
     b.onclick = () => { picOpen = p; $("pic-big").src = u; $("pic-info").textContent = "Added " + new Date(p.t).toLocaleString() + (p.by ? " by " + p.by : ""); $("pic-view").showModal(); };
-    return b;
+    return Zoom.wrap(b);
   }));
 }
 const savePic = file => run("Add picture", async () => {
@@ -6654,7 +6827,7 @@ const Voice = (() => {
   }
   async function listen() {
     if (!able()) { Say.open("This browser can't use mic commands."); return; } if (Panic.on()) return;
-    if (busy) { if (stop_) stop_(); return; } if (!on()) { Say.open("Turn on mic commands under Connect first.", [["Show me", () => { closeCmd(); $("voice-card").scrollIntoView({ block: "center" }); }, true]]); return; }
+    if (busy) { if (stop_) stop_(); return; } if (!on()) { Say.open("Turn on mic commands in Settings first.", [["Show me", () => { closeCmd(); $("voice-card").scrollIntoView({ block: "center" }); }, true]]); return; }
     busy = true; $("vo-talk").textContent = "Stop listening"; try { closeCmd(); if (!ready) show("Getting ready…"); await load(); const said = await hear(); if (!Panic.on()) act(said); } catch (e) { hide(); Say.open(e.message[0].toUpperCase() + e.message.slice(1)); } finally { busy = false; hide(); $("vo-talk").textContent = "Talk"; }
   }
   function draw() { $("vo-on").checked = on(); $("vo-more").classList.toggle("hidden", !on()); $("cmd-mic").classList.toggle("hidden", !on() || !able()); if (!able()) { $("vo-on").disabled = true; note("This browser can't use mic commands."); } }
@@ -7072,7 +7245,7 @@ const Team = (() => {
     sending = true; try { if (team()) await fetchAll(); if (S.title !== title) return; if (await sendToDiscord({ embeds: [reportCard("last")] })) { writeStore(key("report", title), { ...rep(), sent: w }); log("Sent the weekly report to Discord", "ok", true); } } finally { sending = false; if (S.title) drawReport(); }
   }
   setInterval(weekly, 60000);
-  function drawReport() { const r = rep(), hook = getWebhook().enabled && getWebhook().url; $("rp-week").checked = r.on; $("rw-note").textContent = !hook ? "Turn on the Discord webhook under Activity first." : r.on ? "The next one goes out on Monday, " + new Date(weekStart(Date.now(), -1)).toLocaleDateString([], { month: "short", day: "numeric" }) + ". If this is closed then, it sends the next time you connect." : ""; $("rw-now").disabled = !hook; }
+  function drawReport() { const r = rep(), hook = getWebhook().enabled && getWebhook().url; $("rp-week").checked = r.on; $("rw-note").textContent = !hook ? "Turn on Discord posts in Settings first." : r.on ? "The next one goes out on Monday, " + new Date(weekStart(Date.now(), -1)).toLocaleDateString([], { month: "short", day: "numeric" }) + ". If this is closed then, it sends the next time you connect." : ""; $("rw-now").disabled = !hook; }
   $("rp-week").onchange = () => { try { writeStore(key("report"), { on: $("rp-week").checked, sent: weekStart() }); } catch {} drawReport(); };
   $("rw-now").onclick = () => run("Send report", async () => { $("rw-now").disabled = true; try { if (!await sendToDiscord({ embeds: [reportCard("now")] })) throw new Error($("webhook-status").textContent || "Discord didn't get it."); log("Sent this week's report to Discord", "ok", true); $("rw-note").textContent = "Sent."; } finally { $("rw-now").disabled = false; } });
 
@@ -7518,7 +7691,7 @@ if (window.pfmDesktop) Desk = (() => {
     $("ic-count").textContent = n("") === all && n("shiny") === all && n("super") === all ? "You have every single one. Nothing left to find." : "You have " + n("") + " of " + all + " icons. " + { "": "Most show up on certain days or times. Earned ones come from what you do.", shiny: "Each day there's a 1 in 30 chance of a shiny one.", super: "Each day there's a 1 in 500 chance of a super shiny one. Good luck." }[icTab];
     $("ic-mode").textContent = ic.pick ? "You picked this one. It stays until you change it." : "On automatic. Press an icon to keep it on your status."; $("ic-auto").classList.toggle("hidden", !ic.pick);
     $("ic-tabs").innerHTML = Object.entries(KINDS).map(([k, v]) => `<button type="button" role="tab" data-kind="${k}" aria-selected="${k === icTab}"${k === icTab ? "" : ' class="ghost"'}>${v[0]} ${n(k)}/${all}</button>`).join("");
-    const tile = x => { const got = own[x.id], id = x.id + (icTab ? "|" + icTab : ""), now = id === icNow && rpOn(); return got ? `<li${now ? ' class="ic-now"' : ""}><button type="button" data-icon="${id}" aria-pressed="${ic.pick === id}"><img src="${icPic(x, true, icTab)}" alt="" loading="lazy" width="84" height="84">${esc(x.name)}<small>${now ? "On now" : icDate(got)}</small></button></li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`; };
+    const tile = x => { const got = own[x.id], id = x.id + (icTab ? "|" + icTab : ""), now = id === icNow && rpOn(); return got ? `<li${now ? ' class="ic-now"' : ""}><button type="button" data-icon="${id}" aria-pressed="${ic.pick === id}"><img src="${icPic(x, true, icTab)}" alt="" loading="lazy" width="84" height="84">${esc(x.name)}<small>${now ? "On now" : icDate(got)}</small></button>${Zoom.BTN}</li>` : `<li><span class="ic-no" aria-hidden="true">?</span>Not found yet</li>`; };
     $("ic-all").innerHTML = GROUPS.map(([g, title]) => { const list = ICONS.filter(x => x.in === g); if (g !== "earned") list.reverse(); return `<h3>${title}</h3><ul>${list.map(tile).join("")}</ul>`; }).join("");
   }
   function unlockIcons() {
