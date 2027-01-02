@@ -345,6 +345,7 @@ body:not(.paged) :is(#pl-tabs){display:none}[data-sub]>.split:first-child,[data-
 #zoom{width:min(1200px,calc(100vw - 20px));max-width:none;max-height:none;margin:auto;padding:14px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink)}#zoom::backdrop{background:rgba(4,2,10,.86)}#zm-stage{display:grid;place-items:center;height:min(74vh,900px);overflow:hidden;border-radius:10px;background:#07040f;touch-action:none}#zm-stage.big{cursor:grab}#zm-stage.big:active{cursor:grabbing}#zm-img{min-width:min(320px,70vw);max-width:100%;max-height:min(74vh,900px);object-fit:contain;user-select:none}#zoom .actions{justify-content:center;align-items:center}#zm-size{min-width:54px;text-align:center}#zm-in,#zm-out{width:54px;padding-inline:0;font-size:22px}
 @media(hover:hover){button:hover:not(:disabled,.menu-list button,#panic button){box-shadow:0 0 0 2px rgba(190,150,255,.75),0 0 22px rgba(160,110,255,.55)}.wrap button.danger:hover:not(:disabled){box-shadow:0 0 0 2px rgba(255,140,150,.7),0 0 22px rgba(255,90,110,.45)}.menu-list button:hover:not(:disabled){background:rgba(160,110,255,.22);box-shadow:inset 0 0 0 1px rgba(190,150,255,.6)}}
 @media(prefers-reduced-motion:no-preference){button{transition:box-shadow .12s,background-color .12s,border-color .12s,filter .12s}}
+#ext{grid-column:1/-1;width:100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px 14px 18px;border:1px solid rgba(178,140,255,.45);border-radius:16px;background:linear-gradient(100deg,rgba(123,77,255,.34),rgba(123,77,255,.12))}#ext.hidden,#ext-go.hidden{display:none}#ext>.iko{flex:none;width:28px;height:28px;margin:0}#ext>div{flex:1;min-width:0}#ext b{display:block;font-size:16px;color:var(--ink)}#ext span{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}#ext-go{flex:none;padding:11px 18px;border-radius:10px;background:#fff;color:#2a0f6b;font-weight:600;font-size:14.5px;text-decoration:none}#ext-go:hover{box-shadow:0 0 0 2px rgba(190,150,255,.75),0 0 22px rgba(160,110,255,.55)}#ext-x{flex:none}@media(max-width:620px){#ext{flex-wrap:wrap}#ext>div{flex-basis:70%}}
 #nonet{position:fixed;inset:0;z-index:18;display:grid;place-content:center;justify-items:center;padding:32px 20px;text-align:center;overflow:auto;background:radial-gradient(620px 460px at 50% 40%,rgba(106,48,214,.5),transparent 75%),#07040f}
 #nonet.hidden{display:none}
 #nonet h2{margin:0;font-size:clamp(34px,7vw,52px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
@@ -505,8 +506,16 @@ if (/[?&]win=appeals(&|$)/.test(location.search) && window.opener) document.docu
 </script>
 <script type="application/json" id="updates">
 {
- "build": 2027010101,
+ "build": 2027010201,
  "updates": [
+  {
+   "id": 26,
+   "date": "2027-01-02",
+   "title": "The Chrome extension is here",
+   "items": [
+    "Highlight a player ID on any page, right-click it, and they open here. The button to get it is on the Connect page."
+   ]
+  },
   {
    "id": 25,
    "date": "2027-01-01",
@@ -961,6 +970,12 @@ var Intro = (function () {
       <p class="note">Stored only in this browser's local storage, in plain text, never in the repo or anywhere online. Anyone else who uses this browser profile can see and use them, so don't tick "remember" on a shared or public computer. Use "Forget" to remove one.</p>
     </div>
   </section>
+  <div id="ext" class="hidden">
+    <svg class="iko" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.500a2 2 0 0 1 4 0V6h4a1 1 0 0 1 1 1v4h-1.500a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.500a2 2 0 0 0-4 0V20H6a1 1 0 0 1-1-1v-4H3.500a2 2 0 0 1 0-4H5V7a1 1 0 0 1 1-1h4Z"/></svg>
+    <div><b id="ext-t">The Chrome extension is coming soon</b><span>Highlight a player ID on any page, right-click it, and they open here.</span></div>
+    <a id="ext-go" class="hidden" target="_blank" rel="noopener noreferrer">Add to Chrome</a>
+    <button type="button" id="ext-x" class="ghost" aria-label="Hide this">Hide</button>
+  </div>
   </div>
 
   <section id="find" class="hidden" aria-labelledby="f-h">
@@ -5201,6 +5216,17 @@ const Pages = (() => {
   return { loaded, show };
 })();
 
+// --- Chrome extension. Paste its Chrome Web Store link between the quotes to turn on the "Add to Chrome" button.
+const CHROME_LINK = "https://chromewebstore.google.com/detail/playfab-manager-quick-loo/lamijhpklfhcpfkhnabepafkdfnbpmoa";
+(() => {
+  const KEY = "pfm_ext_hide_v1", u = navigator.userAgent, live = /^https:\/\/chromewebstore\.google\.com\//.test(CHROME_LINK), stage = live ? "live" : "soon";
+  // only where it can be installed: Chrome, Edge and friends on a computer
+  if (SECOND || window.pfmDesktop || !/Chrome\//.test(u) || /Android|Mobile|Quest|OculusBrowser|Electron/i.test(u)) return;
+  try { if (localStorage.getItem(KEY) === stage) return; } catch {} // hiding "coming soon" doesn't hide the real one
+  if (live) { $("ext-t").textContent = "Get the Chrome extension!"; $("ext-go").href = CHROME_LINK; $("ext-go").classList.remove("hidden"); }
+  $("ext").classList.remove("hidden");
+  $("ext-x").onclick = () => { $("ext").classList.add("hidden"); try { localStorage.setItem(KEY, stage); } catch {} };
+})();
 // --- Undo for the last bulk ban. Keeps the exact ban IDs PlayFab gave back, so older bans on the same players stay.
 const bulkUndoKey = title => "pfm_bulk_undo_v1:" + title.toUpperCase();
 let bulkUndoWarned = false;
